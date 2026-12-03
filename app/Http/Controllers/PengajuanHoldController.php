@@ -1220,15 +1220,41 @@ class PengajuanHoldController extends Controller
         return $customer;
     }
 
+    private function extractRincianDefaults($data): array
+    {
+        $rincian = collect($data->rincian_biaya ?? []);
+        $findVal = function (array $keywords) use ($rincian) {
+            $match = $rincian->first(function ($item) use ($keywords) {
+                $name = strtoupper((string) ($item['nama'] ?? ''));
+                foreach ($keywords as $kw) {
+                    if (str_contains($name, $kw)) {
+                        return true;
+                    }
+                }
+                return false;
+            });
+            return (int) ($match['nilai'] ?? 0);
+        };
+
+        $hargaRumah = $findVal(['HARGA RUMAH', 'HARGA JUAL']) ?: (int) ($data->kavling->hrg_jual ?? ($data->total_harga ?? 0));
+        $totalDp = $findVal(['DP', 'UANG MUKA', 'DOWN PAYMENT']);
+        $biayaSurat = $findVal(['BIAYA SURAT', 'SURAT']);
+        $biayaKlt = $findVal(['KELEBIHAN TANAH', 'KLT']);
+        $peningkatanMutu = $findVal(['PENINGKATAN MUTU', 'SHM']);
+
+        return compact('hargaRumah', 'totalDp', 'biayaSurat', 'biayaKlt', 'peningkatanMutu');
+    }
+
     public function verifikasi($id, Request $request)
     {
         Carbon::setLocale('id');
         PengajuanHold::ensurePromoColumn();
 
-        $data            = PengajuanHold::with('adminPemberkasan')->findOrFail($id);
+        $data            = PengajuanHold::with(['adminPemberkasan', 'kavling'])->findOrFail($id);
         $bankList        = Bank::all();
         $metodeBayarList = MetodeBayar::all();
         $adminPemberkasanList = \App\Models\AdminPemberkasan::where('status', 1)->get();
+        $prefill         = $this->extractRincianDefaults($data);
 
         if (! empty($data->tgl_booking)) {
             $data->tgl_booking_formatted = Carbon::createFromFormat('Y-m-d', $data->tgl_booking)
@@ -1246,12 +1272,13 @@ class PengajuanHoldController extends Controller
             $data->tgl_lahir_formatted = null;
         }
 
-        return view('admin.pengajuan_hold.verif', compact('data', 'bankList', 'metodeBayarList', 'adminPemberkasanList'));
+        return view('admin.pengajuan_hold.verif', compact('data', 'bankList', 'metodeBayarList', 'adminPemberkasanList', 'prefill'));
     }
 
     public function simpanVerifikasi(Request $request, $id)
     {
         PengajuanHold::ensurePromoColumn();
+        SPPR::ensureExtraColumns();
         $data = PengajuanHold::with(['kavling', 'lokasi'])->findOrFail($id);
 
         $this->logCreate('Verifikasi Data Booking', $data->id);
@@ -1324,17 +1351,15 @@ class PengajuanHoldController extends Controller
                     return (int) str_replace(['.', ',', ' '], '', $val);
                 };
 
-                $bookingFee = (int) ($data->booking_fee ?? 0);
-                $totalDp    = $clean($request->total_dp);
-                $sisaDp     = $clean($request->nominal_dp);
-                if ($totalDp > 0 && $sisaDp <= 0) {
-                    $sisaDp = max(0, $totalDp - $bookingFee);
-                }
+                $defaults             = $this->extractRincianDefaults($data);
+                $bookingFee           = (int) ($data->booking_fee ?? 0);
+                $totalDp              = $clean($request->total_dp) ?: $defaults['totalDp'];
+                $sisaDp               = max(0, $totalDp - $bookingFee);
 
-                $hargaJual            = $clean($request->harga_jual) ?: ($data->total_harga ?: ($data->kavling->hrg_jual ?? 0));
+                $hargaJual            = $clean($request->harga_jual) ?: $defaults['hargaRumah'];
                 $asumsiPlafon         = $clean($request->asumsi_plafon_kpr);
-                $biayaSurat           = $clean($request->biaya_surat_surat);
-                $biayaKelebihanTanah  = $clean($request->biaya_kelebihan_tanah);
+                $biayaSurat           = $clean($request->biaya_surat_surat) ?: $defaults['biayaSurat'];
+                $biayaKelebihanTanah  = $clean($request->biaya_kelebihan_tanah) ?: $defaults['biayaKlt'];
                 $biayaSudut           = $clean($request->biaya_sudut);
                 $biayaLainLain        = $clean($request->biaya_lain_lain);
                 $cicilanPerBulan      = $clean($request->cicilan_per_bulan);
@@ -1343,7 +1368,7 @@ class PengajuanHoldController extends Controller
                 $blokirAngsuran       = $clean($request->nominal_blokir_angsuran);
                 $biayaMaterai         = $clean($request->nominal_biaya_materai);
                 $biayaTabungan        = $clean($request->nominal_biaya_buka_tabungan);
-                $peningkatanShm       = $clean($request->peningkatan_mutu);
+                $peningkatanShm       = $clean($request->peningkatan_mutu) ?: $defaults['peningkatanMutu'];
 
                 $totalBayar = $bookingFee + $sisaDp + $biayaPosisi + $biayaKpr + $blokirAngsuran + $biayaMaterai + $biayaTabungan + $peningkatanShm + $biayaKelebihanTanah + $biayaSudut + $biayaLainLain + $biayaSurat;
 
@@ -1358,13 +1383,20 @@ class PengajuanHoldController extends Controller
                 ]);
 
                 // Buat atau Update record SPPR (Proses Admin)
-                $noSppr = null;
-                try {
-                    $noSppr = $this->generator->generateNomorDokumen($data->lokasi, 'no_sppr', SPPR::class);
-                } catch (\Throwable $e) {}
+                $existingSppr = SPPR::where('id_customer', $customer->id)->orderByDesc('id')->first();
+                $noSppr = $existingSppr->no_sppr ?? null;
+                if (!$noSppr) {
+                    try {
+                        $noSppr = $this->generator->generateNomorDokumen($data->lokasi, 'no_sppr', SPPR::class);
+                    } catch (\Throwable $e) {}
+                }
                 if (!$noSppr) {
                     $noSppr = 'SPPR/' . ($data->lokasi->nama_singkat ?? 'RK') . '/' . date('Ymd') . '/' . str_pad($customer->id, 4, '0', STR_PAD_LEFT);
                 }
+
+                $ketDpAuto = $totalDp > 0
+                    ? \Illuminate\Support\Str::limit('Total DP: Rp ' . number_format($totalDp, 0, ',', '.') . ' - Booking Fee: Rp ' . number_format($bookingFee, 0, ',', '.') . ' = Rp ' . number_format($sisaDp, 0, ',', '.'), 190, '')
+                    : null;
 
                 SPPR::updateOrCreate(
                     ['id_customer' => $customer->id],
@@ -1393,7 +1425,7 @@ class PengajuanHoldController extends Controller
                         'perubahan_posisi'            => $request->perubahan_posisi,
                         'keterangan_booking'          => $request->keterangan_booking,
                         'nominal_dp'                  => $sisaDp,
-                        'keterangan_dp'               => $request->keterangan_dp ?: ($totalDp > 0 ? ('Total DP: Rp ' . number_format($totalDp, 0, ',', '.') . ' - Booking Fee: Rp ' . number_format($bookingFee, 0, ',', '.') . ' = Rp ' . number_format($sisaDp, 0, ',', '.')) : null),
+                        'keterangan_dp'               => $request->keterangan_dp ?: $ketDpAuto,
                         'nominal_biaya_posisi_unit'   => $biayaPosisi,
                         'keterangan_posisi_unit'      => $request->keterangan_posisi_unit,
                         'nominal_biaya_kpr'           => $biayaKpr,
@@ -1410,9 +1442,10 @@ class PengajuanHoldController extends Controller
                     ]
                 );
 
-                // Buat Piutang untuk rincian tagihan
+                // Buat Piutang untuk rincian tagihan (DP tetap memakai Total DP agar tidak double-potong dengan Pemasukan Booking Fee)
                 $itemsPiutang = [
-                    ['nama' => 'DP / Uang Muka (Setelah Potong Booking Fee)', 'nilai' => $sisaDp],
+                    ['nama' => 'Harga Rumah', 'nilai' => $hargaJual],
+                    ['nama' => 'DP / Uang Muka', 'nilai' => $totalDp],
                     ['nama' => 'Biaya Surat-surat', 'nilai' => $biayaSurat],
                     ['nama' => 'Biaya Kelebihan Tanah', 'nilai' => $biayaKelebihanTanah],
                     ['nama' => 'Biaya Sudut', 'nilai' => $biayaSudut],

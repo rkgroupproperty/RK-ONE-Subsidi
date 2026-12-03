@@ -450,7 +450,7 @@
                                                 <div class="input-group">
                                                     <div class="input-group-prepend"><span class="input-group-text">Rp</span></div>
                                                     <input type="text" name="harga_jual" id="harga_jual" class="form-control rupiah"
-                                                        value="{{ number_format((float) ($data->total_harga ?: ($data->kavling->hrg_jual ?? 0)), 0, ',', '.') }}">
+                                                        value="{{ ($prefill['hargaRumah'] ?? 0) > 0 ? number_format((float) $prefill['hargaRumah'], 0, ',', '.') : '' }}">
                                                 </div>
                                             </div>
                                             <label for="asumsi_plafon_kpr" class="col-sm-2 col-form-label">Asumsi Plafon KPR</label>
@@ -467,7 +467,8 @@
                                             <div class="col-sm-3">
                                                 <div class="input-group">
                                                     <div class="input-group-prepend"><span class="input-group-text">Rp</span></div>
-                                                    <input type="text" name="biaya_surat_surat" id="biaya_surat_surat" class="form-control rupiah" placeholder="0">
+                                                    <input type="text" name="biaya_surat_surat" id="biaya_surat_surat" class="form-control rupiah" placeholder="0"
+                                                        value="{{ ($prefill['biayaSurat'] ?? 0) > 0 ? number_format((float) $prefill['biayaSurat'], 0, ',', '.') : '' }}">
                                                 </div>
                                             </div>
                                         </div>
@@ -477,7 +478,8 @@
                                             <div class="col-sm-3">
                                                 <div class="input-group">
                                                     <div class="input-group-prepend"><span class="input-group-text">Rp</span></div>
-                                                    <input type="text" name="biaya_kelebihan_tanah" id="biaya_kelebihan_tanah" class="form-control rupiah" placeholder="0">
+                                                    <input type="text" name="biaya_kelebihan_tanah" id="biaya_kelebihan_tanah" class="form-control rupiah" placeholder="0"
+                                                        value="{{ ($prefill['biayaKlt'] ?? 0) > 0 ? number_format((float) $prefill['biayaKlt'], 0, ',', '.') : '' }}">
                                                 </div>
                                             </div>
                                             <label for="biaya_sudut" class="col-sm-2 col-form-label">Biaya Sudut <small class="text-muted">(opsional)</small></label>
@@ -534,9 +536,10 @@
                                             <div class="col-sm-3">
                                                 <div class="input-group">
                                                     <div class="input-group-prepend"><span class="input-group-text font-weight-bold">Rp</span></div>
-                                                    <input type="text" name="total_dp" id="total_dp" class="form-control rupiah font-weight-bold" placeholder="0">
+                                                    <input type="text" name="total_dp" id="total_dp" class="form-control rupiah font-weight-bold" placeholder="0"
+                                                        value="{{ ($prefill['totalDp'] ?? 0) > 0 ? number_format((float) $prefill['totalDp'], 0, ',', '.') : '' }}">
                                                 </div>
-                                                <small class="text-muted">Masukkan total DP yang disepakati</small>
+                                                <small class="text-muted">Otomatis dipotong Booking Fee di samping</small>
                                             </div>
                                             <div class="col-sm-5">
                                                 <div class="card border-info mb-2 shadow-sm">
@@ -637,7 +640,8 @@
                                             <div class="col-sm-3">
                                                 <div class="input-group">
                                                     <div class="input-group-prepend"><span class="input-group-text">Rp</span></div>
-                                                    <input type="text" name="peningkatan_mutu" id="peningkatan_mutu" class="form-control rupiah" placeholder="0">
+                                                    <input type="text" name="peningkatan_mutu" id="peningkatan_mutu" class="form-control rupiah" placeholder="0"
+                                                        value="{{ ($prefill['peningkatanMutu'] ?? 0) > 0 ? number_format((float) $prefill['peningkatanMutu'], 0, ',', '.') : '' }}">
                                                 </div>
                                             </div>
                                             <div class="col-sm-5">

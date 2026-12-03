@@ -3,11 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class SPPR extends Model
 {
     protected $table = 'sppr';
     protected $primaryKey = 'id';
+
+    protected static array $extraSchemaChecked = [];
 
     protected $fillable = [
         'id_customer',
@@ -74,6 +78,55 @@ class SPPR extends Model
         'nominal_biaya_materai' => 'integer',
         'nominal_biaya_buka_tabungan' => 'integer',
     ];
+
+    public static function ensureExtraColumns(?string $connection = null): void
+    {
+        $conn = $connection ?: DB::getDefaultConnection();
+        if (!empty(static::$extraSchemaChecked[$conn])) {
+            return;
+        }
+
+        try {
+            $schema = Schema::connection($conn);
+            if (!$schema->hasTable('sppr')) {
+                return;
+            }
+
+            $columns = [
+                'agama'                       => fn($t) => $t->string('agama', 50)->nullable(),
+                'pekerjaan'                   => fn($t) => $t->string('pekerjaan', 100)->nullable(),
+                'promo'                       => fn($t) => $t->text('promo')->nullable(),
+                'perubahan_posisi'            => fn($t) => $t->text('perubahan_posisi')->nullable(),
+                'keterangan_booking'          => fn($t) => $t->string('keterangan_booking', 100)->nullable(),
+                'nominal_dp'                  => fn($t) => $t->bigInteger('nominal_dp')->nullable(),
+                'keterangan_dp'               => fn($t) => $t->string('keterangan_dp', 255)->nullable(),
+                'nominal_biaya_posisi_unit'   => fn($t) => $t->bigInteger('nominal_biaya_posisi_unit')->nullable(),
+                'keterangan_posisi_unit'      => fn($t) => $t->string('keterangan_posisi_unit', 100)->nullable(),
+                'nominal_biaya_kpr'           => fn($t) => $t->bigInteger('nominal_biaya_kpr')->nullable(),
+                'keterangan_kpr'              => fn($t) => $t->string('keterangan_kpr', 100)->nullable(),
+                'nominal_blokir_angsuran'     => fn($t) => $t->bigInteger('nominal_blokir_angsuran')->nullable(),
+                'keterangan_blokir_angsuran'  => fn($t) => $t->string('keterangan_blokir_angsuran', 100)->nullable(),
+                'nominal_biaya_materai'       => fn($t) => $t->bigInteger('nominal_biaya_materai')->nullable(),
+                'keterangan_materai'          => fn($t) => $t->string('keterangan_materai', 100)->nullable(),
+                'nominal_biaya_buka_tabungan' => fn($t) => $t->bigInteger('nominal_biaya_buka_tabungan')->nullable(),
+                'keterangan_tabungan'         => fn($t) => $t->string('keterangan_tabungan', 100)->nullable(),
+                'keterangan_shm'              => fn($t) => $t->string('keterangan_shm', 100)->nullable(),
+            ];
+
+            $missing = array_filter(array_keys($columns), fn($col) => !$schema->hasColumn('sppr', $col));
+            if (!empty($missing)) {
+                $schema->table('sppr', function ($table) use ($missing, $columns) {
+                    foreach ($missing as $col) {
+                        $columns[$col]($table);
+                    }
+                });
+            }
+
+            static::$extraSchemaChecked[$conn] = true;
+        } catch (\Throwable $e) {
+            // Silent fallback jika permission DDL terbatas
+        }
+    }
 
     public function customer()
     {

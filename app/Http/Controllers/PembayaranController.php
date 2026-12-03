@@ -492,6 +492,8 @@ class PembayaranController extends Controller
             }
         }
 
+        SPPR::ensureExtraColumns();
+
         // Data Rincian Pembayaran
         $sppr = SPPR::where('id_customer', $nasabah->id)->orderByDesc('id')->first();
         $hargaDasar = $sppr->harga_jual ?? ($nasabah->hrg_jual ?: ($kavling->hrg_jual ?: 0));
@@ -504,14 +506,6 @@ class PembayaranController extends Controller
             })->sum('nominal');
         }
 
-        $totalDp = $sppr->nominal_dp ?? 0;
-        if ($totalDp <= 0 && $nasabah->piutangs) {
-            $totalDp = $nasabah->piutangs->filter(function ($p) {
-                $str = strtoupper(($p->kategori->kategori ?? '') . ' ' . ($p->deskripsi ?? ''));
-                return str_contains($str, 'DP') || str_contains($str, 'UANG MUKA') || str_contains($str, 'DOWN PAYMENT');
-            })->sum('nominal');
-        }
-
         $potongan = $sppr->biaya_lain_lain ?? 0;
         if ($potongan <= 0 && $nasabah->piutangs) {
             $potongan = $nasabah->piutangs->filter(function ($p) {
@@ -520,13 +514,49 @@ class PembayaranController extends Controller
             })->sum('nominal');
         }
 
-        $dpTerbayar = Pemasukan::where('id_customer', $nasabah->id)
+        $bookingTerbayar = (int) Pemasukan::where('id_customer', $nasabah->id)
+            ->where(function ($q) {
+                $q->where('id_kategori_transaksi', 1)
+                    ->orWhereHas('kategori', function ($sub) {
+                        $sub->where('kategori', 'LIKE', '%BOOKING%')->orWhere('kategori', 'LIKE', '%TANDA JADI%');
+                    })
+                    ->orWhere('keterangan', 'LIKE', '%BOOKING%')
+                    ->orWhere('keterangan', 'LIKE', '%TANDA JADI%');
+            })->sum('nominal');
+
+        $dpTerbayar = (int) Pemasukan::where('id_customer', $nasabah->id)
+            ->where('id_kategori_transaksi', '!=', 1)
             ->where(function ($q) {
                 $q->whereHas('kategori', function ($sub) {
-                    $sub->where('kategori', 'LIKE', '%DP%')->orWhere('kategori', 'LIKE', '%UANG MUKA%');
-                })->orWhere('keterangan', 'LIKE', '%DP%')->orWhere('keterangan', 'LIKE', '%UANG MUKA%');
-            })->sum('nominal');
-        $sisaDp = max(0, $totalDp - $dpTerbayar);
+                    $sub->where('kategori', 'LIKE', '%DP%')
+                        ->orWhere('kategori', 'LIKE', '%UANG MUKA%')
+                        ->orWhere('kategori', 'LIKE', '%DOWN PAYMENT%');
+                })
+                ->orWhere(function ($sub) {
+                    $sub->where('keterangan', 'LIKE', '%DP%')->orWhere('keterangan', 'LIKE', '%UANG MUKA%');
+                });
+            })
+            ->where('keterangan', 'NOT LIKE', '%BOOKING%')
+            ->sum('nominal');
+
+        $isSpprDeducted = $sppr
+            && ((int) ($sppr->jumlah_booking_fee ?? 0) > 0)
+            && str_contains(strtoupper((string) ($sppr->keterangan_dp ?? '')), 'POTONG BOOKING FEE');
+
+        if ($isSpprDeducted) {
+            $bookingRef = max((int) ($sppr->jumlah_booking_fee ?? 0), $bookingTerbayar);
+            $totalDp = (int) ($sppr->nominal_dp ?? 0) + (int) ($sppr->jumlah_booking_fee ?? 0);
+            $sisaDp = max(0, $totalDp - $bookingRef - $dpTerbayar);
+        } else {
+            $totalDp = (int) ($sppr->nominal_dp ?? 0);
+            if ($totalDp <= 0 && $nasabah->piutangs) {
+                $totalDp = (int) $nasabah->piutangs->filter(function ($p) {
+                    $str = strtoupper(($p->kategori->kategori ?? '') . ' ' . ($p->deskripsi ?? ''));
+                    return str_contains($str, 'DP') || str_contains($str, 'UANG MUKA') || str_contains($str, 'DOWN PAYMENT');
+                })->sum('nominal');
+            }
+            $sisaDp = max(0, $totalDp - $dpTerbayar - $bookingTerbayar);
+        }
 
         $promo = trim((string) ($sppr->promo ?? ''));
         if ($promo === '' && $nasabah->id_kavling) {
@@ -755,6 +785,7 @@ class PembayaranController extends Controller
             $defaultNoKwitansi = '';
         }
 
+        SPPR::ensureExtraColumns();
         $promoCustomer = trim((string) (SPPR::where('id_customer', $id)->orderByDesc('id')->value('promo') ?? ''));
         if ($promoCustomer === '' && $customer->id_kavling) {
             try {
@@ -1000,6 +1031,7 @@ class PembayaranController extends Controller
                 'promo' => 'nullable|string|max:255',
             ]);
 
+            SPPR::ensureExtraColumns();
             $customer = Customer::with('kavlingPeta')->findOrFail($id);
             $promoVal = trim((string) ($request->promo ?? '')) ?: null;
 

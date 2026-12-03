@@ -216,6 +216,7 @@ Route::get('/system/clear-cache/{secret}', function ($secret) {
         foreach (['mysql', 'mysql_subsidi', 'mysql_komersil'] as $conn) {
             \App\Models\Wawancara::ensureKeputusanColumns($conn);
             \App\Models\PengajuanHold::ensurePromoColumn($conn);
+            \App\Models\SPPR::ensureExtraColumns($conn);
         }
     } catch (\Throwable $e) {}
 
