@@ -1303,5 +1303,78 @@ Route::get('/system/restore-siteplan-corel/{secret}', function ($secret) {
     return redirect()->route('system.restore-alzafa-corel', ['secret' => $secret]);
 })->name('system.restore-siteplan-corel');
 
+Route::get('/system/restore-bir2-corel/{secret}', function ($secret) {
+    if ($secret !== 'rk_sync_2026') abort(403);
+
+    $svg1Path = public_path('svg/siteplan_1.svg');
+    if (!file_exists($svg1Path)) {
+        return response()->json(['error' => 'public/svg/siteplan_1.svg not found'], 404);
+    }
+    $svg1Content = file_get_contents($svg1Path);
+
+    $marker1 = '<g id="_2586081565776">';
+    $idx1 = strpos($svg1Content, $marker1);
+    if ($idx1 === false) {
+        return response()->json(['error' => 'Marker _2586081565776 not found in siteplan_1.svg'], 500);
+    }
+
+    $headerSvg1 = substr($svg1Content, 0, $idx1);
+    $headerSvg1 = preg_replace('/width="[^"]+"/', 'width="[[lebar]]"', $headerSvg1, 1);
+    $headerSvg1 = preg_replace('/height="[^"]+"/', 'height="[[tinggi]]"', $headerSvg1, 1);
+
+    $polyTemplate1 = '<g id="_2586081565776">' . "\r\n"
+        . '   <polygon class="fil3" points="[[1]]" style="fill:[[2]]"/>' . "\r\n"
+        . '   <g transform="[[3]]">' . "\r\n"
+        . '    <text x="20000" y="23000" class="fil4 fnt0">[[4]]</text>' . "\r\n"
+        . '   </g>' . "\r\n"
+        . '  </g>';
+
+    $pathTemplate1 = '<g id="_2586081565776">' . "\r\n"
+        . '   <path class="fil3" d="[[1]]" style="fill:[[2]]"/>' . "\r\n"
+        . '   <g transform="[[3]]">' . "\r\n"
+        . '    <text x="20000" y="23000" class="fil4 fnt0">[[4]]</text>' . "\r\n"
+        . '   </g>' . "\r\n"
+        . '  </g>';
+
+    $footerSvg1 = ' </g>' . "\r\n" . '</svg>';
+
+    $conns = ['mysql_subsidi', 'mysql'];
+    $results = [];
+
+    foreach ($conns as $conn) {
+        try {
+            \Illuminate\Support\Facades\DB::connection($conn)->table('master_svg')->updateOrInsert(
+                ['id_lokasi' => 1],
+                [
+                    'header_svg' => $headerSvg1,
+                    'polygon_svg' => $polyTemplate1,
+                    'path_svg' => $pathTemplate1,
+                    'footer_svg' => $footerSvg1,
+                    'lebar' => 400,
+                    'tinggi' => 460,
+                ]
+            );
+
+            $results[$conn] = [
+                'status' => 'success',
+                'lokasi_1_master_svg_restored' => true,
+                'header_len' => strlen($headerSvg1),
+            ];
+            break;
+        } catch (\Throwable $e) {
+            $results[$conn] = 'Error: ' . $e->getMessage();
+        }
+    }
+
+    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+
+    return response()->json([
+        'status' => 'success',
+        'message' => 'Siteplan Bukit Intan Residen 2 Tahap 2 berhasil dipulihkan ke master_svg Corel asli!',
+        'result' => $results,
+    ]);
+})->name('system.restore-bir2-corel');
+
+
 
 
