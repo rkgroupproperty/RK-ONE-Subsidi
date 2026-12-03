@@ -57,13 +57,25 @@
 
         .svg-container {
             width: 100%;
-            height: 100vh;
+            height: 72vh;
+            min-height: 560px;
+            max-height: 820px;
             overflow: hidden;
-            border: 2px solid #d1cfcf;
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
             position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.03);
         }
 
-        @if (session('app_type', 'subsidi') === 'komersil')
+        @php
+            $isKomersil = (str_contains(request()->getHost(), 'komersil') || (session('app_type') === 'komersil' && !str_contains(request()->getHost(), 'subsidi')));
+        @endphp
+
+        @if ($isKomersil)
         /* Styling Komersil - Opacity & Multiply KHUSUS pada overlay kavling interaktif (a.detail-button), BUKAN denah background */
         a.detail-button polygon,
         a.detail-button path,
@@ -124,7 +136,7 @@
             cursor: pointer !important;
         }
         @else
-        /* Styling Subsidi (Asli 100% Cerah & Jelas: unit Ready tetap Putih #ffffff dengan garis rapi, unit berprogres sesuai warnanya) */
+        /* Styling Subsidi (Asli 100% Cerah, Rapi, & Jelas) */
         polygon.kavling-poly,
         path.kavling-poly,
         polyline.kavling-poly,
@@ -132,11 +144,14 @@
         a.detail-button path,
         a.detail-button polyline {
             transition: fill 0.2s ease, stroke 0.2s ease, filter 0.2s ease;
-            vector-effect: non-scaling-stroke;
+            vector-effect: non-scaling-stroke !important;
             cursor: pointer !important;
+            stroke: #334155 !important;
+            stroke-width: 1.2px !important;
+            stroke-linejoin: round !important;
         }
 
-        /* Blok unit Ready (putih #ffffff) di Subsidi dibuat putih bersih agar tidak tembus ke denah hitam di bawahnya */
+        /* Blok unit Ready (putih #ffffff) di Subsidi berlatar putih bersih dengan garis batas kavling tegas rapi */
         polygon.kavling-poly[style*="#ffffff"],
         polygon.kavling-poly[style*="#FFFFFF"],
         polygon.kavling-poly[style*="fill:#ffffff"],
@@ -162,8 +177,9 @@
         a.detail-button polyline[style*="fill:#ffffff"],
         a.detail-button polyline[style*="fill: #ffffff"] {
             fill: #ffffff !important;
-            stroke: #444444 !important;
-            stroke-width: 1px !important;
+            fill-opacity: 1 !important;
+            stroke: #475569 !important;
+            stroke-width: 1.2px !important;
         }
 
         /* Efek hover interaktif */
@@ -173,17 +189,27 @@
         a.detail-button polygon:hover,
         a.detail-button path:hover,
         a.detail-button polyline:hover {
-            fill: rgba(59, 130, 246, 0.45) !important;
+            fill: #93c5fd !important;
+            fill-opacity: 0.8 !important;
             stroke: #1d4ed8 !important;
             stroke-width: 2.5px !important;
             filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.7));
             cursor: pointer !important;
+        }
+
+        /* Pastikan label teks nomor kavling di Subsidi tegas dan mudah dibaca */
+        a.detail-button text {
+            font-family: 'Bahnschrift', 'Segoe UI', Arial, sans-serif !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.4px !important;
         }
         @endif
 
         .svg-container svg {
             width: 100%;
             height: 100%;
+            max-width: 100%;
+            max-height: 100%;
             cursor: grab;
             transition: transform 0.1s ease-out;
         }
@@ -231,22 +257,37 @@
                                         <div class="tab-pane fade {{ $kav->id == $activeLokasiId ? 'show active' : '' }}"
                                             id="custom-tabs-four-{{ $kav->id }}" role="tabpanel">
 
-                                            <a href="{{ route('siteplan-penjualan.cetak.pdf', $kav->id) }}" target="_blank"
-                                                class="btn btn-danger btn-sm mr-1">
-                                                <i class="fas fa-file-pdf mr-1"></i> Cetak Denah PDF
-                                            </a>
-                                            <a href="{{ route('siteplan-penjualan.cetak.jpg', $kav->id) }}" target="_blank"
-                                                class="btn btn-primary btn-sm">
-                                                <i class="fas fa-file-image mr-1"></i> Download Denah JPG
-                                            </a>
+                                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                                <div>
+                                                    <a href="{{ route('siteplan-penjualan.cetak.pdf', $kav->id) }}" target="_blank"
+                                                        class="btn btn-danger btn-sm mr-1">
+                                                        <i class="fas fa-file-pdf mr-1"></i> Cetak Denah PDF
+                                                    </a>
+                                                    <a href="{{ route('siteplan-penjualan.cetak.jpg', $kav->id) }}" target="_blank"
+                                                        class="btn btn-primary btn-sm">
+                                                        <i class="fas fa-file-image mr-1"></i> Download Denah JPG
+                                                    </a>
+                                                </div>
+                                                <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+                                                    <div class="btn-group btn-group-sm mr-2">
+                                                        <button type="button" class="btn btn-outline-secondary btn-zoom-in" title="Perbesar Denah">
+                                                            <i class="fas fa-search-plus"></i>
+                                                        </button>
+                                                        <button type="button" class="btn btn-outline-secondary btn-zoom-out" title="Perkecil Denah">
+                                                            <i class="fas fa-search-minus"></i>
+                                                        </button>
+                                                        <button type="button" class="btn btn-outline-secondary zoom-level-badge" style="min-width: 52px; font-weight: 600;" disabled>
+                                                            100%
+                                                        </button>
+                                                    </div>
+                                                    <button type="button" class="btn btn-success btn-sm reset-button btn-zoom-reset">
+                                                        <i class="fas fa-sync-alt mr-1"></i> Reset Siteplan
+                                                    </button>
+                                                </div>
+                                            </div>
 
                                             {{-- SVG Container khusus lokasi ini --}}
-                                            <div class="svg-container mt-3">
-                                                <button class="reset-button btn btn-success btn-sm"
-                                                    style="position: absolute; top: 10px; left: 10px; z-index: 10;">
-                                                    Reset Siteplan
-                                                </button>
-
+                                            <div class="svg-container mt-2">
                                                 {{-- SVG Header --}}
                                                 @if ($kav->masterSvg)
                                                     {!! str_replace(['[[lebar]]', '[[tinggi]]'], ['100%', '100%'], $kav->masterSvg->header_svg) !!}
@@ -254,12 +295,15 @@
 
                                                 {{-- Loop kavling --}}
                                                 @foreach ($kav->kavlingPeta as $pt)
+                                                    @if (empty($pt->map))
+                                                        @continue
+                                                    @endif
                                                     @php
                                                         $warna = '#ffffff';
 
                                                         if ($pt->customer) {
                                                             $warna = $pt->customer->progres->warna ?? '#ffffff';
-                                                        } elseif ($pt->pengajuanHold || $pt->status == 1) {
+                                                        } elseif ($pt->status == 1 || $pt->status == 2 || $pt->pengajuanHold) {
                                                             $warna = '#42f202';
                                                         }
                                                     @endphp

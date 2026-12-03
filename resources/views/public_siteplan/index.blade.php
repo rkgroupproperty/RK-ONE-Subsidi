@@ -278,7 +278,11 @@
             fill: #ffffff !important;
         }
 
-        @if (session('app_type') === 'komersil')
+        @php
+            $isKomersil = (str_contains(request()->getHost(), 'komersil') || (session('app_type') === 'komersil' && !str_contains(request()->getHost(), 'subsidi')));
+        @endphp
+
+        @if ($isKomersil)
         /* Styling Komersil - Opacity & Multiply KHUSUS pada overlay kavling interaktif (a.detail-button) */
         a.detail-button polygon,
         a.detail-button path,
@@ -349,8 +353,11 @@
         a.detail-button path,
         a.detail-button polyline {
             transition: fill 0.2s ease, stroke 0.2s ease, filter 0.2s ease;
-            vector-effect: non-scaling-stroke;
+            vector-effect: non-scaling-stroke !important;
             cursor: pointer !important;
+            stroke: #334155 !important;
+            stroke-width: 1.2px !important;
+            stroke-linejoin: round !important;
         }
 
         /* Blok unit Ready (putih #ffffff) di Subsidi dibuat putih bersih agar tidak tembus ke denah hitam di bawahnya */
@@ -489,12 +496,15 @@
                                     {!! str_replace(['[[lebar]]', '[[tinggi]]'], ['100%', '100%'], $kav->masterSvg->header_svg) !!}
 
                                     @foreach ($kav->kavlingPeta as $pt)
+                                        @if (empty($pt->map))
+                                            @continue
+                                        @endif
                                         @php
                                             $warna = '#ffffff';
 
                                             if ($pt->customer) {
                                                 $warna = $pt->customer->progres->warna ?? '#ffffff';
-                                            } elseif ($pt->pengajuanHold || $pt->status == 1) {
+                                            } elseif ($pt->status == 1 || $pt->status == 2 || $pt->pengajuanHold) {
                                                 $warna = '#42f202';
                                             }
                                         @endphp
