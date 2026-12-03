@@ -1248,7 +1248,6 @@ Route::get('/system/restore-alzafa-corel/{secret}', function ($secret) {
                     'header_svg' => $cleanHeaderSvg3,
                     'polygon_svg' => $polyTemplate3,
                     'path_svg' => $pathTemplate3,
-                    'polyline_svg' => $polyTemplate3,
                     'footer_svg' => $footerSvg3,
                     'lebar' => 400,
                     'tinggi' => 420,
