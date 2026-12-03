@@ -213,6 +213,9 @@ Route::get('/system/clear-cache/{secret}', function ($secret) {
     try {
         \App\Http\Controllers\PengajuanHoldController::ensureKantorMarketing('mysql_subsidi');
         \App\Http\Controllers\PengajuanHoldController::ensureKantorMarketing('mysql');
+        foreach (['mysql', 'mysql_subsidi', 'mysql_komersil'] as $conn) {
+            \App\Models\Wawancara::ensureKeputusanColumns($conn);
+        }
     } catch (\Throwable $e) {}
 
     return response()->json([
@@ -221,6 +224,32 @@ Route::get('/system/clear-cache/{secret}', function ($secret) {
         'output' => \Illuminate\Support\Facades\Artisan::output(),
     ]);
 })->name('system.clear-cache');
+
+Route::get('/system/setup-proses-bank-status/{secret}', function ($secret) {
+    if ($secret !== 'rk_sync_2026') {
+        abort(403);
+    }
+
+    $results = [];
+    foreach (['mysql', 'mysql_subsidi', 'mysql_komersil'] as $conn) {
+        try {
+            \App\Models\Wawancara::ensureKeputusanColumns($conn);
+            $hasCols = \Illuminate\Support\Facades\Schema::connection($conn)->hasColumns('wawancara', [
+                'tgl_keputusan',
+                'alasan_keputusan',
+                'diproses_oleh',
+            ]);
+            $results[$conn] = $hasCols ? 'ready' : 'missing_columns';
+        } catch (\Throwable $e) {
+            $results[$conn] = 'error: ' . $e->getMessage();
+        }
+    }
+
+    return response()->json([
+        'status' => 'success',
+        'connections' => $results,
+    ]);
+});
 
 Route::get('/system/git-pull/{secret}', function ($secret) {
     if ($secret !== 'rk_git_pull_2026') {
@@ -348,10 +377,12 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::prefix('admin/transaksi')->group(function () {
-        Route::resource('wawancara', WawancaraController::class)->names('proses-bank');
         Route::get('/wawancara/detail-customer/{id_customer}', [WawancaraController::class, 'detailCustomer'])->name('proses-bank.detail-customer');
+        Route::get('/wawancara/riwayat/{id_customer}', [WawancaraController::class, 'riwayatBank'])->name('proses-bank.riwayat');
+        Route::post('/wawancara/{id}/keputusan', [WawancaraController::class, 'updateKeputusan'])->name('proses-bank.keputusan');
         Route::post('/wawancara/acc-bank/{id_wawancara}', [WawancaraController::class, 'simpanSp3k'])->name('proses-bank.sp3k');
         Route::get('/wawancara/{id}/acc', [WawancaraController::class, 'acc'])->name('proses-bank.acc');
+        Route::resource('wawancara', WawancaraController::class)->names('proses-bank');
         Route::get('/sp3k/data', [AccBankController::class, 'getDataSp3k'])->name('sp3k.data');
         Route::get('/acc-bank/customer-detail/{id}', [AccBankController::class, 'getCustomerDetail'])->name('sp3k.customer-detail');
 

@@ -277,10 +277,12 @@ class ExportTransaksiService
 
     public function exportWawancara()
     {
+        Wawancara::ensureKeputusanColumns();
+        $statusFilter = request('status_keputusan', 'aktif');
+
         $query = Wawancara::with(['customer.lokasi', 'customer.kavling', 'customer.marketing', 'customer.progres', 'bankKPR'])
-            ->where('status', 1)
             ->whereHas('customer', function ($q) {
-                $q->where('stt_arsip', 0)->where('id_status_progres', 7);
+                $q->where('stt_arsip', 0);
                 if (request()->filled('id_lokasi')) {
                     $q->where('id_lokasi', request('id_lokasi'));
                 }
@@ -289,13 +291,40 @@ class ExportTransaksiService
                 }
             });
 
+        switch ($statusFilter) {
+            case 'proses':
+                $query->where('status', Wawancara::STATUS_PROSES)
+                    ->whereHas('customer', fn($q) => $q->where('id_status_progres', 7));
+                break;
+            case 'diterima':
+                $query->where('status', Wawancara::STATUS_DITERIMA)
+                    ->whereHas('customer', fn($q) => $q->where('id_status_progres', 7));
+                break;
+            case 'ditolak':
+                $query->where('status', Wawancara::STATUS_DITOLAK);
+                break;
+            case 'semua':
+                $query->whereIn('status', [
+                    Wawancara::STATUS_PROSES,
+                    Wawancara::STATUS_DITERIMA,
+                    Wawancara::STATUS_DITOLAK,
+                    Wawancara::STATUS_SP3K,
+                ]);
+                break;
+            case 'aktif':
+            default:
+                $query->whereIn('status', [Wawancara::STATUS_PROSES, Wawancara::STATUS_DITERIMA])
+                    ->whereHas('customer', fn($q) => $q->where('id_status_progres', 7));
+                break;
+        }
+
         if (request()->filled('id_bank_kpr')) {
             $query->where('id_bank_kpr', request('id_bank_kpr'));
         }
 
         $data = $query->orderByDesc('id')->get();
 
-        $headers = ['No', 'Tanggal Wawancara', 'Nama Nasabah', 'No Telp', 'Marketing', 'Lokasi / Perumahan', 'Blok / Unit', 'Bank KPR', 'Status Progres', 'Catatan'];
+        $headers = ['No', 'Tanggal Wawancara', 'Nama Nasabah', 'No Telp', 'Marketing', 'Lokasi / Perumahan', 'Blok / Unit', 'Bank KPR', 'Status Bank', 'Tgl Keputusan', 'Catatan / Alasan'];
         $this->sheet->fromArray($headers, null, 'A1');
 
         $row = 2;
@@ -303,7 +332,12 @@ class ExportTransaksiService
         foreach ($data as $item) {
             $customer = $item->customer;
             $marketing = $customer->marketing->nama_marketing ?? 'Non Marketing';
-            $catatan = strip_tags($item->catatan_wawancara ?? '-');
+            $catatan = trim(strip_tags($item->catatan_wawancara ?? ''));
+            $alasan = trim((string) ($item->alasan_keputusan ?? ''));
+            $gabunganCatatan = collect([$catatan !== '-' ? $catatan : null, $alasan !== '' ? 'Keputusan: ' . $alasan : null])
+                ->filter()
+                ->implode(' | ') ?: '-';
+            $statusLabel = $item->getStatusMeta()['label'];
 
             $this->sheet->fromArray([
                 $no++,
@@ -314,8 +348,9 @@ class ExportTransaksiService
                 $customer->lokasi->nama_kavling ?? '-',
                 $customer->kavling->kode_kavling ?? '-',
                 $item->bankKPR->nama ?? '-',
-                'Proses Bank',
-                $catatan,
+                $statusLabel,
+                $item->tgl_keputusan ? \Carbon\Carbon::parse($item->tgl_keputusan)->format('d/m/Y') : '-',
+                $gabunganCatatan,
             ], null, "A{$row}");
             $row++;
         }

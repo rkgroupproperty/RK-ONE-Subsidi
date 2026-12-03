@@ -9,6 +9,7 @@ use App\Models\LokasiKavling;
 use App\Models\MarketingOffline;
 use App\Models\AdminPemberkasan;
 use App\Models\SPPR;
+use App\Models\Wawancara;
 use App\Traits\LogAktivitasTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,10 +24,21 @@ class SPPRController extends Controller
 
     public function index(Request $request)
     {
+        Wawancara::ensureKeputusanColumns();
         $permissions = HakAksesController::getUserPermissions();
 
         if ($request->ajax()) {
-            $data = SPPR::with(['customer.lokasi', 'customer.kavling', 'customer.marketing', 'customer.progres', 'customer.adminPemberkasan', 'marketing'])
+            $data = SPPR::with([
+                'customer.lokasi',
+                'customer.kavling',
+                'customer.marketing',
+                'customer.progres',
+                'customer.adminPemberkasan',
+                'customer.wawancara' => function ($q) {
+                    $q->where('status', Wawancara::STATUS_DITOLAK)->with('bankKPR')->orderByDesc('id');
+                },
+                'marketing',
+            ])
                 ->whereHas('customer', function ($q) use ($request) {
                     $q->where('stt_arsip', 0)->where('id_status_progres', 10);
                     if ($request->filled('id_lokasi')) {
@@ -71,24 +83,34 @@ class SPPRController extends Controller
                     return $lokasi . $unit;
                 })
                 ->addColumn('status_progres', function ($row) {
-                    return '<span class="badge" style="background-color: #0891b2; color: #ffffff;">Proses Admin</span>';
+                    $html = '<span class="badge" style="background-color: #0891b2; color: #ffffff;">Proses Admin</span>';
+                    $lastReject = $row->customer?->wawancara?->first();
+                    if ($lastReject) {
+                        $bankName = $lastReject->bankKPR->nama ?? 'Bank';
+                        $alasan   = $lastReject->alasan_keputusan ?: 'Ditolak bank sebelumnya';
+                        $html .= '<div class="mt-1"><span class="badge badge-danger" title="' . e($alasan) . '"><i class="fas fa-undo mr-1"></i>Pindahan: Ditolak ' . e($bankName) . '</span></div>';
+                        $html .= '<small class="text-danger d-block text-truncate" style="max-width: 190px; margin: 2px auto 0;" title="' . e($alasan) . '">' . e(Str::limit($alasan, 45)) . '</small>';
+                    }
+                    return $html;
                 })
                 ->addColumn('action', function ($row) use ($permissions) {
                     $cetakUrl = route('proses-admin.cetak', $row->id);
                     $editUrl = route('proses-admin.edit', $row->id);
                     $deleteUrl = route('proses-admin.destroy', $row->id);
+                    $ajukanBankUrl = route('proses-bank.index', ['ajukan_customer' => $row->id_customer]);
 
-                    $btn = '<div class="d-flex justify-content-center">';
+                    $btn = '<div class="d-flex flex-wrap justify-content-center" style="gap: 4px;">';
                     if ($permissions['edit']) {
-                        $btn .= '<button class="btn btn-info btn-sm mx-1 edit-button"
+                        $btn .= '<a href="' . e($ajukanBankUrl) . '" class="btn btn-success btn-sm" title="Ajukan ke Proses Bank"><i class="fas fa-university mr-1"></i>Ke Bank</a>';
+                        $btn .= '<button class="btn btn-info btn-sm edit-button"
                                 data-id="' . e($row->id) . '"
                                 data-url="' . e($editUrl) . '">Edit</button>';
                     }
-                    $btn .= '<a href="' . e($cetakUrl) . '" target="_blank" class="btn btn-dark btn-sm mx-1">Cetak</a>';
+                    $btn .= '<a href="' . e($cetakUrl) . '" target="_blank" class="btn btn-dark btn-sm">Cetak</a>';
                     if ($permissions['hapus']) {
                         $btn .= '<form action="' . e($deleteUrl) . '" method="POST" style="display:inline;">
                         ' . csrf_field() . method_field('DELETE') . '
-                        <button type="submit" class="delete-button btn btn-danger btn-sm mx-1">Hapus</button>
+                        <button type="submit" class="delete-button btn btn-danger btn-sm">Hapus</button>
                         </form>';
                     }
                     $btn .= '</div>';
@@ -144,8 +166,6 @@ class SPPRController extends Controller
                 $no = '-';
             }
 
-            $sppr = SPPR::where('id_customer', $id)->first();
-
             return response()->json([
                 'status' => 'success',
                 'data' => [
@@ -161,35 +181,12 @@ class SPPRController extends Controller
                     'luas_tanah' => $customer->kavling->luas_tanah ?? 0,
                     'blok' => $blok,
                     'no' => $no,
-                    'harga_jual' => $sppr->harga_jual ?? ($customer->hrg_jual ?? 0),
-                    'asumsi_plafon_kpr' => $sppr->asumsi_plafon_kpr ?? ($customer->estimasi_plafon ?? 0),
-                    'biaya_surat_surat' => $sppr->biaya_surat_surat ?? ($customer->biaya_surat ?? 0),
-                    'peningkatan_mutu' => $sppr->peningkatan_mutu ?? ($customer->peningkatan_mutu ?? 0),
-                    'biaya_kelebihan_tanah' => $sppr->biaya_kelebihan_tanah ?? 0,
-                    'biaya_sudut' => $sppr->biaya_sudut ?? 0,
-                    'biaya_lain_lain' => $sppr->biaya_lain_lain ?? 0,
-                    'cicilan_per_bulan' => $sppr->cicilan_per_bulan ?? 0,
-                    'promo' => $sppr->promo ?? '',
-                    'perubahan_posisi' => $sppr->perubahan_posisi ?? '',
-                    'jumlah_booking_fee' => $sppr->jumlah_booking_fee ?? $bookingFee,
-                    'keterangan_booking' => $sppr->keterangan_booking ?? '',
-                    'nominal_dp' => $sppr->nominal_dp ?? 0,
-                    'keterangan_dp' => $sppr->keterangan_dp ?? '',
-                    'nominal_biaya_posisi_unit' => $sppr->nominal_biaya_posisi_unit ?? 0,
-                    'keterangan_posisi_unit' => $sppr->keterangan_posisi_unit ?? '',
-                    'nominal_biaya_kpr' => $sppr->nominal_biaya_kpr ?? 0,
-                    'keterangan_kpr' => $sppr->keterangan_kpr ?? '',
-                    'nominal_blokir_angsuran' => $sppr->nominal_blokir_angsuran ?? 0,
-                    'keterangan_blokir_angsuran' => $sppr->keterangan_blokir_angsuran ?? '',
-                    'nominal_biaya_materai' => $sppr->nominal_biaya_materai ?? 0,
-                    'keterangan_materai' => $sppr->keterangan_materai ?? '',
-                    'nominal_biaya_buka_tabungan' => $sppr->nominal_biaya_buka_tabungan ?? 0,
-                    'keterangan_tabungan' => $sppr->keterangan_tabungan ?? '',
-                    'keterangan_shm' => $sppr->keterangan_shm ?? '',
-                    'total_yang_harus_dibayar' => $sppr->total_yang_harus_dibayar ?? 0,
-                    'no_sppr' => $sppr->no_sppr ?? '',
-                    'pekerjaan' => $customer->pekerjaan ?? ($sppr->pekerjaan ?? ''),
-                    'agama' => $customer->agama ?? ($sppr->agama ?? ''),
+                    'harga_jual' => $customer->hrg_jual ?? 0,
+                    'biaya_surat_surat' => $customer->biaya_surat ?? 0,
+                    'peningkatan_mutu' => $customer->peningkatan_mutu ?? 0,
+                    'jumlah_booking_fee' => $bookingFee,
+                    'pekerjaan' => $customer->pekerjaan ?? '',
+                    'agama' => $customer->agama ?? '',
                 ],
             ]);
         } catch (\Exception $e) {
@@ -212,15 +209,15 @@ class SPPRController extends Controller
             'luas_tanah' => 'required|numeric',
             'blok' => 'required',
             'no' => 'nullable',
-            'harga_jual' => 'nullable|numeric',
-            'asumsi_plafon_kpr' => 'nullable|numeric',
-            'biaya_surat_surat' => 'nullable|numeric',
-            'peningkatan_mutu' => 'nullable|numeric',
+            'harga_jual' => 'required|numeric',
+            'asumsi_plafon_kpr' => 'required|numeric',
+            'biaya_surat_surat' => 'required|numeric',
+            'peningkatan_mutu' => 'required|numeric',
             'biaya_kelebihan_tanah' => 'nullable|numeric',
             'biaya_sudut' => 'nullable|numeric',
             'biaya_lain_lain' => 'nullable|numeric',
-            'jumlah_booking_fee' => 'nullable|numeric',
-            'cicilan_per_bulan' => 'nullable|numeric',
+            'jumlah_booking_fee' => 'required|numeric',
+            'cicilan_per_bulan' => 'required|numeric',
             'id_marketing' => 'nullable|integer',
             'penandatangan' => 'nullable',
             'keterangan' => 'nullable',
@@ -251,6 +248,12 @@ class SPPRController extends Controller
             'luas_bangunan.required' => 'Luas Bangunan wajib diisi.',
             'luas_tanah.required' => 'Luas Tanah wajib diisi.',
             'blok.required' => 'Blok wajib diisi.',
+            'harga_jual.required' => 'Harga Jual wajib diisi.',
+            'asumsi_plafon_kpr.required' => 'Asumsi Plafon KPR wajib diisi.',
+            'biaya_surat_surat.required' => 'Biaya Surat-surat wajib diisi.',
+            'peningkatan_mutu.required' => 'Peningkatan Mutu wajib diisi.',
+            'jumlah_booking_fee.required' => 'Jumlah Booking Fee wajib diisi.',
+            'cicilan_per_bulan.required' => 'Cicilan per Bulan wajib diisi.',
         ]);
 
         $total = $this->hitungTotal($request);
@@ -309,29 +312,19 @@ class SPPRController extends Controller
 
         $this->logCreate('Proses Admin', $sppr->id);
 
-        $adminId = $request->id_admin_pemberkasan;
-        $custObj = Customer::find($request->id_customer);
-        if (!$adminId && $custObj) {
-            $adminId = $custObj->id_admin_pemberkasan;
-        }
-        if (!$adminId && $custObj && $custObj->id_kavling) {
-            $ph = \App\Models\PengajuanHold::where('id_kavling', $custObj->id_kavling)->whereNotNull('id_admin_pemberkasan')->first();
-            $adminId = $ph ? $ph->id_admin_pemberkasan : null;
-        }
-
         $customerUpdate = [
             'id_status_progres' => 10,
             'tanggal_verif' => $tanggalProses->format('Y-m-d'),
         ];
-        if ($adminId) {
-            $customerUpdate['id_admin_pemberkasan'] = $adminId;
+        if ($request->filled('id_admin_pemberkasan')) {
+            $customerUpdate['id_admin_pemberkasan'] = $request->id_admin_pemberkasan;
         }
         Customer::where('id', $request->id_customer)->update($customerUpdate);
 
         try {
             $adminName = null;
-            if ($adminId) {
-                $adm = \App\Models\AdminPemberkasan::find($adminId);
+            if ($request->filled('id_admin_pemberkasan')) {
+                $adm = \App\Models\AdminPemberkasan::find($request->id_admin_pemberkasan);
                 $adminName = $adm ? ($adm->nama_lengkap ?? $adm->nama_admin ?? '') : null;
             }
             \App\Services\GoogleSheetProgressSyncService::syncCustomer($request->id_customer, [
@@ -378,15 +371,15 @@ class SPPRController extends Controller
             'luas_tanah' => 'required|numeric',
             'blok' => 'required',
             'no' => 'nullable',
-            'harga_jual' => 'nullable|numeric',
-            'asumsi_plafon_kpr' => 'nullable|numeric',
-            'biaya_surat_surat' => 'nullable|numeric',
-            'peningkatan_mutu' => 'nullable|numeric',
+            'harga_jual' => 'required|numeric',
+            'asumsi_plafon_kpr' => 'required|numeric',
+            'biaya_surat_surat' => 'required|numeric',
+            'peningkatan_mutu' => 'required|numeric',
             'biaya_kelebihan_tanah' => 'nullable|numeric',
             'biaya_sudut' => 'nullable|numeric',
             'biaya_lain_lain' => 'nullable|numeric',
-            'jumlah_booking_fee' => 'nullable|numeric',
-            'cicilan_per_bulan' => 'nullable|numeric',
+            'jumlah_booking_fee' => 'required|numeric',
+            'cicilan_per_bulan' => 'required|numeric',
             'id_marketing' => 'nullable|integer',
             'penandatangan' => 'nullable',
             'keterangan' => 'nullable',
@@ -465,19 +458,9 @@ class SPPRController extends Controller
 
         $custId = $sppr->id_customer ?? $request->id_customer;
         if ($custId) {
-            $custObj = Customer::find($custId);
-            $adminId = $request->id_admin_pemberkasan;
-            if (!$adminId && $custObj) {
-                $adminId = $custObj->id_admin_pemberkasan;
-            }
-            if (!$adminId && $custObj && $custObj->id_kavling) {
-                $ph = \App\Models\PengajuanHold::where('id_kavling', $custObj->id_kavling)->whereNotNull('id_admin_pemberkasan')->first();
-                $adminId = $ph ? $ph->id_admin_pemberkasan : null;
-            }
-
             $custUpd = [];
-            if ($adminId) {
-                $custUpd['id_admin_pemberkasan'] = $adminId;
+            if ($request->filled('id_admin_pemberkasan')) {
+                $custUpd['id_admin_pemberkasan'] = $request->id_admin_pemberkasan;
             }
             if ($request->filled('tanggal_proses')) {
                 $custUpd['tanggal_verif'] = Carbon::parse($request->tanggal_proses)->format('Y-m-d');
@@ -488,8 +471,8 @@ class SPPRController extends Controller
 
             try {
                 $adminName = null;
-                if ($adminId) {
-                    $adm = \App\Models\AdminPemberkasan::find($adminId);
+                if ($request->filled('id_admin_pemberkasan')) {
+                    $adm = \App\Models\AdminPemberkasan::find($request->id_admin_pemberkasan);
                     $adminName = $adm ? ($adm->nama_lengkap ?? $adm->nama_admin ?? '') : null;
                 }
                 $tglAdmin = $request->filled('tanggal_proses') ? Carbon::parse($request->tanggal_proses)->format('d/m/Y') : null;
@@ -600,14 +583,14 @@ class SPPRController extends Controller
 
     private function hitungTotal(Request $request)
     {
-        return (int) ($request->jumlah_booking_fee ?? 0)
+        return (int) $request->jumlah_booking_fee
             + (int) ($request->nominal_dp ?? 0)
             + (int) ($request->nominal_biaya_posisi_unit ?? 0)
             + (int) ($request->nominal_biaya_kpr ?? 0)
             + (int) ($request->nominal_blokir_angsuran ?? 0)
             + (int) ($request->nominal_biaya_materai ?? 0)
             + (int) ($request->nominal_biaya_buka_tabungan ?? 0)
-            + (int) ($request->peningkatan_mutu ?? 0)
+            + (int) $request->peningkatan_mutu
             + 4000000;
     }
 }

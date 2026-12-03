@@ -194,21 +194,29 @@ class AccBankController extends Controller
             $tglTerbit  = Carbon::parse($request->tgl_terbit_sp3k);
             $tglExpired = $tglTerbit->copy()->addDays(90);
 
+            Wawancara::ensureKeputusanColumns();
             $customer = Customer::with('kavling')->findOrFail($request->id_customer);
 
-            // Cari atau buat Wawancara (Proses Bank) jika belum ada
-            $wawancara = Wawancara::where('id_customer', $customer->id)->first();
+            // Cari Wawancara aktif terbaru (Proses Bank / Diterima Bank) agar riwayat penolakan lama tidak tertimpa
+            $wawancara = Wawancara::where('id_customer', $customer->id)
+                ->whereIn('status', [Wawancara::STATUS_PROSES, Wawancara::STATUS_DITERIMA])
+                ->orderByDesc('id')
+                ->first();
+
             if (!$wawancara) {
                 $wawancara = Wawancara::create([
-                    'id_customer'   => $customer->id,
-                    'id_bank_kpr'   => $request->id_bank_kpr,
-                    'tgl_pengajuan' => Carbon::now('Asia/Jakarta'),
-                    'status'        => 2,
+                    'id_customer'       => $customer->id,
+                    'id_bank_kpr'       => $request->id_bank_kpr,
+                    'tgl_wawancara'     => Carbon::now('Asia/Jakarta')->toDateString(),
+                    'catatan_wawancara' => '',
+                    'status'            => Wawancara::STATUS_SP3K,
+                    'tgl_keputusan'     => $tglTerbit->toDateString(),
                 ]);
             } else {
                 $wawancara->update([
-                    'id_bank_kpr' => $request->id_bank_kpr,
-                    'status'      => 2,
+                    'id_bank_kpr'   => $request->id_bank_kpr,
+                    'status'        => Wawancara::STATUS_SP3K,
+                    'tgl_keputusan' => $wawancara->tgl_keputusan ?? $tglTerbit->toDateString(),
                 ]);
             }
 
