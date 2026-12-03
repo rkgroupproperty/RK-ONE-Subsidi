@@ -1375,6 +1375,72 @@ Route::get('/system/restore-bir2-corel/{secret}', function ($secret) {
     ]);
 })->name('system.restore-bir2-corel');
 
+Route::get('/system/fix-bir4-f10-02/{secret}', function ($secret) {
+    if ($secret !== 'rk_sync_2026') abort(403);
+
+    $conns = ['mysql_subsidi', 'mysql'];
+    $results = [];
+
+    foreach ($conns as $conn) {
+        try {
+            $db = \Illuminate\Support\Facades\DB::connection($conn);
+            $kav = $db->table('kavling_peta')
+                ->where('id_lokasi', 2)
+                ->where('kode_kavling', 'F10-02')
+                ->first();
+
+            if (!$kav) {
+                $results[$conn] = 'Kavling F10-02 di lokasi 2 tidak ditemukan';
+                continue;
+            }
+
+            $custByKavling = $db->table('customer')->where('id_kavling', $kav->id)->get(['id', 'nama_lengkap', 'stt_arsip', 'id_status_progres']);
+            $holds = $db->table('pengajuan_hold')->where('id_kavling', $kav->id)->where('stt_reg', '!=', 2)->get(['id', 'nama_lengkap', 'stt_reg']);
+
+            $before = [
+                'id' => $kav->id,
+                'status' => $kav->status,
+                'id_customer' => $kav->id_customer,
+                'customers_pointing_here' => $custByKavling,
+                'active_holds' => $holds,
+            ];
+
+            // Reset kavling_peta F10-02 menjadi Ready / Kosong
+            $db->table('kavling_peta')
+                ->where('id', $kav->id)
+                ->update([
+                    'status' => 0,
+                    'id_customer' => null,
+                ]);
+
+            // Jika ada customer arsip yang masih menunjuk id_kavling ini, lepaskan relasinya tanpa menghapus data customer
+            $db->table('customer')
+                ->where('id_kavling', $kav->id)
+                ->update(['id_kavling' => null]);
+
+            $after = $db->table('kavling_peta')->where('id', $kav->id)->first(['id', 'kode_kavling', 'status', 'id_customer']);
+
+            $results[$conn] = [
+                'status' => 'success',
+                'before' => $before,
+                'after' => $after,
+            ];
+            break;
+        } catch (\Throwable $e) {
+            $results[$conn] = 'Error: ' . $e->getMessage();
+        }
+    }
+
+    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+
+    return response()->json([
+        'status' => 'success',
+        'message' => 'Blok F10-02 Bukit Intan Residence Tahap 4 berhasil dikembalikan ke status Ready/Kosong!',
+        'result' => $results,
+    ]);
+})->name('system.fix-bir4-f10-02');
+
+
 
 
 
