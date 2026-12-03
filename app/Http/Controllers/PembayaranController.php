@@ -493,7 +493,7 @@ class PembayaranController extends Controller
         }
 
         // Data Rincian Pembayaran
-        $sppr = SPPR::where('id_customer', $nasabah->id)->latest()->first();
+        $sppr = SPPR::where('id_customer', $nasabah->id)->orderByDesc('id')->first();
         $hargaDasar = $sppr->harga_jual ?? ($nasabah->hrg_jual ?: ($kavling->hrg_jual ?: 0));
         
         $klt = $sppr->biaya_kelebihan_tanah ?? 0;
@@ -527,7 +527,19 @@ class PembayaranController extends Controller
                 })->orWhere('keterangan', 'LIKE', '%DP%')->orWhere('keterangan', 'LIKE', '%UANG MUKA%');
             })->sum('nominal');
         $sisaDp = max(0, $totalDp - $dpTerbayar);
-        $promo = $sppr->promo ?? '-';
+
+        $promo = trim((string) ($sppr->promo ?? ''));
+        if ($promo === '' && $nasabah->id_kavling) {
+            try {
+                \App\Models\PengajuanHold::ensurePromoColumn();
+                $holdPromo = \App\Models\PengajuanHold::where('stt_reg', 2)
+                    ->where('id_kavling', $nasabah->id_kavling)
+                    ->orderByDesc('id')
+                    ->value('promo');
+                $promo = trim((string) ($holdPromo ?? ''));
+            } catch (\Throwable $e) {}
+        }
+        $promo = $promo !== '' ? $promo : '-';
 
         $pageFormat = [140, 210];
         $pdf = new TCPDF('L', 'mm', $pageFormat, true, 'UTF-8', false);
@@ -743,6 +755,17 @@ class PembayaranController extends Controller
             $defaultNoKwitansi = '';
         }
 
+        $promoCustomer = trim((string) (SPPR::where('id_customer', $id)->orderByDesc('id')->value('promo') ?? ''));
+        if ($promoCustomer === '' && $customer->id_kavling) {
+            try {
+                \App\Models\PengajuanHold::ensurePromoColumn();
+                $promoCustomer = trim((string) (\App\Models\PengajuanHold::where('stt_reg', 2)
+                    ->where('id_kavling', $customer->id_kavling)
+                    ->orderByDesc('id')
+                    ->value('promo') ?? ''));
+            } catch (\Throwable $e) {}
+        }
+
         return view('admin.pembayaran.detail', compact(
             'customer',
             'metodeBayar',
@@ -751,7 +774,8 @@ class PembayaranController extends Controller
             'kategoriTransaksiTagihan',
             'piutang',
             'retensis',
-            'defaultNoKwitansi'
+            'defaultNoKwitansi',
+            'promoCustomer'
         ));
     }
 
@@ -965,6 +989,71 @@ class PembayaranController extends Controller
                 'status' => 'error',
                 'message' => 'Gagal mengupdate SBUM.',
                 'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function updatePromo(Request $request, $id)
+    {
+        try {
+            $request->validate([
+                'promo' => 'nullable|string|max:255',
+            ]);
+
+            $customer = Customer::with('kavlingPeta')->findOrFail($id);
+            $promoVal = trim((string) ($request->promo ?? '')) ?: null;
+
+            $sppr = SPPR::where('id_customer', $customer->id)->orderByDesc('id')->first();
+            if ($sppr) {
+                $sppr->update(['promo' => $promoVal]);
+            } else {
+                SPPR::create([
+                    'id_customer'              => $customer->id,
+                    'no_sppr'                  => str_pad(((int) (SPPR::max('id') ?? 0)) + 1, 3, '0', STR_PAD_LEFT),
+                    'nama'                     => $customer->nama_lengkap ?? '-',
+                    'alamat'                   => $customer->alamat_domisili ?: ($customer->alamat_ktp ?? '-'),
+                    'nik'                      => $customer->nik ?? '-',
+                    'no_telp'                  => $customer->no_telp ?? '-',
+                    'luas_bangunan'            => (int) ($customer->kavlingPeta->luas_bangunan ?? 0),
+                    'luas_tanah'               => (int) ($customer->kavlingPeta->luas_tanah ?? 0),
+                    'blok'                     => $customer->kavlingPeta->kode_kavling ?? '-',
+                    'no'                       => '-',
+                    'harga_jual'               => (int) ($customer->hrg_jual ?? 0),
+                    'asumsi_plafon_kpr'        => (int) ($customer->estimasi_plafon ?? 0),
+                    'biaya_surat_surat'        => (int) ($customer->biaya_surat ?? 0),
+                    'peningkatan_mutu'         => (int) ($customer->peningkatan_mutu ?? 0),
+                    'total_yang_harus_dibayar' => (int) ($customer->total_harga ?? 0),
+                    'jumlah_booking_fee'       => 0,
+                    'cicilan_per_bulan'        => 0,
+                    'id_marketing'             => $customer->id_marketing,
+                    'promo'                    => $promoVal,
+                ]);
+            }
+
+            if ($customer->id_kavling) {
+                try {
+                    \App\Models\PengajuanHold::ensurePromoColumn();
+                    \App\Models\PengajuanHold::where('stt_reg', 2)
+                        ->where('id_kavling', $customer->id_kavling)
+                        ->orderByDesc('id')
+                        ->limit(1)
+                        ->update(['promo' => $promoVal]);
+                } catch (\Throwable $e) {}
+            }
+
+            $this->logEdit('Promo Customer Pembayaran', $customer->id);
+
+            return response()->json([
+                'status' => 'success',
+                'promo'  => $promoVal ?? '',
+            ]);
+        } catch (\Exception $e) {
+            Log::error($e->getMessage());
+
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Gagal mengupdate Promo.',
+                'error'   => $e->getMessage(),
             ], 500);
         }
     }

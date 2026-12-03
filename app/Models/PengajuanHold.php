@@ -3,6 +3,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PengajuanHold extends Model
 {
@@ -57,9 +59,32 @@ class PengajuanHold extends Model
         'an_surat_kpr',
         'stt_reg',
         'id_admin_pemberkasan',
+        'promo',
     ];
 
     public $timestamps = false;
+
+    protected static array $promoSchemaChecked = [];
+
+    public static function ensurePromoColumn(?string $connection = null): void
+    {
+        $conn = $connection ?: DB::getDefaultConnection();
+        if (!empty(static::$promoSchemaChecked[$conn])) {
+            return;
+        }
+
+        try {
+            $schema = Schema::connection($conn);
+            if ($schema->hasTable('pengajuan_hold') && !$schema->hasColumn('pengajuan_hold', 'promo')) {
+                $schema->table('pengajuan_hold', function ($table) {
+                    $table->string('promo', 255)->nullable();
+                });
+            }
+            static::$promoSchemaChecked[$conn] = true;
+        } catch (\Throwable $e) {
+            // Silent fallback jika permission DDL terbatas
+        }
+    }
 
     public function getRincianBiayaAttribute()
     {

@@ -51,6 +51,18 @@
                                 </div>
                             </div>
                             <div class="form-group row">
+                                <label class="control-label col-sm-4">Promo</label>
+                                <div class="col-sm-7">
+                                    <div class="input-group">
+                                        <input name="promo_customer" id="promo_customer" class="form-control" type="text"
+                                            value="{{ $promoCustomer ?? '' }}" placeholder="Klik untuk isi / ubah promo" readonly>
+                                        <div class="input-group-append">
+                                            <button type="button" class="btn btn-success" id="save-promo" style="padding-left:14px;padding-right:14px" title="Simpan Promo"><i class="fa fa-check"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
                                 <div class="col-sm-7 offset-sm-4">
                                     <a href="{{ route('customer.cetak-rekap', $customer->id) }}" target="_blank"
                                         class="btn btn-sm btn-primary">
@@ -948,6 +960,59 @@
                 error: function(xhr) {
                     audio.play();
                     let message = xhr.responseJSON?.message || "Gagal mengupdate SBUM!";
+                    toastr.error(message, "GAGAL!", {
+                        progressBar: true,
+                        timeOut: 3500,
+                        positionClass: "toast-bottom-right",
+                    });
+                },
+                complete: function() {
+                    btn.html('<i class="fa fa-check"></i>');
+                }
+            });
+        });
+
+        $('#promo_customer').on('click', function() {
+            $(this).prop('readonly', false).focus().select();
+        });
+
+        $('#promo_customer').on('keypress', function(e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                $(this).prop('readonly', true);
+                $('#save-promo').click();
+            }
+        });
+
+        $('#save-promo').on('click', function() {
+            let btn = $(this);
+            let promoVal = $('#promo_customer').val();
+            let id = '{{ $customer->id }}';
+            let url = '{{ route('Pembayaran.update-promo', ['id' => ':id']) }}'.replace(':id', id);
+
+            btn.html('<i class="fa fa-spinner fa-spin"></i>');
+
+            $.ajax({
+                url: url,
+                method: 'PUT',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    promo: promoVal,
+                },
+                success: function(response) {
+                    if (response.status === 'success') {
+                        audio.play();
+                        toastr.success("Promo berhasil disimpan!", "BERHASIL", {
+                            progressBar: true,
+                            timeOut: 3500,
+                            positionClass: "toast-bottom-right",
+                        });
+                        $('#promo_customer').val(response.promo || '').prop('readonly', true);
+                    }
+                },
+                error: function(xhr) {
+                    audio.play();
+                    let message = xhr.responseJSON?.message || "Gagal menyimpan Promo!";
                     toastr.error(message, "GAGAL!", {
                         progressBar: true,
                         timeOut: 3500,

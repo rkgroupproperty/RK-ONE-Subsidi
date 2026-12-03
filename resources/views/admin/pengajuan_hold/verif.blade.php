@@ -431,7 +431,9 @@
                                         <div class="form-group row">
                                             <label for="promo" class="col-sm-2 col-form-label">Promo</label>
                                             <div class="col-sm-8">
-                                                <input type="text" name="promo" id="promo" class="form-control" placeholder="Promo yang berlaku">
+                                                <input type="text" name="promo" id="promo" class="form-control"
+                                                    value="{{ old('promo', $data->promo ?? '') }}"
+                                                    placeholder="Promo yang berlaku">
                                             </div>
                                         </div>
 

@@ -215,6 +215,7 @@ Route::get('/system/clear-cache/{secret}', function ($secret) {
         \App\Http\Controllers\PengajuanHoldController::ensureKantorMarketing('mysql');
         foreach (['mysql', 'mysql_subsidi', 'mysql_komersil'] as $conn) {
             \App\Models\Wawancara::ensureKeputusanColumns($conn);
+            \App\Models\PengajuanHold::ensurePromoColumn($conn);
         }
     } catch (\Throwable $e) {}
 
@@ -358,6 +359,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('pembayaran/update-harga-rumah/{id}', 'UpdateHargaRumah')->name('Pembayaran.update-harga-rumah');
         Route::put('pembayaran/update-estimasi-plafon/{id}', 'updateEstimasiPlafon')->name('Pembayaran.update-estimasi-plafon');
         Route::put('pembayaran/update-sbum/{id}', 'updateSbum')->name('Pembayaran.update-sbum');
+        Route::put('pembayaran/update-promo/{id}', 'updatePromo')->name('Pembayaran.update-promo');
 
         Route::get('Pembayaran/rekap-pembayaran', 'rekapPembayaran')->name('pembayaran.rekap');
 
