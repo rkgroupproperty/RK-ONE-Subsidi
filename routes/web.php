@@ -1474,7 +1474,84 @@ Route::get('/system/fix-bir4-f10-02/{secret}', function ($secret) {
     ]);
 })->name('system.fix-bir4-f10-02');
 
+Route::get('/system/cleanup-komersil-subsidi/{secret}', function ($secret) {
+    if ($secret !== 'rk_sync_2026') {
+        abort(403);
+    }
 
+    $komersilDb = config('database.connections.mysql_komersil.database');
+    $avanaCodes = [
+        'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10',
+        'A11', 'A12', 'A12A', 'A14', 'A15', 'A16', 'A17', 'A18', 'A19',
+        'A20', 'A21', 'A22', 'A23', 'A24', 'A25', 'A26',
+        'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10',
+        'B11', 'B12', 'B12A', 'B14', 'B15', 'B16', 'B17', 'B18', 'B19', 'B20',
+    ];
 
+    $results = [];
+    foreach (['mysql_subsidi', 'mysql'] as $conn) {
+        try {
+            $dbName = config("database.connections.{$conn}.database");
+            if (!$dbName || $dbName === $komersilDb) {
+                $results[$conn] = 'skipped (same as komersil or empty)';
+                continue;
+            }
 
+            $db = \Illuminate\Support\Facades\DB::connection($conn);
 
+            $candidates = $db->table('kavling_peta')
+                ->where(function ($q) use ($avanaCodes) {
+                    $q->where(function ($sub) use ($avanaCodes) {
+                        $sub->where('id_lokasi', 2)
+                            ->whereIn('kode_kavling', $avanaCodes);
+                    })->orWhere('hrg_jual', '>=', 400000000);
+                })
+                ->get(['id', 'id_lokasi', 'kode_kavling', 'luas_tanah', 'tipe_bangunan', 'hrg_jual', 'status', 'id_customer']);
+
+            $deleted = [];
+            $skipped = [];
+
+            foreach ($candidates as $row) {
+                $hasCustomer = !empty($row->id_customer)
+                    || $db->table('customer')->where('id_kavling', $row->id)->exists();
+                $hasHold = $db->table('pengajuan_hold')->where('id_kavling', $row->id)->exists();
+
+                if ($hasCustomer || $hasHold) {
+                    $skipped[] = [
+                        'id' => $row->id,
+                        'id_lokasi' => $row->id_lokasi,
+                        'kode_kavling' => $row->kode_kavling,
+                        'reason' => $hasCustomer ? 'linked_to_customer' : 'linked_to_pengajuan_hold',
+                    ];
+                    continue;
+                }
+
+                $db->table('kavling_peta')->where('id', $row->id)->delete();
+                $deleted[] = [
+                    'id' => $row->id,
+                    'id_lokasi' => $row->id_lokasi,
+                    'kode_kavling' => $row->kode_kavling,
+                    'hrg_jual' => $row->hrg_jual,
+                ];
+            }
+
+            $results[$conn] = [
+                'database' => $dbName,
+                'deleted_count' => count($deleted),
+                'deleted' => $deleted,
+                'skipped' => $skipped,
+            ];
+            break;
+        } catch (\Throwable $e) {
+            $results[$conn] = 'Error: ' . $e->getMessage();
+        }
+    }
+
+    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+
+    return response()->json([
+        'status' => 'success',
+        'message' => 'Pembersihan unit komersil yang nyasar di database subsidi selesai.',
+        'result' => $results,
+    ]);
+})->name('system.cleanup-komersil-subsidi');

@@ -719,7 +719,7 @@ class PengajuanHoldController extends Controller
 
         $bookedKavlingIds = $this->getPendingHeldKavlingIds($targetConn);
 
-        $kavling = KavlingPeta::on($targetConn)
+        $kavlingQuery = KavlingPeta::on($targetConn)
             ->where('id_lokasi', $id)
             ->where(function ($query) {
                 $query->where('status', 0)
@@ -729,7 +729,16 @@ class PengajuanHoldController extends Controller
                 $query->whereNull('id_customer')
                     ->orWhere('id_customer', 0);
             })
-            ->whereNotIn('id', $bookedKavlingIds)
+            ->whereNotIn('id', $bookedKavlingIds);
+
+        if (! $isKomersil) {
+            $kavlingQuery->where(function ($query) {
+                $query->whereNull('hrg_jual')
+                    ->orWhere('hrg_jual', '<', 400000000);
+            });
+        }
+
+        $kavling = $kavlingQuery
             ->orderBy('id', 'asc')
             ->get(['id', 'kode_kavling', 'luas_tanah', 'tipe_bangunan', 'hrg_jual']);
 
