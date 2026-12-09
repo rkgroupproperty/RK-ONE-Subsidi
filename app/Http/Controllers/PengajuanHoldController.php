@@ -687,6 +687,23 @@ class PengajuanHoldController extends Controller
         return response()->json(['success' => true]);
     }
 
+    /**
+     * Ambil ID kavling yang sedang ditahan oleh booking pending (stt_reg = 1).
+     * Booking lama yang sudah diproses (stt_reg = 2) tidak lagi menahan kavling
+     * apabila kavling pada kavling_peta sudah berstatus Ready (status = 0 & id_customer = null).
+     */
+    private function getPendingHeldKavlingIds(?string $conn = null): array
+    {
+        $query = $conn ? PengajuanHold::on($conn) : PengajuanHold::query();
+
+        return $query->where('stt_reg', 1)
+            ->pluck('id_kavling')
+            ->filter()
+            ->unique()
+            ->values()
+            ->toArray();
+    }
+
     public function getKavling($id)
     {
         $idInt = (int)$id;
@@ -700,12 +717,7 @@ class PengajuanHoldController extends Controller
             $targetConn = 'mysql';
         }
 
-        // Ambil ID kavling yang sedang aktif dibooking (pending stt_reg = 1) atau disetujui (stt_reg = 2)
-        $bookedKavlingIds = PengajuanHold::on($targetConn)
-            ->whereIn('stt_reg', [1, 2])
-            ->pluck('id_kavling')
-            ->filter()
-            ->toArray();
+        $bookedKavlingIds = $this->getPendingHeldKavlingIds($targetConn);
 
         $kavling = KavlingPeta::on($targetConn)
             ->where('id_lokasi', $id)
@@ -778,10 +790,7 @@ class PengajuanHoldController extends Controller
 
     public function getKavlingHold($id)
     {
-        $bookedKavlingIds = PengajuanHold::whereIn('stt_reg', [1, 2])
-            ->pluck('id_kavling')
-            ->filter()
-            ->toArray();
+        $bookedKavlingIds = $this->getPendingHeldKavlingIds();
 
         $kavling = KavlingPeta::where('id_lokasi', $id)
             ->where(function ($query) {
@@ -933,13 +942,13 @@ class PengajuanHoldController extends Controller
             ], 422);
         }
 
-        // Cek apakah kavling sudah dibooking atau dalam proses oleh konsumen lain
+        // Cek apakah kavling sedang ditahan oleh booking pending (stt_reg = 1) atau sudah terisi pada kavling_peta
         $isAlreadyBooked = PengajuanHold::on($targetConn)
             ->where('id_kavling', $request->id_kavling)
-            ->whereIn('stt_reg', [1, 2])
+            ->where('stt_reg', 1)
             ->exists();
 
-        if ($isAlreadyBooked || ($kavling && ($kavling->status != 0 || !empty($kavling->id_customer)))) {
+        if ($isAlreadyBooked || ($kavling && (((int) ($kavling->status ?? 0) !== 0) || !empty($kavling->id_customer)))) {
             return response()->json([
                 'errors' => [
                     'id_kavling' => ['Kavling / Blok ini sudah dibooking atau dalam proses oleh konsumen lain, silakan pilih kavling lain.'],
