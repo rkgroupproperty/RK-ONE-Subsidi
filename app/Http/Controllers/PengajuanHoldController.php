@@ -1412,8 +1412,9 @@ class PengajuanHoldController extends Controller
                     $noSppr = 'SPPR/' . ($data->lokasi->nama_singkat ?? 'RK') . '/' . date('Ymd') . '/' . str_pad($customer->id, 4, '0', STR_PAD_LEFT);
                 }
 
+                $ketDpSuffix = (DB::getDefaultConnection() !== 'mysql_komersil') ? ' (Potong Booking Fee)' : '';
                 $ketDpAuto = $totalDp > 0
-                    ? \Illuminate\Support\Str::limit('Total DP: Rp ' . number_format($totalDp, 0, ',', '.') . ' - Booking Fee: Rp ' . number_format($bookingFee, 0, ',', '.') . ' = Rp ' . number_format($sisaDp, 0, ',', '.'), 190, '')
+                    ? \Illuminate\Support\Str::limit('Total DP: Rp ' . number_format($totalDp, 0, ',', '.') . ' - Booking Fee: Rp ' . number_format($bookingFee, 0, ',', '.') . ' = Rp ' . number_format($sisaDp, 0, ',', '.') . $ketDpSuffix, 250, '')
                     : null;
 
                 SPPR::updateOrCreate(

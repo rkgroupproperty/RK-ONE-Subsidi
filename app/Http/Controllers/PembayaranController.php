@@ -514,59 +514,135 @@ class PembayaranController extends Controller
             })->sum('nominal');
         }
 
-        $bookingTerbayar = (int) Pemasukan::where('id_customer', $nasabah->id)
-            ->where(function ($q) {
-                $q->where('id_kategori_transaksi', 1)
-                    ->orWhereHas('kategori', function ($sub) {
-                        $sub->where('kategori', 'LIKE', '%BOOKING%')->orWhere('kategori', 'LIKE', '%TANDA JADI%');
+        $isKomersilConn = (DB::getDefaultConnection() === 'mysql_komersil');
+
+        if (! $isKomersilConn) {
+            $bookingTerbayar = (int) Pemasukan::where('id_customer', $nasabah->id)
+                ->where('keterangan', 'NOT LIKE', 'Biaya ganti nama%')
+                ->where('keterangan', 'NOT LIKE', '%PENCAIRAN KPR%')
+                ->where(function ($q) {
+                    $q->where('id_kategori_transaksi', 1)
+                        ->orWhere(function ($subQ) {
+                            $subQ->where('id_kategori_transaksi', '!=', 4)
+                                ->whereHas('kategori', function ($sub) {
+                                    $sub->where('kategori', 'LIKE', '%BOOKING%')->orWhere('kategori', 'LIKE', '%TANDA JADI%');
+                                });
+                        })
+                        ->orWhere('keterangan', 'LIKE', '%BOOKING%')
+                        ->orWhere('keterangan', 'LIKE', '%TANDA JADI%');
+                })->sum('nominal');
+
+            $dpTerbayar = (int) Pemasukan::where('id_customer', $nasabah->id)
+                ->where('id_kategori_transaksi', '!=', 1)
+                ->where('keterangan', 'NOT LIKE', 'Biaya ganti nama%')
+                ->where('keterangan', 'NOT LIKE', '%PENCAIRAN KPR%')
+                ->where(function ($q) {
+                    $q->whereHas('kategori', function ($sub) {
+                        $sub->where('kategori', 'LIKE', '%DP%')
+                            ->orWhere('kategori', 'LIKE', '%UANG MUKA%')
+                            ->orWhere('kategori', 'LIKE', '%DOWN PAYMENT%');
                     })
-                    ->orWhere('keterangan', 'LIKE', '%BOOKING%')
-                    ->orWhere('keterangan', 'LIKE', '%TANDA JADI%');
-            })->sum('nominal');
-
-        $dpTerbayar = (int) Pemasukan::where('id_customer', $nasabah->id)
-            ->where('id_kategori_transaksi', '!=', 1)
-            ->where(function ($q) {
-                $q->whereHas('kategori', function ($sub) {
-                    $sub->where('kategori', 'LIKE', '%DP%')
-                        ->orWhere('kategori', 'LIKE', '%UANG MUKA%')
-                        ->orWhere('kategori', 'LIKE', '%DOWN PAYMENT%');
+                    ->orWhere(function ($sub) {
+                        $sub->where('keterangan', 'LIKE', '%DP%')->orWhere('keterangan', 'LIKE', '%UANG MUKA%');
+                    });
                 })
-                ->orWhere(function ($sub) {
-                    $sub->where('keterangan', 'LIKE', '%DP%')->orWhere('keterangan', 'LIKE', '%UANG MUKA%');
-                });
-            })
-            ->where('keterangan', 'NOT LIKE', '%BOOKING%')
-            ->sum('nominal');
+                ->where('keterangan', 'NOT LIKE', '%BOOKING%')
+                ->sum('nominal');
 
-        $isSpprDeducted = $sppr
-            && ((int) ($sppr->jumlah_booking_fee ?? 0) > 0)
-            && str_contains(strtoupper((string) ($sppr->keterangan_dp ?? '')), 'POTONG BOOKING FEE');
-
-        if ($isSpprDeducted) {
-            $bookingRef = max((int) ($sppr->jumlah_booking_fee ?? 0), $bookingTerbayar);
-            $totalDp = (int) ($sppr->nominal_dp ?? 0) + (int) ($sppr->jumlah_booking_fee ?? 0);
-            $sisaDp = max(0, $totalDp - $bookingRef - $dpTerbayar);
-        } else {
-            $totalDp = (int) ($sppr->nominal_dp ?? 0);
-            if ($totalDp <= 0 && $nasabah->piutangs) {
-                $totalDp = (int) $nasabah->piutangs->filter(function ($p) {
+            $piutangDp = 0;
+            if ($nasabah->piutangs) {
+                $piutangDp = (int) $nasabah->piutangs->filter(function ($p) {
                     $str = strtoupper(($p->kategori->kategori ?? '') . ' ' . ($p->deskripsi ?? ''));
                     return str_contains($str, 'DP') || str_contains($str, 'UANG MUKA') || str_contains($str, 'DOWN PAYMENT');
                 })->sum('nominal');
             }
-            $sisaDp = max(0, $totalDp - $dpTerbayar - $bookingTerbayar);
+
+            $ketDpUpper = strtoupper((string) ($sppr->keterangan_dp ?? ''));
+            $isSpprDeducted = $sppr
+                && ((int) ($sppr->jumlah_booking_fee ?? 0) > 0)
+                && (
+                    str_contains($ketDpUpper, 'POTONG BOOKING FEE')
+                    || (str_contains($ketDpUpper, 'TOTAL DP') && str_contains($ketDpUpper, 'BOOKING FEE'))
+                );
+
+            if ($piutangDp > 0) {
+                $totalDp = $piutangDp;
+                $bookingRef = $bookingTerbayar > 0
+                    ? $bookingTerbayar
+                    : ($isSpprDeducted ? (int) ($sppr->jumlah_booking_fee ?? 0) : 0);
+                $sisaDp = max(0, $totalDp - $bookingRef - $dpTerbayar);
+            } elseif ($isSpprDeducted) {
+                $bookingRef = max((int) ($sppr->jumlah_booking_fee ?? 0), $bookingTerbayar);
+                $totalDp = (int) ($sppr->nominal_dp ?? 0) + (int) ($sppr->jumlah_booking_fee ?? 0);
+                $sisaDp = max(0, $totalDp - $bookingRef - $dpTerbayar);
+            } else {
+                $totalDp = (int) ($sppr->nominal_dp ?? 0);
+                $sisaDp = max(0, $totalDp - $dpTerbayar - $bookingTerbayar);
+            }
+        } else {
+            $bookingTerbayar = (int) Pemasukan::where('id_customer', $nasabah->id)
+                ->where(function ($q) {
+                    $q->where('id_kategori_transaksi', 1)
+                        ->orWhereHas('kategori', function ($sub) {
+                            $sub->where('kategori', 'LIKE', '%BOOKING%')->orWhere('kategori', 'LIKE', '%TANDA JADI%');
+                        })
+                        ->orWhere('keterangan', 'LIKE', '%BOOKING%')
+                        ->orWhere('keterangan', 'LIKE', '%TANDA JADI%');
+                })->sum('nominal');
+
+            $dpTerbayar = (int) Pemasukan::where('id_customer', $nasabah->id)
+                ->where('id_kategori_transaksi', '!=', 1)
+                ->where(function ($q) {
+                    $q->whereHas('kategori', function ($sub) {
+                        $sub->where('kategori', 'LIKE', '%DP%')
+                            ->orWhere('kategori', 'LIKE', '%UANG MUKA%')
+                            ->orWhere('kategori', 'LIKE', '%DOWN PAYMENT%');
+                    })
+                    ->orWhere(function ($sub) {
+                        $sub->where('keterangan', 'LIKE', '%DP%')->orWhere('keterangan', 'LIKE', '%UANG MUKA%');
+                    });
+                })
+                ->where('keterangan', 'NOT LIKE', '%BOOKING%')
+                ->sum('nominal');
+
+            $isSpprDeducted = $sppr
+                && ((int) ($sppr->jumlah_booking_fee ?? 0) > 0)
+                && str_contains(strtoupper((string) ($sppr->keterangan_dp ?? '')), 'POTONG BOOKING FEE');
+
+            if ($isSpprDeducted) {
+                $bookingRef = max((int) ($sppr->jumlah_booking_fee ?? 0), $bookingTerbayar);
+                $totalDp = (int) ($sppr->nominal_dp ?? 0) + (int) ($sppr->jumlah_booking_fee ?? 0);
+                $sisaDp = max(0, $totalDp - $bookingRef - $dpTerbayar);
+            } else {
+                $totalDp = (int) ($sppr->nominal_dp ?? 0);
+                if ($totalDp <= 0 && $nasabah->piutangs) {
+                    $totalDp = (int) $nasabah->piutangs->filter(function ($p) {
+                        $str = strtoupper(($p->kategori->kategori ?? '') . ' ' . ($p->deskripsi ?? ''));
+                        return str_contains($str, 'DP') || str_contains($str, 'UANG MUKA') || str_contains($str, 'DOWN PAYMENT');
+                    })->sum('nominal');
+                }
+                $sisaDp = max(0, $totalDp - $dpTerbayar - $bookingTerbayar);
+            }
         }
 
         $promo = trim((string) ($sppr->promo ?? ''));
-        if ($promo === '' && $nasabah->id_kavling) {
+        if ($promo === '') {
             try {
                 \App\Models\PengajuanHold::ensurePromoColumn();
-                $holdPromo = \App\Models\PengajuanHold::where('stt_reg', 2)
-                    ->where('id_kavling', $nasabah->id_kavling)
-                    ->orderByDesc('id')
-                    ->value('promo');
-                $promo = trim((string) ($holdPromo ?? ''));
+                if ($nasabah->id_kavling) {
+                    $holdPromo = \App\Models\PengajuanHold::where('stt_reg', 2)
+                        ->where('id_kavling', $nasabah->id_kavling)
+                        ->orderByDesc('id')
+                        ->value('promo');
+                    $promo = trim((string) ($holdPromo ?? ''));
+                }
+                if ($promo === '' && !empty($nasabah->nik)) {
+                    $holdPromoNik = \App\Models\PengajuanHold::where('stt_reg', 2)
+                        ->where('nik', $nasabah->nik)
+                        ->orderByDesc('id')
+                        ->value('promo');
+                    $promo = trim((string) ($holdPromoNik ?? ''));
+                }
             } catch (\Throwable $e) {}
         }
         $promo = $promo !== '' ? $promo : '-';
@@ -787,13 +863,21 @@ class PembayaranController extends Controller
 
         SPPR::ensureExtraColumns();
         $promoCustomer = trim((string) (SPPR::where('id_customer', $id)->orderByDesc('id')->value('promo') ?? ''));
-        if ($promoCustomer === '' && $customer->id_kavling) {
+        if ($promoCustomer === '') {
             try {
                 \App\Models\PengajuanHold::ensurePromoColumn();
-                $promoCustomer = trim((string) (\App\Models\PengajuanHold::where('stt_reg', 2)
-                    ->where('id_kavling', $customer->id_kavling)
-                    ->orderByDesc('id')
-                    ->value('promo') ?? ''));
+                if ($customer->id_kavling) {
+                    $promoCustomer = trim((string) (\App\Models\PengajuanHold::where('stt_reg', 2)
+                        ->where('id_kavling', $customer->id_kavling)
+                        ->orderByDesc('id')
+                        ->value('promo') ?? ''));
+                }
+                if ($promoCustomer === '' && !empty($customer->nik)) {
+                    $promoCustomer = trim((string) (\App\Models\PengajuanHold::where('stt_reg', 2)
+                        ->where('nik', $customer->nik)
+                        ->orderByDesc('id')
+                        ->value('promo') ?? ''));
+                }
             } catch (\Throwable $e) {}
         }
 
@@ -1024,6 +1108,53 @@ class PembayaranController extends Controller
         }
     }
 
+    private function syncPromoCustomer(Customer $customer, ?string $promoVal): void
+    {
+        SPPR::ensureExtraColumns();
+        $updated = SPPR::where('id_customer', $customer->id)->update(['promo' => $promoVal]);
+        if ($updated === 0) {
+            SPPR::create([
+                'id_customer'              => $customer->id,
+                'no_sppr'                  => str_pad(((int) (SPPR::max('id') ?? 0)) + 1, 3, '0', STR_PAD_LEFT),
+                'nama'                     => $customer->nama_lengkap ?? '-',
+                'alamat'                   => $customer->alamat_domisili ?: ($customer->alamat_ktp ?? '-'),
+                'nik'                      => $customer->nik ?? '-',
+                'no_telp'                  => $customer->no_telp ?? '-',
+                'luas_bangunan'            => (int) ($customer->kavlingPeta->luas_bangunan ?? 0),
+                'luas_tanah'               => (int) ($customer->kavlingPeta->luas_tanah ?? 0),
+                'blok'                     => $customer->kavlingPeta->kode_kavling ?? '-',
+                'no'                       => '-',
+                'harga_jual'               => (int) ($customer->hrg_jual ?? 0),
+                'asumsi_plafon_kpr'        => (int) ($customer->estimasi_plafon ?? 0),
+                'biaya_surat_surat'        => (int) ($customer->biaya_surat ?? 0),
+                'peningkatan_mutu'         => (int) ($customer->peningkatan_mutu ?? 0),
+                'total_yang_harus_dibayar' => (int) ($customer->total_harga ?? 0),
+                'jumlah_booking_fee'       => 0,
+                'cicilan_per_bulan'        => 0,
+                'id_marketing'             => $customer->id_marketing,
+                'promo'                    => $promoVal,
+            ]);
+        }
+
+        try {
+            \App\Models\PengajuanHold::ensurePromoColumn();
+            if ($customer->id_kavling) {
+                \App\Models\PengajuanHold::where('stt_reg', 2)
+                    ->where('id_kavling', $customer->id_kavling)
+                    ->orderByDesc('id')
+                    ->limit(1)
+                    ->update(['promo' => $promoVal]);
+            }
+            if (!empty($customer->nik)) {
+                \App\Models\PengajuanHold::where('stt_reg', 2)
+                    ->where('nik', $customer->nik)
+                    ->orderByDesc('id')
+                    ->limit(1)
+                    ->update(['promo' => $promoVal]);
+            }
+        } catch (\Throwable $e) {}
+    }
+
     public function updatePromo(Request $request, $id)
     {
         try {
@@ -1031,47 +1162,10 @@ class PembayaranController extends Controller
                 'promo' => 'nullable|string|max:255',
             ]);
 
-            SPPR::ensureExtraColumns();
             $customer = Customer::with('kavlingPeta')->findOrFail($id);
             $promoVal = trim((string) ($request->promo ?? '')) ?: null;
 
-            $sppr = SPPR::where('id_customer', $customer->id)->orderByDesc('id')->first();
-            if ($sppr) {
-                $sppr->update(['promo' => $promoVal]);
-            } else {
-                SPPR::create([
-                    'id_customer'              => $customer->id,
-                    'no_sppr'                  => str_pad(((int) (SPPR::max('id') ?? 0)) + 1, 3, '0', STR_PAD_LEFT),
-                    'nama'                     => $customer->nama_lengkap ?? '-',
-                    'alamat'                   => $customer->alamat_domisili ?: ($customer->alamat_ktp ?? '-'),
-                    'nik'                      => $customer->nik ?? '-',
-                    'no_telp'                  => $customer->no_telp ?? '-',
-                    'luas_bangunan'            => (int) ($customer->kavlingPeta->luas_bangunan ?? 0),
-                    'luas_tanah'               => (int) ($customer->kavlingPeta->luas_tanah ?? 0),
-                    'blok'                     => $customer->kavlingPeta->kode_kavling ?? '-',
-                    'no'                       => '-',
-                    'harga_jual'               => (int) ($customer->hrg_jual ?? 0),
-                    'asumsi_plafon_kpr'        => (int) ($customer->estimasi_plafon ?? 0),
-                    'biaya_surat_surat'        => (int) ($customer->biaya_surat ?? 0),
-                    'peningkatan_mutu'         => (int) ($customer->peningkatan_mutu ?? 0),
-                    'total_yang_harus_dibayar' => (int) ($customer->total_harga ?? 0),
-                    'jumlah_booking_fee'       => 0,
-                    'cicilan_per_bulan'        => 0,
-                    'id_marketing'             => $customer->id_marketing,
-                    'promo'                    => $promoVal,
-                ]);
-            }
-
-            if ($customer->id_kavling) {
-                try {
-                    \App\Models\PengajuanHold::ensurePromoColumn();
-                    \App\Models\PengajuanHold::where('stt_reg', 2)
-                        ->where('id_kavling', $customer->id_kavling)
-                        ->orderByDesc('id')
-                        ->limit(1)
-                        ->update(['promo' => $promoVal]);
-                } catch (\Throwable $e) {}
-            }
+            $this->syncPromoCustomer($customer, $promoVal);
 
             $this->logEdit('Promo Customer Pembayaran', $customer->id);
 
@@ -1342,6 +1436,13 @@ class PembayaranController extends Controller
             $jumlahBayar  = $this->getJumlahBayarCustomer($id);
             $sisaBayar    = $this->getSisaBayarCustomer($id);
 
+            $promoSaved = null;
+            if (DB::getDefaultConnection() !== 'mysql_komersil' && $request->has('promo')) {
+                $promoVal = trim((string) ($request->promo ?? '')) ?: null;
+                $this->syncPromoCustomer($cust, $promoVal);
+                $promoSaved = $promoVal ?? '';
+            }
+
             DB::commit();
 
             return response()->json([
@@ -1349,6 +1450,7 @@ class PembayaranController extends Controller
                 'jumlah_bayar'  => number_format($jumlahBayar, 0, ',', '.'),
                 'total_tagihan' => number_format($totalTagihan, 0, ',', '.'),
                 'sisa_bayar'    => number_format($sisaBayar, 0, ',', '.'),
+                'promo'         => $promoSaved,
             ], 200);
         } catch (\Exception $e) {
             DB::rollBack();
@@ -1533,10 +1635,18 @@ class PembayaranController extends Controller
     public function editPemasukan($id)
     {
         $pemasukan = Pemasukan::with(['kategori', 'bank'])->findOrFail($id);
+        $promo = '';
+        if (DB::getDefaultConnection() !== 'mysql_komersil' && $pemasukan->id_customer) {
+            try {
+                SPPR::ensureExtraColumns();
+                $promo = trim((string) (SPPR::where('id_customer', $pemasukan->id_customer)->orderByDesc('id')->value('promo') ?? ''));
+            } catch (\Throwable $e) {}
+        }
 
         return response()->json([
             'status' => 'success',
             'data'   => $pemasukan,
+            'promo'  => $promo,
         ]);
     }
 
@@ -1582,8 +1692,21 @@ class PembayaranController extends Controller
 
             $pemasukan->update($updateData);
 
+            $promoSaved = null;
+            if (DB::getDefaultConnection() !== 'mysql_komersil' && $request->has('promo') && $pemasukan->id_customer) {
+                $cust = Customer::with('kavlingPeta')->find($pemasukan->id_customer);
+                if ($cust) {
+                    $promoVal = trim((string) ($request->promo ?? '')) ?: null;
+                    $this->syncPromoCustomer($cust, $promoVal);
+                    $promoSaved = $promoVal ?? '';
+                }
+            }
+
             DB::commit();
-            return response()->json(['status' => 'success']);
+            return response()->json([
+                'status' => 'success',
+                'promo'  => $promoSaved,
+            ]);
         } catch (\Exception $e) {
             DB::rollBack();
             return response()->json([

@@ -54,12 +54,20 @@
                                 <label class="control-label col-sm-4">Promo</label>
                                 <div class="col-sm-7">
                                     <div class="input-group">
-                                        <input name="promo_customer" id="promo_customer" class="form-control" type="text"
-                                            value="{{ $promoCustomer ?? '' }}" placeholder="Klik untuk isi / ubah promo" readonly>
+                                        @if(!($is_komersil ?? false))
+                                            <input name="promo_customer" id="promo_customer" class="form-control" type="text"
+                                                value="{{ $promoCustomer ?? '' }}" placeholder="Isi / ubah promo yang berlaku">
+                                        @else
+                                            <input name="promo_customer" id="promo_customer" class="form-control" type="text"
+                                                value="{{ $promoCustomer ?? '' }}" placeholder="Klik untuk isi / ubah promo" readonly>
+                                        @endif
                                         <div class="input-group-append">
                                             <button type="button" class="btn btn-success" id="save-promo" style="padding-left:14px;padding-right:14px" title="Simpan Promo"><i class="fa fa-check"></i></button>
                                         </div>
                                     </div>
+                                    @if(!($is_komersil ?? false))
+                                        <small class="text-muted">Otomatis tersimpan dan tercetak di kwitansi pada bagian <b>Promo yang berlaku</b>.</small>
+                                    @endif
                                 </div>
                             </div>
                             <div class="form-group row">
@@ -513,6 +521,15 @@
                             </div>
                         </div>
 
+                        @if(!($is_komersil ?? false))
+                        <div class="form-group row">
+                            <label class="col-sm-3 col-form-label">Promo yang Berlaku</label>
+                            <div class="col-sm-7">
+                                <input name="promo" id="tambah_promo" class="form-control" type="text" value="{{ $promoCustomer ?? '' }}" placeholder="Contoh: Gratis Biaya Akad / Free Kanopi (opsional)">
+                            </div>
+                        </div>
+                        @endif
+
                         <div class="form-group row">
                             <label class="col-sm-3 col-form-label">Bukti Pembayaran</label>
                             <div class="col-sm-4">
@@ -646,6 +663,15 @@
                                 <textarea name="keterangan_pembayaran" id="edit_keterangan_pembayaran" class="form-control" rows="2"></textarea>
                             </div>
                         </div>
+
+                        @if(!($is_komersil ?? false))
+                        <div class="form-group row">
+                            <label class="col-sm-3 col-form-label">Promo yang Berlaku</label>
+                            <div class="col-sm-7">
+                                <input name="promo" id="edit_promo" class="form-control" type="text" value="{{ $promoCustomer ?? '' }}" placeholder="Contoh: Gratis Biaya Akad / Free Kanopi (opsional)">
+                            </div>
+                        </div>
+                        @endif
 
                         <div class="form-group row">
                             <label class="col-sm-3 col-form-label">Bukti Pembayaran</label>
@@ -972,21 +998,12 @@
             });
         });
 
-        $('#promo_customer').on('click', function() {
-            $(this).prop('readonly', false).focus().select();
-        });
+        let lastSavedPromo = ($('#promo_customer').val() || '').trim();
+        const isKomersilPortal = {{ ($is_komersil ?? false) ? 'true' : 'false' }};
 
-        $('#promo_customer').on('keypress', function(e) {
-            if (e.which === 13) {
-                e.preventDefault();
-                $(this).prop('readonly', true);
-                $('#save-promo').click();
-            }
-        });
-
-        $('#save-promo').on('click', function() {
-            let btn = $(this);
-            let promoVal = $('#promo_customer').val();
+        function savePromoAjax(showToast = true, onDone = null) {
+            let btn = $('#save-promo');
+            let promoVal = ($('#promo_customer').val() || '').trim();
             let id = '{{ $customer->id }}';
             let url = '{{ route('Pembayaran.update-promo', ['id' => ':id']) }}'.replace(':id', id);
 
@@ -1001,29 +1018,78 @@
                 },
                 success: function(response) {
                     if (response.status === 'success') {
+                        lastSavedPromo = (response.promo || '').trim();
+                        $('#promo_customer').val(response.promo || '');
+                        if (!isKomersilPortal) {
+                            $('#tambah_promo, #edit_promo').val(response.promo || '');
+                        } else {
+                            $('#promo_customer').prop('readonly', true);
+                        }
+                        if (showToast) {
+                            audio.play();
+                            toastr.success("Promo berhasil disimpan!", "BERHASIL", {
+                                progressBar: true,
+                                timeOut: 3500,
+                                positionClass: "toast-bottom-right",
+                            });
+                        }
+                    }
+                    if (typeof onDone === 'function') onDone(true);
+                },
+                error: function(xhr) {
+                    if (showToast) {
                         audio.play();
-                        toastr.success("Promo berhasil disimpan!", "BERHASIL", {
+                        let message = xhr.responseJSON?.message || "Gagal menyimpan Promo!";
+                        toastr.error(message, "GAGAL!", {
                             progressBar: true,
                             timeOut: 3500,
                             positionClass: "toast-bottom-right",
                         });
-                        $('#promo_customer').val(response.promo || '').prop('readonly', true);
                     }
-                },
-                error: function(xhr) {
-                    audio.play();
-                    let message = xhr.responseJSON?.message || "Gagal menyimpan Promo!";
-                    toastr.error(message, "GAGAL!", {
-                        progressBar: true,
-                        timeOut: 3500,
-                        positionClass: "toast-bottom-right",
-                    });
+                    if (typeof onDone === 'function') onDone(false);
                 },
                 complete: function() {
                     btn.html('<i class="fa fa-check"></i>');
                 }
             });
+        }
+
+        $('#promo_customer').on('click', function() {
+            if (isKomersilPortal) {
+                $(this).prop('readonly', false).focus().select();
+            }
         });
+
+        $('#promo_customer').on('blur', function() {
+            if (!isKomersilPortal && ($(this).val() || '').trim() !== lastSavedPromo) {
+                savePromoAjax(true);
+            }
+        });
+
+        $('#promo_customer').on('keypress', function(e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                if (isKomersilPortal) $(this).prop('readonly', true);
+                savePromoAjax(true);
+            }
+        });
+
+        $('#save-promo').on('click', function() {
+            savePromoAjax(true);
+        });
+
+        if (!isKomersilPortal) {
+            $(document).on('click', '.table-pemasukan a[href*="/pembayaran/cetak/"]', function(e) {
+                let currentPromo = ($('#promo_customer').val() || '').trim();
+                if (currentPromo !== lastSavedPromo) {
+                    e.preventDefault();
+                    let targetHref = $(this).attr('href');
+                    savePromoAjax(false, function() {
+                        window.open(targetHref, '_blank');
+                    });
+                }
+            });
+        }
 
         $('#modalTagihan').on('hidden.bs.modal', function() {
             $('#formTagihan')[0].reset();
@@ -1513,6 +1579,11 @@
                         $('#total_tagihan_all').val(response.total_tagihan);
                         recalcSisaBayar();
 
+                        if (!isKomersilPortal && response.promo !== null && response.promo !== undefined) {
+                            lastSavedPromo = (response.promo || '').trim();
+                            $('#promo_customer, #tambah_promo, #edit_promo').val(response.promo || '');
+                        }
+
                         $('.table-pemasukan').DataTable().ajax.reload();
                     }
                 },
@@ -1646,6 +1717,9 @@
                     $('#edit_id_metode_bayar').val(data.id_metode_bayar).trigger('change');
                     $('#edit_nominal_bayar').val(formatNumber(data.nominal));
                     $('#edit_keterangan_pembayaran').val(data.keterangan);
+                    if (!isKomersilPortal && response.promo !== undefined) {
+                        $('#edit_promo').val(response.promo || '');
+                    }
 
                     let preview = $('#editPreviewLampiran');
                     if (data.lampiran) {
@@ -1713,6 +1787,10 @@
                             timeOut: 3500,
                             positionClass: "toast-bottom-right",
                         });
+                        if (!isKomersilPortal && response.promo !== null && response.promo !== undefined) {
+                            lastSavedPromo = (response.promo || '').trim();
+                            $('#promo_customer, #tambah_promo, #edit_promo').val(response.promo || '');
+                        }
                         $('.table-pemasukan').DataTable().ajax.reload();
                     }
                 },
