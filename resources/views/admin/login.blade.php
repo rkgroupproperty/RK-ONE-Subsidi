@@ -6,12 +6,6 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <!-- PWA Primary Meta Tags -->
   <link rel="manifest" href="{{ asset('manifest.json') }}">
-  <meta name="theme-color" content="#4f46e5">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="RK Property">
-  <link rel="apple-touch-icon" href="{{ url('pwa-icon/192') }}">
   @php
       $logo = \App\Models\PengaturanMedia::where('jenis_data', 'Logo Login')->first();
       $konfigurasi = \App\Models\PengaturanProfil::first();
@@ -19,98 +13,130 @@
       $faviconPath = $icon && $icon->nama_file ? asset('config_media/' . $icon->nama_file) : asset('default/favicon.ico');
       $bgLogin = \App\Models\PengaturanMedia::where('jenis_data', 'Background login')->first();
       $bgImage = $bgLogin && $bgLogin->nama_file ? asset('config_media/' . $bgLogin->nama_file) : asset('bg-login-perumahan.png');
-      
+
       $initialAppType = request('portal') ?? request('type') ?? session('app_type', 'subsidi');
       if (!in_array($initialAppType, ['subsidi', 'komersil'])) {
           $initialAppType = 'subsidi';
       }
 
-      // Slide data untuk 2 ALAM yang berbeda
+      // Slide data khusus PORTAL SUBSIDI
       $slidesSubsidi = [
           [
               'image' => $bgImage,
+              'badge' => 'HUNIAN SUBSIDI',
               'title' => 'Hunian Asri Subsidi Berkualitas',
-              'subtitle' => 'Wujudkan rumah impian keluarga dengan angsuran terjangkau, lingkungan asri dan fasilitas nyaman.',
+              'subtitle' => 'Wujudkan rumah impian keluarga dengan angsuran terjangkau, lingkungan asri, dan fasilitas nyaman.',
           ],
           [
               'image' => 'https://subsidi.rkgroupproperti.com/config_media/ChatGPT%20Image%20Jul%2016,%202026,%2002_42_39%20PM.png',
+              'badge' => 'RAMAH KELUARGA',
               'title' => 'Kehangatan Keluarga & Masa Depan',
               'subtitle' => 'Kawasan perumahan terpadu ramah keluarga dengan tata ruang hijau dan lingkungan aman.',
           ],
           [
               'image' => 'https://subsidi.rkgroupproperti.com/config_media/86721873-9c19-47f6-94a4-a64a3ca22888.jpg',
+              'badge' => 'KPR FLPP / SUBSIDI',
               'title' => 'Kemudahan KPR Subsidi Terpercaya',
               'subtitle' => 'Proses kepemilikan rumah mudah dan cepat dengan pendampingan penuh dari tim profesional.',
           ],
           [
               'image' => 'https://subsidi.rkgroupproperti.com/config_media/WhatsApp%20Image%202025-08-05%20at%2011.55.27%20(1).webp',
-              'title' => 'Komunitas Asri & Bebas Banjir',
-              'subtitle' => 'Lokasi strategis dengan infrastruktur matang yang dirancang untuk kenyamanan jangka panjang.',
+              'badge' => 'BEBAS BANJIR',
+              'title' => 'Komunitas Asri & Infrastruktur Siap Huni',
+              'subtitle' => 'Lokasi strategis di BIR Tahap 2, BIR Tahap 4, dan Alzafa Residence Tahap 3 untuk kenyamanan jangka panjang.',
           ],
       ];
 
+      // Slide data khusus PORTAL KOMERSIL (Visual & Copy Eksklusif Berbeda Total)
       $slidesKomersil = [
           [
-              'image' => $bgImage,
-              'title' => 'Hunian Asri Subsidi Berkualitas',
-              'subtitle' => 'Wujudkan rumah impian keluarga dengan angsuran terjangkau, lingkungan asri dan fasilitas nyaman.',
+              'image' => 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop',
+              'badge' => 'KOMERSIL EKSKLUSIF',
+              'title' => 'Arsitektur Modern & Luxury Living',
+              'subtitle' => 'Hunian komersil berkelas premium di The Ammaia Hills & Avana Hills dengan desain kontemporer elegan.',
           ],
           [
-              'image' => 'https://subsidi.rkgroupproperti.com/config_media/ChatGPT%20Image%20Jul%2016,%202026,%2002_42_39%20PM.png',
-              'title' => 'Kehangatan Keluarga & Masa Depan',
-              'subtitle' => 'Kawasan perumahan terpadu ramah keluarga dengan tata ruang hijau dan lingkungan aman.',
+              'image' => 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1600&auto=format&fit=crop',
+              'badge' => 'THE AMMAIA HILLS',
+              'title' => 'Kawasan Elit Prestisius & Privat',
+              'subtitle' => 'Cluster one-gate system dengan keamanan 24 jam, row jalan lebar, serta material spesifikasi terbaik.',
           ],
           [
-              'image' => 'https://subsidi.rkgroupproperti.com/config_media/86721873-9c19-47f6-94a4-a64a3ca22888.jpg',
-              'title' => 'Kemudahan KPR Subsidi Terpercaya',
-              'subtitle' => 'Proses kepemilikan rumah mudah dan cepat dengan pendampingan penuh dari tim profesional.',
+              'image' => 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=1600&auto=format&fit=crop',
+              'badge' => 'AVANA HILLS',
+              'title' => 'Investasi Properti Bernilai Tinggi',
+              'subtitle' => 'Potensi capital gain optimal di lokasi komersil berkembang pesat dengan manajemen portofolio terpadu.',
           ],
           [
-              'image' => 'https://subsidi.rkgroupproperti.com/config_media/WhatsApp%20Image%202025-08-05%20at%2011.55.27%20(1).webp',
-              'title' => 'Komunitas Asri & Bebas Banjir',
-              'subtitle' => 'Lokasi strategis dengan infrastruktur matang yang dirancang untuk kenyamanan jangka panjang.',
+              'image' => asset('assets/siteplan/the_ammaia_hills.png'),
+              'badge' => 'PRIME CLUSTER',
+              'title' => 'Kemewahan Ruang & Kualitas Tanpa Kompromi',
+              'subtitle' => 'Kelola pemasaran, pembiayaan, dan progres unit komersil secara real-time dalam satu sistem terintegrasi.',
           ],
       ];
   @endphp
+  <meta name="theme-color" id="metaThemeColor" content="{{ $initialAppType === 'komersil' ? '#0f172a' : '#059669' }}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RK Property">
+  <link rel="apple-touch-icon" href="{{ url('pwa-icon/192') }}">
   <link rel="icon" href="{{ $faviconPath }}" />
   <link rel="shortcut icon" href="{{ $faviconPath }}" />
   <title>{{ $konfigurasi->nama_perusahaan ?? 'RK Group Property' }} - Login Sistem</title>
-  
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="{{ asset('templates/plugins/toastr/toastr.min.css') }}">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-  
+
   <style>
     :root {
-      --primary-dark: #111827;
-      --primary-hover: #1f2937;
-      
-      /* Theme Subsidi (Alam Asri & Segar) */
-      --subsidi-green-deep: #022c22;
-      --subsidi-green: #059669;
-      --subsidi-green-bright: #10b981;
-      --subsidi-green-light: #ecfdf5;
-      --subsidi-border: #a7f3d0;
-      
-      /* Theme Komersil (Alam Modern Luxury & Sapphire) */
-      --komersil-blue-deep: #020617;
-      --komersil-blue: #2563eb;
-      --komersil-blue-bright: #3b82f6;
-      --komersil-blue-light: #eff6ff;
-      --komersil-border: #bfdbfe;
+      --subsidi-deep: #022c22;
+      --subsidi-primary: #059669;
+      --subsidi-bright: #10b981;
+      --subsidi-soft: #ecfdf5;
+
+      --komersil-deep: #050814;
+      --komersil-card: #0b1120;
+      --komersil-surface: #111827;
       --komersil-gold: #f59e0b;
-      
-      --border-gray: #e5e7eb;
-      --text-muted: #6b7280;
+      --komersil-gold-bright: #fbbf24;
+      --komersil-blue: #3b82f6;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    /* Utility classes (explicit because Bootstrap CSS is not loaded on login) */
+    .d-none {
+      display: none !important;
+    }
+
+    .spinner-border {
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      vertical-align: text-bottom;
+      border: 0.16em solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: rkSpinner 0.75s linear infinite;
+    }
+
+    .spinner-border-sm {
+      width: 0.95rem;
+      height: 0.95rem;
+      border-width: 0.15em;
+    }
+
+    @keyframes rkSpinner {
+      to { transform: rotate(360deg); }
     }
 
     body {
@@ -123,11 +149,11 @@
       padding: 24px 16px;
       color: #111827;
       overflow-x: hidden;
-      transition: background-color 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: background-color 0.75s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s ease;
     }
 
     /* ========================================================
-       2 ALAM LATAR BELAKANG (AMBIENT LIVING LAYERS)
+       2 KONTRAS ALAM LATAR BELAKANG
        ======================================================== */
     .bg-ambient-layer {
       position: fixed;
@@ -135,7 +161,28 @@
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
-      transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .bg-grid-pattern {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      transition: all 0.75s ease;
+    }
+
+    body.theme-subsidi .bg-grid-pattern {
+      background-image: radial-gradient(rgba(167, 243, 208, 0.35) 1.2px, transparent 1.2px);
+      background-size: 26px 26px;
+    }
+
+    body.theme-komersil .bg-grid-pattern {
+      background-image:
+        linear-gradient(to right, rgba(245, 158, 11, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245, 158, 11, 0.12) 1px, transparent 1px);
+      background-size: 42px 42px;
     }
 
     .bg-ambient-photo {
@@ -151,14 +198,14 @@
 
     @keyframes ambientPulse {
       0% { transform: scale(1.02) rotate(0deg); opacity: 0.65; }
-      100% { transform: scale(1.06) rotate(1deg); opacity: 0.85; }
+      100% { transform: scale(1.06) rotate(0.8deg); opacity: 0.85; }
     }
 
     .ambient-orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(85px);
-      opacity: 0.45;
+      filter: blur(90px);
+      opacity: 0.55;
       animation: orbFloat 14s ease-in-out infinite alternate;
       transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
     }
@@ -166,15 +213,15 @@
     .ambient-orb-1 {
       width: 520px;
       height: 520px;
-      top: -140px;
-      left: -100px;
+      top: -150px;
+      left: -120px;
     }
 
     .ambient-orb-2 {
       width: 560px;
       height: 560px;
-      bottom: -150px;
-      right: -110px;
+      bottom: -160px;
+      right: -120px;
       animation-delay: -6s;
     }
 
@@ -184,53 +231,55 @@
       100% { transform: translate(-30px, 25px) scale(0.95); }
     }
 
-    /* ---- TEMA 1: ALAM SUBSIDI (Fresh Emerald Eco) ---- */
+    /* ---- TEMA 1: SUBSIDI (TERANG, SEGAR, HIJAU EMERALD) ---- */
     body.theme-subsidi {
-      background: #021a12;
+      background: #064e3b;
     }
     body.theme-subsidi .bg-ambient-layer {
-      background: radial-gradient(circle at 10% 15%, rgba(16, 185, 129, 0.38) 0%, transparent 50%),
-                  radial-gradient(circle at 85% 85%, rgba(5, 150, 105, 0.30) 0%, transparent 50%),
-                  radial-gradient(circle at 50% 50%, rgba(52, 211, 153, 0.18) 0%, transparent 55%),
-                  linear-gradient(135deg, #021a12 0%, #064e3b 45%, #065f46 75%, #022c22 100%);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(52, 211, 153, 0.48) 0%, transparent 48%),
+        radial-gradient(circle at 88% 82%, rgba(20, 184, 166, 0.36) 0%, transparent 50%),
+        linear-gradient(135deg, #065f46 0%, #047857 45%, #0f766e 80%, #064e3b 100%);
     }
     body.theme-subsidi .bg-ambient-photo {
-      background-image: url('{{ $bgImage }}'), url('https://subsidi.rkgroupproperti.com/config_media/ChatGPT%20Image%20Jul%2016,%202026,%2002_42_39%20PM.png');
-      filter: blur(28px) brightness(0.40) saturate(1.4);
-      opacity: 0.70;
+      background-image: url('{{ $bgImage }}');
+      filter: blur(26px) brightness(0.55) saturate(1.35);
+      opacity: 0.42;
     }
     body.theme-subsidi .ambient-orb-1 {
-      background: linear-gradient(135deg, #10b981, #047857);
+      background: linear-gradient(135deg, #34d399, #10b981);
     }
     body.theme-subsidi .ambient-orb-2 {
-      background: linear-gradient(135deg, #059669, #34d399);
+      background: linear-gradient(135deg, #2dd4bf, #a7f3d0);
     }
 
-    /* ---- TEMA 2: ALAM KOMERSIL (Midnight Royal Sapphire & Gold) ---- */
+    /* ---- TEMA 2: KOMERSIL (GELAP MEWAH, OBSIDIAN & GOLD) ---- */
     body.theme-komersil {
       background: #030712;
     }
     body.theme-komersil .bg-ambient-layer {
-      background: radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.42) 0%, transparent 50%),
-                  radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.35) 0%, transparent 50%),
-                  radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.15) 0%, transparent 60%),
-                  linear-gradient(135deg, #020617 0%, #0f172a 40%, #1e1b4b 75%, #020617 100%);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.28) 0%, transparent 46%),
+        radial-gradient(circle at 85% 85%, rgba(37, 99, 235, 0.34) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.85) 0%, transparent 70%),
+        linear-gradient(135deg, #020617 0%, #0b1120 45%, #111827 78%, #020617 100%);
     }
     body.theme-komersil .bg-ambient-photo {
-      background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop'),
-                        url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1600&auto=format&fit=crop');
-      filter: blur(26px) brightness(0.35) saturate(1.35);
-      opacity: 0.75;
+      background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop');
+      filter: blur(26px) brightness(0.28) saturate(1.2);
+      opacity: 0.55;
     }
     body.theme-komersil .ambient-orb-1 {
-      background: linear-gradient(135deg, #2563eb, #6366f1);
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      opacity: 0.35;
     }
     body.theme-komersil .ambient-orb-2 {
-      background: linear-gradient(135deg, #0284c7, #f59e0b);
+      background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+      opacity: 0.42;
     }
 
     /* ========================================================
-       PORTAL WARP / SHIFT EFFECT (SENSASI PINDAH ALAM)
+       PORTAL WARP FLASH
        ======================================================== */
     .portal-warp-flash {
       position: fixed;
@@ -238,62 +287,100 @@
       z-index: 99999;
       pointer-events: none;
       opacity: 0;
-      transform: scale(0.9);
-      transition: opacity 0.5s ease;
+      transform: scale(0.92);
     }
     .portal-warp-flash.active-warp-subsidi {
-      background: radial-gradient(circle at center, rgba(16, 185, 129, 0.35), transparent 70%);
-      animation: warpAnim 0.7s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      background: radial-gradient(circle at center, rgba(52, 211, 153, 0.42), transparent 70%);
+      animation: warpAnim 0.65s cubic-bezier(0.25, 1, 0.5, 1) forwards;
     }
     .portal-warp-flash.active-warp-komersil {
-      background: radial-gradient(circle at center, rgba(37, 99, 235, 0.40), rgba(245, 158, 11, 0.15) 50%, transparent 75%);
-      animation: warpAnim 0.7s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      background: radial-gradient(circle at center, rgba(245, 158, 11, 0.38), rgba(15, 23, 42, 0.45) 55%, transparent 78%);
+      animation: warpAnim 0.65s cubic-bezier(0.25, 1, 0.5, 1) forwards;
     }
     @keyframes warpAnim {
-      0% { opacity: 0; transform: scale(0.85); filter: blur(0px); }
-      40% { opacity: 1; transform: scale(1.02); filter: blur(4px); }
-      100% { opacity: 0; transform: scale(1.15); filter: blur(10px); }
+      0% { opacity: 0; transform: scale(0.88); }
+      35% { opacity: 1; transform: scale(1.02); }
+      100% { opacity: 0; transform: scale(1.12); }
+    }
+
+    @keyframes cardSwitchPop {
+      0% { transform: scale(0.985) translateY(4px); }
+      50% { transform: scale(1.008) translateY(-2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .login-container-card.switching {
+      animation: cardSwitchPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes formShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .form-shake {
+      animation: formShake 0.42s ease;
     }
 
     /* ========================================================
-       CONTAINER CARD (TRANSISI ELEGAN)
+       MAIN CARD CONTAINER (KONTRAS PUTIH VS DARK LUXURY)
        ======================================================== */
     .login-container-card {
       width: 100%;
-      max-width: 1040px;
-      min-height: 600px;
-      background: #ffffff;
+      max-width: 1080px;
+      min-height: 640px;
       border-radius: 28px;
       overflow: hidden;
       display: flex;
       position: relative;
       z-index: 1;
-      transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: background-color 0.6s ease, box-shadow 0.6s ease, border-color 0.6s ease;
     }
 
     body.theme-subsidi .login-container-card {
-      box-shadow: 0 30px 85px -15px rgba(2, 44, 34, 0.75), 0 0 55px rgba(16, 185, 129, 0.22);
-      border: 1.5px solid rgba(16, 185, 129, 0.35);
+      background: #ffffff;
+      box-shadow: 0 32px 80px -15px rgba(2, 44, 34, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 60px rgba(52, 211, 153, 0.25);
+      border: 2px solid rgba(167, 243, 208, 0.7);
     }
 
     body.theme-komersil .login-container-card {
-      box-shadow: 0 30px 90px -15px rgba(2, 6, 23, 0.90), 0 0 65px rgba(37, 99, 235, 0.32), 0 0 25px rgba(245, 158, 11, 0.15);
-      border: 1.5px solid rgba(59, 130, 246, 0.40);
+      background: #0b1120;
+      box-shadow: 0 34px 95px -12px rgba(0, 0, 0, 0.95), 0 0 65px rgba(245, 158, 11, 0.16), 0 0 35px rgba(37, 99, 235, 0.22);
+      border: 2px solid rgba(245, 158, 11, 0.55);
+    }
+
+    /* Accent Ribbon Stripe di sisi atas card */
+    .login-container-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      z-index: 20;
+      transition: background 0.6s ease;
+    }
+    body.theme-subsidi .login-container-card::before {
+      background: linear-gradient(90deg, #10b981, #059669, #14b8a6, #34d399);
+    }
+    body.theme-komersil .login-container-card::before {
+      background: linear-gradient(90deg, #b45309, #f59e0b, #fde68a, #f59e0b, #3b82f6);
     }
 
     /* ========================================================
-       LEFT VISUAL PANEL (HERO SLIDESHOW)
+       LEFT VISUAL PANEL
        ======================================================== */
     .visual-panel {
-      flex: 1 1 50%;
+      flex: 1 1 48%;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 40px;
+      padding: 36px 36px 34px;
       color: #ffffff;
       overflow: hidden;
-      transition: background-color 0.8s ease;
+      transition: background-color 0.7s ease;
     }
 
     body.theme-subsidi .visual-panel {
@@ -301,7 +388,8 @@
     }
 
     body.theme-komersil .visual-panel {
-      background: #0f172a;
+      background: #030712;
+      border-right: 1px solid rgba(245, 158, 11, 0.22);
     }
 
     .visual-slider-container {
@@ -319,7 +407,7 @@
       background-repeat: no-repeat;
       opacity: 0;
       transform: scale(1.08);
-      transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), transform 6s cubic-bezier(0.25, 1, 0.5, 1);
+      transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), transform 6s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     .visual-slide.active {
@@ -332,18 +420,20 @@
       content: "";
       position: absolute;
       inset: 0;
-      transition: background 0.8s ease;
       z-index: 1;
+      transition: background 0.7s ease;
     }
 
     body.theme-subsidi .visual-slide::before {
-      background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.12) 0%, transparent 50%),
-                  linear-gradient(180deg, rgba(6, 78, 59, 0.25) 0%, rgba(6, 78, 59, 0.10) 40%, rgba(2, 44, 34, 0.94) 100%);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.28) 0%, transparent 55%),
+        linear-gradient(180deg, rgba(6, 95, 70, 0.42) 0%, rgba(4, 120, 87, 0.18) 38%, rgba(2, 44, 34, 0.94) 100%);
     }
 
     body.theme-komersil .visual-slide::before {
-      background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.15) 0%, transparent 50%),
-                  linear-gradient(180deg, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0.12) 40%, rgba(2, 6, 23, 0.95) 100%);
+      background:
+        radial-gradient(circle at 80% 15%, rgba(245, 158, 11, 0.22) 0%, transparent 45%),
+        linear-gradient(180deg, rgba(3, 7, 18, 0.58) 0%, rgba(11, 17, 32, 0.35) 38%, rgba(3, 7, 18, 0.97) 100%);
     }
 
     .visual-content-top {
@@ -352,40 +442,51 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .visual-brand-badge {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(8px);
       padding: 6px 14px 6px 8px;
       border-radius: 50px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(10px);
+      transition: all 0.5s ease;
+    }
+
+    body.theme-subsidi .visual-brand-badge {
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    body.theme-komersil .visual-brand-badge {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
     }
 
     .visual-brand-icon {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 14px;
       overflow: hidden;
-      transition: background 0.5s ease, color 0.5s ease;
+      flex-shrink: 0;
     }
 
     body.theme-subsidi .visual-brand-icon {
-      background: #065f46;
+      background: #059669;
       color: #ffffff;
     }
 
     body.theme-komersil .visual-brand-icon {
-      background: #1e3a8a;
-      color: #fbbf24;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #030712;
     }
 
     .visual-brand-icon img {
@@ -395,47 +496,87 @@
     }
 
     .visual-brand-name {
-      font-size: 14px;
-      font-weight: 700;
-      color: #111827;
+      font-size: 13.5px;
+      font-weight: 800;
       letter-spacing: -0.01em;
+    }
+
+    body.theme-subsidi .visual-brand-name {
+      color: #064e3b;
+    }
+
+    body.theme-komersil .visual-brand-name {
+      color: #fef3c7;
     }
 
     .portal-tag-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
+      gap: 7px;
+      padding: 6px 13px;
       border-radius: 50px;
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      font-weight: 800;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      backdrop-filter: blur(8px);
-      transition: all 0.5s ease;
+      backdrop-filter: blur(10px);
+      transition: all 0.45s ease;
     }
 
     body.theme-subsidi .portal-tag-pill {
-      background: rgba(6, 95, 70, 0.75);
-      color: #a7f3d0;
-      border: 1px solid rgba(167, 243, 208, 0.4);
+      background: rgba(16, 185, 129, 0.92);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.45);
     }
 
     body.theme-komersil .portal-tag-pill {
-      background: rgba(30, 58, 138, 0.75);
-      color: #fde68a;
-      border: 1px solid rgba(253, 230, 138, 0.4);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(217, 119, 6, 0.95));
+      color: #030712;
+      border: 1px solid rgba(253, 230, 138, 0.7);
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+    }
+
+    .visual-center-emblem {
+      position: relative;
+      z-index: 3;
+      margin: auto 0 18px;
     }
 
     .visual-content-bottom {
       position: relative;
       z-index: 3;
-      max-width: 440px;
+      max-width: 450px;
+    }
+
+    .slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    body.theme-subsidi .slide-kicker {
+      background: rgba(16, 185, 129, 0.25);
+      color: #a7f3d0;
+      border: 1px solid rgba(167, 243, 208, 0.4);
+    }
+
+    body.theme-komersil .slide-kicker {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.5);
     }
 
     .text-slide-item {
       display: none;
-      animation: fadeInSlide 0.8s ease forwards;
+      animation: fadeInSlide 0.65s ease forwards;
     }
 
     .text-slide-item.active {
@@ -443,32 +584,70 @@
     }
 
     @keyframes fadeInSlide {
-      from {
-        opacity: 0;
-        transform: translateY(12px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .visual-headline {
-      font-size: 32px;
+      font-size: 30px;
       font-weight: 800;
       line-height: 1.18;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       color: #ffffff;
       letter-spacing: -0.02em;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    body.theme-komersil .visual-headline {
+      font-family: 'Playfair Display', Georgia, serif;
+      letter-spacing: -0.01em;
+      font-size: 31px;
+      color: #fffbeb;
     }
 
     .visual-subtext {
       font-size: 13.5px;
       line-height: 1.55;
-      color: rgba(255, 255, 255, 0.92);
-      margin-bottom: 24px;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 16px;
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .portal-projects-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 20px;
+    }
+
+    .project-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    body.theme-subsidi .project-chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(167, 243, 208, 0.4);
+      color: #ecfdf5;
+    }
+
+    body.theme-komersil .project-chip {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fef3c7;
+    }
+
+    .slider-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
     .visual-indicators {
@@ -480,85 +659,279 @@
     .slider-dot {
       width: 8px;
       height: 8px;
-      background: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.4);
       border-radius: 50%;
       cursor: pointer;
       transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .slider-dot:hover {
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.85);
       transform: scale(1.2);
     }
 
     .slider-dot.active {
       width: 30px;
       height: 8px;
-      background: #ffffff;
       border-radius: 10px;
-      box-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
+    }
+
+    body.theme-subsidi .slider-dot.active {
+      background: #34d399;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.85);
+    }
+
+    body.theme-komersil .slider-dot.active {
+      background: #fbbf24;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.9);
+    }
+
+    .slider-nav-arrows {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-slide-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+      transition: all 0.25s ease;
+    }
+
+    .btn-slide-arrow:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: scale(1.06);
     }
 
     /* ========================================================
-       RIGHT FORM PANEL
+       RIGHT FORM PANEL (KONTRAS PUTIH CERAH VS DARK OBSIDIAN)
        ======================================================== */
     .form-panel {
-      flex: 1 1 50%;
-      background: #ffffff;
-      padding: 44px 48px;
+      flex: 1 1 52%;
+      padding: 34px 44px 30px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: all 0.5s ease;
+      transition: background-color 0.6s ease, color 0.5s ease;
     }
 
-    .form-top-bar {
+    body.theme-subsidi .form-panel {
+      background: linear-gradient(180deg, #ffffff 0%, #f7fefb 100%);
+      color: #111827;
+    }
+
+    body.theme-komersil .form-panel {
+      background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+      color: #f8fafc;
+    }
+
+    /* INTERACTIVE SEGMENTED PORTAL SWITCHER DI PALING ATAS FORM */
+    .portal-switcher-segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      transition: all 0.45s ease;
+    }
+
+    body.theme-subsidi .portal-switcher-segmented {
+      background: #ecfdf5;
+      border: 1.5px solid #a7f3d0;
+    }
+
+    body.theme-komersil .portal-switcher-segmented {
+      background: #020617;
+      border: 1.5px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .seg-portal-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
       display: flex;
-      justify-content: flex-end;
       align-items: center;
-      margin-bottom: 20px;
-    }
-
-    .badge-portal-status {
-      display: inline-flex;
-      align-items: center;
+      justify-content: center;
       gap: 8px;
-      padding: 7px 16px;
-      border-radius: 50px;
-      font-size: 12px;
+      font-family: inherit;
+      font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.02em;
-      border: 1.5px solid var(--border-gray);
-      background: #f9fafb;
-      color: #374151;
       cursor: pointer;
-      transition: all 0.3s ease;
+      background: transparent;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
     }
 
-    .badge-portal-status.status-subsidi {
-      background: var(--subsidi-green-light);
-      border-color: #a7f3d0;
+    body.theme-subsidi .seg-portal-btn {
       color: #065f46;
-      box-shadow: 0 2px 10px rgba(5, 150, 105, 0.12);
     }
 
-    .badge-portal-status.status-komersil {
-      background: var(--komersil-blue-light);
-      border-color: #bfdbfe;
-      color: #1d4ed8;
-      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.15);
+    body.theme-komersil .seg-portal-btn {
+      color: #94a3b8;
+    }
+
+    .seg-portal-btn:hover:not(.is-active) {
+      transform: translateY(-1px);
+    }
+
+    body.theme-subsidi .seg-portal-btn:hover:not(.is-active) {
+      background: rgba(5, 150, 105, 0.08);
+    }
+
+    body.theme-komersil .seg-portal-btn:hover:not(.is-active) {
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+    }
+
+    .seg-portal-btn.is-active[data-portal="subsidi"] {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.38);
+    }
+
+    .seg-portal-btn.is-active[data-portal="komersil"] {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #030712;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.42);
+    }
+
+    .seg-badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.9;
+      animation: pulseDot 1.6s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.45; }
+    }
+
+    /* BANNER KONFIRMASI PORTAL AKTIF */
+    .active-portal-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      transition: all 0.45s ease;
+    }
+
+    body.theme-subsidi .active-portal-banner {
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      border-left: 5px solid #059669;
+    }
+
+    body.theme-komersil .active-portal-banner {
+      background: rgba(245, 158, 11, 0.11);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      border-left: 5px solid #f59e0b;
+    }
+
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .banner-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    body.theme-subsidi .banner-icon-box {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    body.theme-komersil .banner-icon-box {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #030712;
+    }
+
+    .banner-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    body.theme-subsidi .banner-label {
+      color: #047857;
+    }
+
+    body.theme-komersil .banner-label {
+      color: #fbbf24;
+    }
+
+    .banner-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    body.theme-subsidi .banner-title {
+      color: #064e3b;
+    }
+
+    body.theme-komersil .banner-title {
+      color: #fef3c7;
+    }
+
+    .banner-pill-mode {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    body.theme-subsidi .banner-pill-mode {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    body.theme-komersil .banner-pill-mode {
+      background: #fbbf24;
+      color: #030712;
     }
 
     .form-header {
-      margin-bottom: 26px;
+      margin-bottom: 22px;
     }
 
     .form-title {
       font-size: 22px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      margin-bottom: 6px;
-      line-height: 1.3;
+      margin-bottom: 5px;
+      line-height: 1.25;
       transition: color 0.4s ease;
     }
 
@@ -567,61 +940,126 @@
     }
 
     body.theme-komersil .form-title {
-      color: #0f172a;
+      color: #ffffff;
     }
 
     .form-subtitle {
-      font-size: 13.5px;
-      color: var(--text-muted);
+      font-size: 13px;
       line-height: 1.45;
+      transition: color 0.4s ease;
+    }
+
+    body.theme-subsidi .form-subtitle {
+      color: #4b5563;
+    }
+
+    body.theme-komersil .form-subtitle {
+      color: #94a3b8;
     }
 
     /* Form Inputs */
     .form-group-clean {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       text-align: left;
+    }
+
+    .form-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
     }
 
     .form-label-clean {
       display: block;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: color 0.4s ease;
+    }
+
+    body.theme-subsidi .form-label-clean {
       color: #374151;
-      margin-bottom: 7px;
     }
 
-    .form-control-clean {
-      width: 100%;
-      height: 46px;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-family: inherit;
-      color: #111827;
-      background: #ffffff;
-      border: 1.5px solid var(--border-gray);
-      border-radius: 10px;
-      outline: none;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    body.theme-komersil .form-label-clean {
+      color: #cbd5e1;
     }
 
-    body.theme-subsidi .form-control-clean:focus {
-      border-color: #059669;
-      box-shadow: 0 0 0 3.5px rgba(5, 150, 105, 0.15);
+    .capslock-indicator {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f59e0b;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    body.theme-komersil .form-control-clean:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.18);
-    }
-
-    .input-pass-wrapper {
+    .input-icon-wrapper {
       position: relative;
       display: flex;
       align-items: center;
     }
 
-    .input-pass-wrapper .form-control-clean {
-      padding-right: 42px;
+    .input-leading-icon {
+      position: absolute;
+      left: 14px;
+      font-size: 14px;
+      pointer-events: none;
+      transition: color 0.3s ease;
+    }
+
+    body.theme-subsidi .input-leading-icon {
+      color: #10b981;
+    }
+
+    body.theme-komersil .input-leading-icon {
+      color: #f59e0b;
+    }
+
+    .form-control-clean {
+      width: 100%;
+      height: 46px;
+      padding: 10px 14px 10px 40px;
+      font-size: 14px;
+      font-family: inherit;
+      border-radius: 11px;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    body.theme-subsidi .form-control-clean {
+      color: #111827;
+      background: #ffffff;
+      border: 1.5px solid #d1fae5;
+    }
+
+    body.theme-subsidi .form-control-clean::placeholder {
+      color: #9ca3af;
+    }
+
+    body.theme-subsidi .form-control-clean:focus {
+      border-color: #059669;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+    }
+
+    body.theme-komersil .form-control-clean {
+      color: #f8fafc;
+      background: #1e293b;
+      border: 1.5px solid #334155;
+    }
+
+    body.theme-komersil .form-control-clean::placeholder {
+      color: #64748b;
+    }
+
+    body.theme-komersil .form-control-clean:focus {
+      border-color: #f59e0b;
+      background: #0f172a;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+    }
+
+    .input-icon-wrapper .form-control-clean.has-toggle {
+      padding-right: 44px;
     }
 
     .btn-toggle-pass {
@@ -629,7 +1067,7 @@
       right: 12px;
       background: transparent;
       border: none;
-      color: #9ca3af;
+      color: #94a3b8;
       cursor: pointer;
       font-size: 15px;
       padding: 6px;
@@ -639,8 +1077,12 @@
       transition: color 0.2s ease;
     }
 
-    .btn-toggle-pass:hover {
-      color: #374151;
+    body.theme-subsidi .btn-toggle-pass:hover {
+      color: #059669;
+    }
+
+    body.theme-komersil .btn-toggle-pass:hover {
+      color: #fbbf24;
     }
 
     .form-options-row {
@@ -657,15 +1099,21 @@
       gap: 7px;
       cursor: pointer;
       user-select: none;
-      color: #4b5563;
       font-weight: 500;
+    }
+
+    body.theme-subsidi .remember-wrap {
+      color: #4b5563;
+    }
+
+    body.theme-komersil .remember-wrap {
+      color: #cbd5e1;
     }
 
     .remember-wrap input[type="checkbox"] {
       width: 16px;
       height: 16px;
       cursor: pointer;
-      transition: accent-color 0.4s ease;
     }
 
     body.theme-subsidi .remember-wrap input[type="checkbox"] {
@@ -673,70 +1121,93 @@
     }
 
     body.theme-komersil .remember-wrap input[type="checkbox"] {
-      accent-color: #2563eb;
+      accent-color: #f59e0b;
     }
 
     .link-muted {
-      color: var(--text-muted);
       text-decoration: none;
-      font-weight: 500;
+      font-weight: 600;
       transition: color 0.2s ease;
     }
 
-    .link-muted:hover {
-      color: var(--primary-dark);
+    body.theme-subsidi .link-muted {
+      color: #059669;
     }
 
-    /* Submit Button (Gradient Berbeda Tiap Alam) */
+    body.theme-subsidi .link-muted:hover {
+      color: #064e3b;
+    }
+
+    body.theme-komersil .link-muted {
+      color: #fbbf24;
+    }
+
+    body.theme-komersil .link-muted:hover {
+      color: #fde68a;
+    }
+
+    /* Submit Button */
     .btn-submit-clean {
       width: 100%;
-      height: 48px;
-      color: #ffffff;
+      height: 50px;
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 14.5px;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 0.01em;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      transition: all 0.35s ease;
+      gap: 10px;
+      transition: all 0.3s ease;
     }
 
     body.theme-subsidi .btn-submit-clean {
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      box-shadow: 0 4px 18px rgba(5, 150, 105, 0.35);
+      color: #ffffff;
+      background: linear-gradient(135deg, #10b981 0%, #059669 55%, #047857 100%);
+      box-shadow: 0 8px 22px rgba(5, 150, 105, 0.38);
     }
     body.theme-subsidi .btn-submit-clean:hover {
-      background: linear-gradient(135deg, #047857 0%, #065f46 100%);
-      box-shadow: 0 6px 24px rgba(5, 150, 105, 0.45);
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      box-shadow: 0 10px 26px rgba(5, 150, 105, 0.48);
       transform: translateY(-1px);
     }
 
     body.theme-komersil .btn-submit-clean {
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 50%, #1e40af 100%);
-      box-shadow: 0 4px 18px rgba(37, 99, 235, 0.38);
+      color: #030712;
+      background: linear-gradient(135deg, #fde68a 0%, #fbbf24 45%, #f59e0b 100%);
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.38);
     }
     body.theme-komersil .btn-submit-clean:hover {
-      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
-      box-shadow: 0 6px 24px rgba(37, 99, 235, 0.52);
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.52);
       transform: translateY(-1px);
     }
 
-    .btn-submit-clean:active {
-      transform: scale(0.99);
+    .btn-submit-clean:disabled {
+      opacity: 0.78;
+      cursor: not-allowed;
+      transform: none !important;
     }
 
     /* Divider */
     .divider-clean {
       display: flex;
       align-items: center;
-      margin: 22px 0 16px;
-      color: #9ca3af;
-      font-size: 11px;
-      font-weight: 700;
+      margin: 20px 0 14px;
+      font-size: 10.5px;
+      font-weight: 800;
       letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    body.theme-subsidi .divider-clean {
+      color: #6b7280;
+    }
+
+    body.theme-komersil .divider-clean {
+      color: #94a3b8;
     }
 
     .divider-clean::before,
@@ -744,66 +1215,111 @@
       content: "";
       flex: 1;
       height: 1px;
-      background: var(--border-gray);
+    }
+
+    body.theme-subsidi .divider-clean::before,
+    body.theme-subsidi .divider-clean::after {
+      background: #d1fae5;
+    }
+
+    body.theme-komersil .divider-clean::before,
+    body.theme-komersil .divider-clean::after {
+      background: #1e293b;
     }
 
     .divider-clean span {
       padding: 0 12px;
     }
 
-    /* Portal Buttons Grid */
+    /* Portal Cards Bottom Grid */
     .portal-buttons-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .btn-portal-item {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 8px;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border-gray);
-      background: #f9fafb;
-      border-radius: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-family: inherit;
       font-size: 12.5px;
       font-weight: 700;
-      color: #4b5563;
       cursor: pointer;
-      position: relative;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      text-align: left;
     }
 
-    .btn-portal-item:hover {
+    body.theme-subsidi .btn-portal-item {
+      border: 1.5px solid #e5e7eb;
+      background: #f9fafb;
+      color: #4b5563;
+    }
+
+    body.theme-subsidi .btn-portal-item:hover {
       background: #f3f4f6;
       border-color: #d1d5db;
-      transform: translateY(-1px);
+    }
+
+    body.theme-komersil .btn-portal-item {
+      border: 1.5px solid #1e293b;
+      background: #111827;
+      color: #94a3b8;
+    }
+
+    body.theme-komersil .btn-portal-item:hover {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+
+    .portal-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .portal-btn-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .portal-btn-sub {
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.78;
+      margin-top: 2px;
     }
 
     .btn-portal-item.active-subsidi {
-      background: #ecfdf5;
-      border-color: #059669;
-      color: #065f46;
+      background: #ecfdf5 !important;
+      border: 2px solid #059669 !important;
+      color: #064e3b !important;
       font-weight: 800;
-      box-shadow: 0 3px 12px rgba(5, 150, 105, 0.22);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.22);
     }
 
     .btn-portal-item.active-komersil {
-      background: #eff6ff;
-      border-color: #2563eb;
-      color: #1d4ed8;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(30, 41, 59, 0.95)) !important;
+      border: 2px solid #f59e0b !important;
+      color: #fef3c7 !important;
       font-weight: 800;
-      box-shadow: 0 3px 12px rgba(37, 99, 235, 0.22);
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.26);
     }
 
     .portal-active-pill {
       font-size: 10px;
-      padding: 1px 6px;
-      border-radius: 20px;
+      padding: 3px 8px;
+      border-radius: 999px;
       font-weight: 800;
-      margin-left: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .active-subsidi .portal-active-pill {
@@ -812,45 +1328,61 @@
     }
 
     .active-komersil .portal-active-pill {
-      background: #2563eb;
-      color: #ffffff;
+      background: #fbbf24;
+      color: #030712;
     }
 
     .footer-clean {
       text-align: center;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-top: 10px;
+      font-size: 12px;
+      margin-top: 4px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
     }
 
+    body.theme-subsidi .footer-clean {
+      color: #6b7280;
+    }
+
+    body.theme-subsidi .footer-clean strong {
+      color: #064e3b;
+    }
+
     body.theme-subsidi .footer-shield {
       color: #059669;
     }
 
+    body.theme-komersil .footer-clean {
+      color: #94a3b8;
+    }
+
+    body.theme-komersil .footer-clean strong {
+      color: #fde68a;
+    }
+
     body.theme-komersil .footer-shield {
-      color: #2563eb;
+      color: #fbbf24;
     }
 
     /* Responsive */
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .login-container-card {
         flex-direction: column;
-        max-width: 480px;
+        max-width: 500px;
         min-height: auto;
       }
       .visual-panel {
-        min-height: 260px;
+        min-height: 270px;
         padding: 26px 22px;
+        border-right: none !important;
       }
       .visual-headline {
-        font-size: 24px;
+        font-size: 24px !important;
       }
       .form-panel {
-        padding: 32px 22px;
+        padding: 26px 22px;
       }
       .portal-buttons-grid {
         grid-template-columns: 1fr;
@@ -866,15 +1398,15 @@
   <!-- Dynamic Ambient Living Background Layers -->
   <div class="bg-ambient-layer">
     <div class="bg-ambient-photo"></div>
+    <div class="bg-grid-pattern"></div>
     <div class="ambient-orb ambient-orb-1"></div>
     <div class="ambient-orb ambient-orb-2"></div>
   </div>
 
-  <div class="login-container-card">
-    
+  <div class="login-container-card" id="loginCardContainer">
+
     <!-- LEFT PANEL: Hero Image with Dynamic Dual-World Slideshow -->
-    <section class="visual-panel">
-      <!-- Background Slides (Diinjeksi dinamis oleh JS berdasarkan portal) -->
+    <section class="visual-panel" id="visualPanel">
       <div class="visual-slider-container" id="visualSliderContainer"></div>
 
       <div class="visual-content-top">
@@ -890,34 +1422,79 @@
         </div>
 
         <div class="portal-tag-pill" id="portalTagPill">
-          <i class="fas {{ $initialAppType === 'komersil' ? 'fa-gem' : 'fa-leaf' }}" id="portalTagIcon"></i>
-          <span id="portalTagText">{{ $initialAppType === 'komersil' ? 'Komersil Premium' : 'Hunian Subsidi' }}</span>
+          <i class="fas {{ $initialAppType === 'komersil' ? 'fa-crown' : 'fa-leaf' }}" id="portalTagIcon"></i>
+          <span id="portalTagText">{{ $initialAppType === 'komersil' ? 'Komersil Eksklusif' : 'Hunian Subsidi' }}</span>
         </div>
       </div>
 
       <div class="visual-content-bottom">
         <div id="textSlideContainer"></div>
 
-        <div class="visual-indicators" id="visualIndicators"></div>
+        <div class="portal-projects-chips" id="portalProjectsChips"></div>
+
+        <div class="slider-controls-row">
+          <div class="visual-indicators" id="visualIndicators"></div>
+          <div class="slider-nav-arrows">
+            <button type="button" class="btn-slide-arrow" onclick="prevSlide()" title="Slide Sebelumnya">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <button type="button" class="btn-slide-arrow" onclick="nextSlideManual()" title="Slide Berikutnya">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- RIGHT PANEL: Clean Dynamic Form -->
+    <!-- RIGHT PANEL: Contrasting Dynamic Form -->
     <section class="form-panel">
       <div>
-        <div class="form-top-bar">
-          <button type="button" class="badge-portal-status {{ $initialAppType === 'komersil' ? 'status-komersil' : 'status-subsidi' }}" id="topPortalBadge" onclick="togglePortalQuick()">
-            <i class="fas {{ $initialAppType === 'komersil' ? 'fa-city' : 'fa-home' }}" id="topPortalIcon"></i>
-            <span id="topPortalText">{{ $initialAppType === 'komersil' ? 'Portal Komersil' : 'Portal Subsidi' }}</span>
+        <!-- Switcher Segmented Kontrol Interaktif Utama -->
+        <div class="portal-switcher-segmented" role="tablist" aria-label="Pilih Portal Login">
+          <button type="button"
+            class="seg-portal-btn {{ $initialAppType === 'subsidi' ? 'is-active' : '' }}"
+            id="segBtnSubsidi"
+            data-portal="subsidi"
+            onclick="setPortal('subsidi')">
+            <i class="fas fa-home"></i>
+            <span>SUBSIDI</span>
+            <span class="seg-badge-dot {{ $initialAppType === 'subsidi' ? '' : 'd-none' }}" id="segDotSubsidi"></span>
           </button>
+          <button type="button"
+            class="seg-portal-btn {{ $initialAppType === 'komersil' ? 'is-active' : '' }}"
+            id="segBtnKomersil"
+            data-portal="komersil"
+            onclick="setPortal('komersil')">
+            <i class="fas fa-crown"></i>
+            <span>KOMERSIL</span>
+            <span class="seg-badge-dot {{ $initialAppType === 'komersil' ? '' : 'd-none' }}" id="segDotKomersil"></span>
+          </button>
+        </div>
+
+        <!-- Banner Identitas Portal Aktif -->
+        <div class="active-portal-banner" id="activePortalBanner">
+          <div class="banner-left">
+            <div class="banner-icon-box" id="bannerIconBox">
+              <i class="fas {{ $initialAppType === 'komersil' ? 'fa-building' : 'fa-home' }}" id="bannerIcon"></i>
+            </div>
+            <div>
+              <div class="banner-label" id="bannerLabel">Portal Sedang Aktif</div>
+              <div class="banner-title" id="bannerTitle">
+                {{ $initialAppType === 'komersil' ? 'Perumahan Komersil (Premium)' : 'Perumahan Subsidi (FLPP)' }}
+              </div>
+            </div>
+          </div>
+          <span class="banner-pill-mode" id="bannerPillMode">
+            {{ $initialAppType === 'komersil' ? 'MODE KOMERSIL' : 'MODE SUBSIDI' }}
+          </span>
         </div>
 
         <div class="form-header">
           <h2 class="form-title" id="formHeaderTitle">
-            {{ $initialAppType === 'komersil' ? 'Managemen Penjualan Komersil' : 'Managemen Sistem Penjualan Subsidi' }}
+            {{ $initialAppType === 'komersil' ? 'Manajemen Penjualan Komersil' : 'Manajemen Sistem Penjualan Subsidi' }}
           </h2>
-          <p class="form-subtitle mt-1" id="formHeaderSubtitle">
-            {{ $initialAppType === 'komersil' ? 'Sign in your account untuk mengelola unit & portofolio komersil' : 'Sign in your account untuk mengakses sistem penjualan subsidi' }}
+          <p class="form-subtitle" id="formHeaderSubtitle">
+            {{ $initialAppType === 'komersil' ? 'Masuk ke database & portofolio hunian komersil premium' : 'Masuk ke database & manajemen unit perumahan bersubsidi' }}
           </p>
         </div>
 
@@ -926,14 +1503,25 @@
           <input type="hidden" name="app_type" id="inputAppType" value="{{ $initialAppType }}">
 
           <div class="form-group-clean">
-            <label class="form-label-clean" for="username">Your Email / Username</label>
-            <input type="text" id="username" name="username" class="form-control-clean" placeholder="info.admin@rkgroupproperti.com" required autofocus autocomplete="username">
+            <div class="form-label-row">
+              <label class="form-label-clean" for="username">Email / Username</label>
+            </div>
+            <div class="input-icon-wrapper">
+              <i class="fas fa-user input-leading-icon"></i>
+              <input type="text" id="username" name="username" class="form-control-clean" placeholder="Masukkan username atau email" required autofocus autocomplete="username">
+            </div>
           </div>
 
           <div class="form-group-clean">
-            <label class="form-label-clean" for="password">Password</label>
-            <div class="input-pass-wrapper">
-              <input type="password" id="password" name="password" class="form-control-clean" placeholder="••••••••••••" required autocomplete="current-password">
+            <div class="form-label-row">
+              <label class="form-label-clean" for="password">Password</label>
+              <span class="capslock-indicator d-none" id="capsLockWarning">
+                <i class="fas fa-exclamation-triangle"></i> Caps Lock Aktif
+              </span>
+            </div>
+            <div class="input-icon-wrapper">
+              <i class="fas fa-lock input-leading-icon"></i>
+              <input type="password" id="password" name="password" class="form-control-clean has-toggle" placeholder="••••••••••••" required autocomplete="current-password">
               <button type="button" class="btn-toggle-pass" id="btnTogglePassword" title="Tampilkan/Sembunyikan password">
                 <i class="fas fa-eye" id="eyeIcon"></i>
               </button>
@@ -945,7 +1533,7 @@
               <input type="checkbox" id="remember" name="remember" checked>
               <span>Remember Me</span>
             </label>
-            <a href="javascript:void(0)" onclick="hubungiAdmin()" class="link-muted">Forgot Password?</a>
+            <a href="javascript:void(0)" onclick="hubungiAdmin()" class="link-muted">Lupa Password?</a>
           </div>
 
           <button type="submit" class="btn-submit-clean" id="loginBtn">
@@ -956,26 +1544,40 @@
         </form>
 
         <div class="divider-clean">
-          <span>PILIH PORTAL SISTEM</span>
+          <span>Ganti Portal Cepat</span>
         </div>
 
         <div class="portal-buttons-grid">
           <button type="button" class="btn-portal-item {{ $initialAppType === 'subsidi' ? 'active-subsidi' : '' }}" id="btnSelectSubsidi" onclick="setPortal('subsidi')">
-            <i class="fas fa-home text-success"></i>
-            <span>Perumahan Subsidi</span>
-            <span class="portal-active-pill {{ $initialAppType === 'subsidi' ? '' : 'd-none' }}" id="pillSubsidi">Aktif</span>
+            <div class="portal-btn-left">
+              <i class="fas fa-home" style="color: #10b981; font-size: 15px;"></i>
+              <div class="portal-btn-meta">
+                <span>Portal Subsidi</span>
+                <span class="portal-btn-sub">BIR 2, BIR 4, Alzafa 3</span>
+              </div>
+            </div>
+            <span class="portal-active-pill {{ $initialAppType === 'subsidi' ? '' : 'd-none' }}" id="pillSubsidi">
+              <i class="fas fa-check"></i> Aktif
+            </span>
           </button>
-          
+
           <button type="button" class="btn-portal-item {{ $initialAppType === 'komersil' ? 'active-komersil' : '' }}" id="btnSelectKomersil" onclick="setPortal('komersil')">
-            <i class="fas fa-building text-primary"></i>
-            <span>Perumahan Komersil</span>
-            <span class="portal-active-pill {{ $initialAppType === 'komersil' ? '' : 'd-none' }}" id="pillKomersil">Aktif</span>
+            <div class="portal-btn-left">
+              <i class="fas fa-crown" style="color: #f59e0b; font-size: 15px;"></i>
+              <div class="portal-btn-meta">
+                <span>Portal Komersil</span>
+                <span class="portal-btn-sub">Ammaia Hills, Avana Hills</span>
+              </div>
+            </div>
+            <span class="portal-active-pill {{ $initialAppType === 'komersil' ? '' : 'd-none' }}" id="pillKomersil">
+              <i class="fas fa-check"></i> Aktif
+            </span>
           </button>
         </div>
       </div>
 
       <div class="footer-clean">
-        <i class="fas fa-shield-alt footer-shield" id="footerShield"></i> Di Kelola Oleh <strong style="color: #0f172a;">Tim Marcom & Digital RK Group</strong>
+        <i class="fas fa-shield-alt footer-shield" id="footerShield"></i> Dikelola Oleh <strong>Tim Marcom & Digital RK Group</strong>
       </div>
     </section>
 
@@ -996,13 +1598,18 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
   <script>
-    // Data Slide 2 ALAM
+    // Data Slide 2 ALAM yang kontras
     const portalSlidesData = {
       subsidi: @json($slidesSubsidi),
       komersil: @json($slidesKomersil)
     };
 
-    // Preload gambar agar transisi antar alam mulus seketika
+    const portalProjectsData = {
+      subsidi: ['BIR Tahap 2', 'BIR Tahap 4', 'Alzafa Tahap 3'],
+      komersil: ['The Ammaia Hills', 'Avana Hills']
+    };
+
+    // Preload gambar agar transisi antar portal mulus
     (function preloadImages() {
       const allImages = [...portalSlidesData.subsidi, ...portalSlidesData.komersil];
       allImages.forEach(item => {
@@ -1011,7 +1618,6 @@
       });
     })();
 
-    // State Portal Saat Ini
     let currentPortal = "{{ $initialAppType }}";
     let currentSlideIndex = 0;
     let slideTimer = null;
@@ -1020,6 +1626,7 @@
     const btnToggle = document.getElementById('btnTogglePassword');
     const passInput = document.getElementById('password');
     const eyeIcon = document.getElementById('eyeIcon');
+    const capsWarning = document.getElementById('capsLockWarning');
 
     btnToggle.addEventListener('click', function() {
       if (passInput.type === 'password') {
@@ -1031,66 +1638,93 @@
       }
     });
 
-    // Pindah Alam (Portal Switcher)
-    function setPortal(type) {
-      if (currentPortal === type) return;
+    // Caps Lock Detection
+    ['keyup', 'keydown'].forEach(evt => {
+      passInput.addEventListener(evt, function(e) {
+        if (e.getModifierState && e.getModifierState('CapsLock')) {
+          capsWarning.classList.remove('d-none');
+        } else {
+          capsWarning.classList.add('d-none');
+        }
+      });
+    });
 
-      // Efek Flash Warp Pindah Alam
-      const warp = document.getElementById('warpFlash');
-      warp.className = 'portal-warp-flash ' + (type === 'komersil' ? 'active-warp-komersil' : 'active-warp-subsidi');
-      setTimeout(() => {
-        warp.className = 'portal-warp-flash';
-      }, 700);
+    // Pindah Portal Interaktif
+    function setPortal(type, skipAnimation = false) {
+      if (!skipAnimation && currentPortal === type) return;
+
+      if (!skipAnimation) {
+        const warp = document.getElementById('warpFlash');
+        warp.className = 'portal-warp-flash ' + (type === 'komersil' ? 'active-warp-komersil' : 'active-warp-subsidi');
+        setTimeout(() => {
+          warp.className = 'portal-warp-flash';
+        }, 680);
+
+        const card = document.getElementById('loginCardContainer');
+        card.classList.remove('switching');
+        void card.offsetWidth;
+        card.classList.add('switching');
+      }
 
       currentPortal = type;
       applyPortalTheme(type);
-    }
 
-    function togglePortalQuick() {
-      setPortal(currentPortal === 'subsidi' ? 'komersil' : 'subsidi');
+      // Sinkronkan URL ?portal= agar refresh halaman tetap mengingat portal aktif
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('portal', type);
+        url.searchParams.delete('type');
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
     }
 
     function applyPortalTheme(type) {
-      // 1. Ubah class pada body
       document.body.className = 'theme-' + type;
-
-      // 2. Simpan nilai ke hidden input form
       document.getElementById('inputAppType').value = type;
 
-      // 3. Update Badge Kanan Atas
-      const topBadge = document.getElementById('topPortalBadge');
-      const topIcon = document.getElementById('topPortalIcon');
-      const topText = document.getElementById('topPortalText');
+      const metaTheme = document.getElementById('metaThemeColor');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', type === 'komersil' ? '#0f172a' : '#059669');
+      }
 
-      // 4. Update Tag Pill Kiri Atas
-      const tagPill = document.getElementById('portalTagPill');
       const tagIcon = document.getElementById('portalTagIcon');
       const tagText = document.getElementById('portalTagText');
 
-      // 5. Update Header Form
+      const segBtnSubsidi = document.getElementById('segBtnSubsidi');
+      const segBtnKomersil = document.getElementById('segBtnKomersil');
+      const segDotSubsidi = document.getElementById('segDotSubsidi');
+      const segDotKomersil = document.getElementById('segDotKomersil');
+
+      const bannerIcon = document.getElementById('bannerIcon');
+      const bannerTitle = document.getElementById('bannerTitle');
+      const bannerPillMode = document.getElementById('bannerPillMode');
+
       const formTitle = document.getElementById('formHeaderTitle');
       const formSubtitle = document.getElementById('formHeaderSubtitle');
 
-      // 6. Update Tombol Login Submit
       const loginBtnIcon = document.getElementById('loginBtnIcon');
       const loginBtnText = document.getElementById('loginBtnText');
 
-      // 7. Update Tombol Pilihan Portal di Bawah
       const btnSubsidi = document.getElementById('btnSelectSubsidi');
       const btnKomersil = document.getElementById('btnSelectKomersil');
       const pillSubsidi = document.getElementById('pillSubsidi');
       const pillKomersil = document.getElementById('pillKomersil');
 
       if (type === 'komersil') {
-        topBadge.className = 'badge-portal-status status-komersil';
-        topIcon.className = 'fas fa-city';
-        topText.textContent = 'Portal Komersil';
+        tagIcon.className = 'fas fa-crown';
+        tagText.textContent = 'Komersil Eksklusif';
 
-        tagIcon.className = 'fas fa-gem';
-        tagText.textContent = 'Komersil Premium';
+        segBtnKomersil.classList.add('is-active');
+        segBtnSubsidi.classList.remove('is-active');
+        segDotKomersil.classList.remove('d-none');
+        segDotSubsidi.classList.add('d-none');
 
-        formTitle.textContent = 'Managemen Penjualan Komersil';
-        formSubtitle.textContent = 'Sign in your account untuk mengelola unit & portofolio komersil';
+        bannerIcon.className = 'fas fa-building';
+        bannerTitle.textContent = 'Perumahan Komersil (Premium)';
+        bannerPillMode.textContent = 'MODE KOMERSIL';
+
+        formTitle.textContent = 'Manajemen Penjualan Komersil';
+        formSubtitle.textContent = 'Masuk ke database & portofolio hunian komersil premium';
 
         loginBtnIcon.className = 'fas fa-crown';
         loginBtnText.textContent = 'Login ke Portal Komersil';
@@ -1100,15 +1734,20 @@
         pillKomersil.classList.remove('d-none');
         pillSubsidi.classList.add('d-none');
       } else {
-        topBadge.className = 'badge-portal-status status-subsidi';
-        topIcon.className = 'fas fa-home';
-        topText.textContent = 'Portal Subsidi';
-
         tagIcon.className = 'fas fa-leaf';
         tagText.textContent = 'Hunian Subsidi';
 
-        formTitle.textContent = 'Managemen Sistem Penjualan Subsidi';
-        formSubtitle.textContent = 'Sign in your account untuk mengakses sistem penjualan subsidi';
+        segBtnSubsidi.classList.add('is-active');
+        segBtnKomersil.classList.remove('is-active');
+        segDotSubsidi.classList.remove('d-none');
+        segDotKomersil.classList.add('d-none');
+
+        bannerIcon.className = 'fas fa-home';
+        bannerTitle.textContent = 'Perumahan Subsidi (FLPP)';
+        bannerPillMode.textContent = 'MODE SUBSIDI';
+
+        formTitle.textContent = 'Manajemen Sistem Penjualan Subsidi';
+        formSubtitle.textContent = 'Masuk ke database & manajemen unit perumahan bersubsidi';
 
         loginBtnIcon.className = 'fas fa-sign-in-alt';
         loginBtnText.textContent = 'Login ke Portal Subsidi';
@@ -1119,39 +1758,44 @@
         pillKomersil.classList.add('d-none');
       }
 
-      // 8. Muat Ulang Slideshow Sesuai Alam Yang Dipilih
+      renderProjectChips(type);
       loadSlidesForPortal(type);
     }
 
-    // Render & Jalankan Slideshow
+    function renderProjectChips(type) {
+      const container = document.getElementById('portalProjectsChips');
+      const items = portalProjectsData[type] || [];
+      const iconClass = type === 'komersil' ? 'fa-gem' : 'fa-map-marker-alt';
+      container.innerHTML = items.map(name =>
+        `<span class="project-chip"><i class="fas ${iconClass}"></i> ${name}</span>`
+      ).join('');
+    }
+
     function loadSlidesForPortal(type) {
       const slides = portalSlidesData[type] || portalSlidesData.subsidi;
       const sliderContainer = document.getElementById('visualSliderContainer');
       const textContainer = document.getElementById('textSlideContainer');
       const dotsContainer = document.getElementById('visualIndicators');
 
-      // Bersihkan container
       sliderContainer.innerHTML = '';
       textContainer.innerHTML = '';
       dotsContainer.innerHTML = '';
 
       slides.forEach((slide, index) => {
-        // Image Slide
         const slideEl = document.createElement('div');
         slideEl.className = 'visual-slide' + (index === 0 ? ' active' : '');
         slideEl.style.backgroundImage = `url('${slide.image}')`;
         sliderContainer.appendChild(slideEl);
 
-        // Text Slide
         const textEl = document.createElement('div');
         textEl.className = 'text-slide-item' + (index === 0 ? ' active' : '');
         textEl.innerHTML = `
+          <div class="slide-kicker"><i class="fas ${type === 'komersil' ? 'fa-crown' : 'fa-home'}"></i> ${slide.badge || ''}</div>
           <h1 class="visual-headline">${slide.title}</h1>
           <p class="visual-subtext">${slide.subtitle}</p>
         `;
         textContainer.appendChild(textEl);
 
-        // Indicator Dot
         const dotEl = document.createElement('div');
         dotEl.className = 'slider-dot' + (index === 0 ? ' active' : '');
         dotEl.title = `Slide ${index + 1}`;
@@ -1183,7 +1827,18 @@
 
     function nextSlide() {
       const slides = document.querySelectorAll('.visual-slide');
-      showSlide((currentSlideIndex + 1) % slides.length);
+      if (slides.length) showSlide((currentSlideIndex + 1) % slides.length);
+    }
+
+    function nextSlideManual() {
+      nextSlide();
+      resetSlideTimer();
+    }
+
+    function prevSlide() {
+      const slides = document.querySelectorAll('.visual-slide');
+      if (slides.length) showSlide((currentSlideIndex - 1 + slides.length) % slides.length);
+      resetSlideTimer();
     }
 
     function goToSlide(index) {
@@ -1193,7 +1848,18 @@
 
     function resetSlideTimer() {
       if (slideTimer) clearInterval(slideTimer);
-      slideTimer = setInterval(nextSlide, 4500);
+      slideTimer = setInterval(nextSlide, 4800);
+    }
+
+    // Pause autoplay saat hover pada panel visual
+    const visualPanelEl = document.getElementById('visualPanel');
+    if (visualPanelEl) {
+      visualPanelEl.addEventListener('mouseenter', () => {
+        if (slideTimer) clearInterval(slideTimer);
+      });
+      visualPanelEl.addEventListener('mouseleave', () => {
+        resetSlideTimer();
+      });
     }
 
     function hubungiAdmin() {
@@ -1201,7 +1867,7 @@
         icon: 'info',
         title: 'Bantuan Akun',
         text: 'Silakan hubungi Administrator IT RK Group Properti untuk verifikasi akun atau pengaturan ulang password.',
-        confirmButtonColor: currentPortal === 'komersil' ? '#2563eb' : '#059669'
+        confirmButtonColor: currentPortal === 'komersil' ? '#d97706' : '#059669'
       });
     }
 
@@ -1234,13 +1900,18 @@
           });
           setTimeout(function() {
             window.location.href = response.redirect_url;
-          }, 1000);
+          }, 900);
         },
         error: function(xhr) {
           spinner.addClass('d-none');
           btnIcon.removeClass('d-none');
           btnText.text(currentPortal === 'komersil' ? 'Login ke Portal Komersil' : 'Login ke Portal Subsidi');
           submitBtn.prop('disabled', false);
+
+          const formEl = document.getElementById('loginForm');
+          formEl.classList.remove('form-shake');
+          void formEl.offsetWidth;
+          formEl.classList.add('form-shake');
 
           if (xhr.status === 422) {
             let errors = xhr.responseJSON.errors;
@@ -1281,4 +1952,5 @@
   </script>
 </body>
 </html>
+
 
