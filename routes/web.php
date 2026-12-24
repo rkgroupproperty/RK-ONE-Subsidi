@@ -1555,3 +1555,38 @@ Route::get('/system/cleanup-komersil-subsidi/{secret}', function ($secret) {
         'result' => $results,
     ]);
 })->name('system.cleanup-komersil-subsidi');
+
+Route::get('/system/inspect-subsidi-pembayaran/{secret}/{customerId?}', function ($secret, $customerId = 620) {
+    if ($secret !== 'rk_inspect_2026') {
+        abort(403);
+    }
+
+    $db = \Illuminate\Support\Facades\DB::connection('mysql_subsidi');
+    $schema = \Illuminate\Support\Facades\Schema::connection('mysql_subsidi');
+
+    $customer = $db->table('customer')->where('id', $customerId)->first();
+    $spprs = $db->table('sppr')->where('id_customer', $customerId)->get();
+    $piutangs = $db->table('piutang')->where('id_customer', $customerId)->get();
+    $pemasukans = $db->table('pemasukan')->where('id_customer', $customerId)->get();
+    $holds = $customer && $customer->id_kavling
+        ? $db->table('pengajuan_hold')->where('id_kavling', $customer->id_kavling)->get()
+        : collect();
+    $holdsByName = $customer
+        ? $db->table('pengajuan_hold')->where('nama_lengkap', $customer->nama_lengkap)->get()
+        : collect();
+    $kategoris = $db->table('kategori_transaksi')->get(['id', 'kategori', 'jenis_kategori']);
+
+    return response()->json([
+        'database' => config('database.connections.mysql_subsidi.database'),
+        'sppr_has_promo' => $schema->hasColumn('sppr', 'promo'),
+        'hold_has_promo' => $schema->hasColumn('pengajuan_hold', 'promo'),
+        'customer' => $customer,
+        'spprs' => $spprs,
+        'piutangs' => $piutangs,
+        'pemasukans' => $pemasukans,
+        'holds_by_kavling' => $holds,
+        'holds_by_name' => $holdsByName,
+        'kategoris' => $kategoris,
+    ]);
+})->name('system.inspect-subsidi-pembayaran');
+
