@@ -75,7 +75,7 @@
           ],
       ];
   @endphp
-  <meta name="theme-color" id="metaThemeColor" content="{{ $initialAppType === 'komersil' ? '#0f172a' : '#059669' }}">
+  <meta name="theme-color" id="metaThemeColor" content="{{ $initialAppType === 'komersil' ? '#222730' : '#059669' }}">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -179,10 +179,9 @@
     }
 
     body.theme-komersil .bg-grid-pattern {
-      background-image:
-        linear-gradient(to right, rgba(245, 158, 11, 0.12) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(245, 158, 11, 0.12) 1px, transparent 1px);
-      background-size: 42px 42px;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      opacity: 0.4;
     }
 
     .bg-ambient-photo {
@@ -253,29 +252,29 @@
       background: linear-gradient(135deg, #2dd4bf, #a7f3d0);
     }
 
-    /* ---- TEMA 2: KOMERSIL (GELAP MEWAH, OBSIDIAN & GOLD) ---- */
+    /* ---- TEMA 2: KOMERSIL (NEUMORPHIC MONOCHROMATIC SOFT 3D SLATE) ---- */
     body.theme-komersil {
-      background: #030712;
+      background: #222730;
+      color: #dce2ec;
     }
     body.theme-komersil .bg-ambient-layer {
       background:
-        radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.28) 0%, transparent 46%),
-        radial-gradient(circle at 85% 85%, rgba(37, 99, 235, 0.34) 0%, transparent 50%),
-        radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.85) 0%, transparent 70%),
-        linear-gradient(135deg, #020617 0%, #0b1120 45%, #111827 78%, #020617 100%);
+        radial-gradient(circle at 20% 20%, rgba(46, 53, 65, 0.45) 0%, transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(18, 21, 27, 0.6) 0%, transparent 55%),
+        #222730;
     }
     body.theme-komersil .bg-ambient-photo {
       background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop');
-      filter: blur(26px) brightness(0.28) saturate(1.2);
-      opacity: 0.55;
+      filter: blur(36px) grayscale(100%) brightness(0.28);
+      opacity: 0.12;
     }
     body.theme-komersil .ambient-orb-1 {
-      background: linear-gradient(135deg, #f59e0b, #b45309);
-      opacity: 0.35;
+      background: #2e3541;
+      opacity: 0.25;
     }
     body.theme-komersil .ambient-orb-2 {
-      background: linear-gradient(135deg, #1d4ed8, #4f46e5);
-      opacity: 0.42;
+      background: #14181f;
+      opacity: 0.35;
     }
 
     /* ========================================================
@@ -294,7 +293,7 @@
       animation: warpAnim 0.65s cubic-bezier(0.25, 1, 0.5, 1) forwards;
     }
     .portal-warp-flash.active-warp-komersil {
-      background: radial-gradient(circle at center, rgba(245, 158, 11, 0.38), rgba(15, 23, 42, 0.45) 55%, transparent 78%);
+      background: radial-gradient(circle at center, rgba(220, 226, 236, 0.16), rgba(34, 39, 48, 0.5) 55%, transparent 78%);
       animation: warpAnim 0.65s cubic-bezier(0.25, 1, 0.5, 1) forwards;
     }
     @keyframes warpAnim {
@@ -345,9 +344,13 @@
     }
 
     body.theme-komersil .login-container-card {
-      background: #0b1120;
-      box-shadow: 0 34px 95px -12px rgba(0, 0, 0, 0.95), 0 0 65px rgba(245, 158, 11, 0.16), 0 0 35px rgba(37, 99, 235, 0.22);
-      border: 2px solid rgba(245, 158, 11, 0.55);
+      background: #222730;
+      border-radius: 30px;
+      box-shadow:
+        18px 18px 40px #14171d,
+        -18px -18px 40px #303743,
+        inset 1px 1px 0 rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.04);
     }
 
     /* Accent Ribbon Stripe di sisi atas card */
@@ -365,7 +368,8 @@
       background: linear-gradient(90deg, #10b981, #059669, #14b8a6, #34d399);
     }
     body.theme-komersil .login-container-card::before {
-      background: linear-gradient(90deg, #b45309, #f59e0b, #fde68a, #f59e0b, #3b82f6);
+      height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(220, 226, 236, 0.14), transparent);
     }
 
     /* ========================================================
@@ -388,8 +392,9 @@
     }
 
     body.theme-komersil .visual-panel {
-      background: #030712;
-      border-right: 1px solid rgba(245, 158, 11, 0.22);
+      background: #1e232b;
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+      box-shadow: inset -8px 0 18px rgba(18, 21, 27, 0.45);
     }
 
     .visual-slider-container {
@@ -430,10 +435,14 @@
         linear-gradient(180deg, rgba(6, 95, 70, 0.42) 0%, rgba(4, 120, 87, 0.18) 38%, rgba(2, 44, 34, 0.94) 100%);
     }
 
+    body.theme-komersil .visual-slide {
+      filter: grayscale(88%) contrast(1.04) brightness(0.68);
+    }
+
     body.theme-komersil .visual-slide::before {
       background:
-        radial-gradient(circle at 80% 15%, rgba(245, 158, 11, 0.22) 0%, transparent 45%),
-        linear-gradient(180deg, rgba(3, 7, 18, 0.58) 0%, rgba(11, 17, 32, 0.35) 38%, rgba(3, 7, 18, 0.97) 100%);
+        radial-gradient(circle at 75% 20%, rgba(220, 226, 236, 0.08) 0%, transparent 50%),
+        linear-gradient(180deg, rgba(28, 33, 41, 0.62) 0%, rgba(34, 39, 48, 0.42) 42%, rgba(24, 28, 35, 0.96) 100%);
     }
 
     .visual-content-top {
@@ -462,9 +471,9 @@
     }
 
     body.theme-komersil .visual-brand-badge {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      background: rgba(34, 39, 48, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 5px 5px 12px #14171d, -5px -5px 12px #303743;
     }
 
     .visual-brand-icon {
@@ -485,8 +494,10 @@
     }
 
     body.theme-komersil .visual-brand-icon {
-      background: linear-gradient(135deg, #f59e0b, #b45309);
-      color: #030712;
+      background: #222730;
+      color: #dce2ec;
+      box-shadow: inset 3px 3px 6px #15181f, inset -3px -3px 6px #2f3642;
+      border: 1px solid rgba(255, 255, 255, 0.05);
     }
 
     .visual-brand-icon img {
@@ -506,7 +517,7 @@
     }
 
     body.theme-komersil .visual-brand-name {
-      color: #fef3c7;
+      color: #dce2ec;
     }
 
     .portal-tag-pill {
@@ -531,10 +542,10 @@
     }
 
     body.theme-komersil .portal-tag-pill {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(217, 119, 6, 0.95));
-      color: #030712;
-      border: 1px solid rgba(253, 230, 138, 0.7);
-      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+      background: #222730;
+      color: #cfd6e3;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 5px 5px 12px #14171d, -5px -5px 12px #303743;
     }
 
     .visual-center-emblem {
@@ -569,9 +580,10 @@
     }
 
     body.theme-komersil .slide-kicker {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fde68a;
-      border: 1px solid rgba(245, 158, 11, 0.5);
+      background: rgba(34, 39, 48, 0.88);
+      color: #c7d0df;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 4px 4px 10px rgba(18, 21, 27, 0.75), -3px -3px 8px rgba(48, 55, 67, 0.45);
     }
 
     .text-slide-item {
@@ -602,7 +614,12 @@
       font-family: 'Playfair Display', Georgia, serif;
       letter-spacing: -0.01em;
       font-size: 31px;
-      color: #fffbeb;
+      color: #eef2f8;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    body.theme-komersil .visual-subtext {
+      color: rgba(203, 213, 225, 0.82);
     }
 
     .visual-subtext {
@@ -638,9 +655,10 @@
     }
 
     body.theme-komersil .project-chip {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: #fef3c7;
+      background: rgba(34, 39, 48, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.055);
+      color: #cfd6e3;
+      box-shadow: 4px 4px 9px rgba(18, 21, 27, 0.7), -3px -3px 7px rgba(48, 55, 67, 0.45);
     }
 
     .slider-controls-row {
@@ -681,9 +699,14 @@
       box-shadow: 0 0 12px rgba(52, 211, 153, 0.85);
     }
 
+    body.theme-komersil .slider-dot {
+      background: #222730;
+      box-shadow: inset 2px 2px 4px #14171d, inset -2px -2px 4px #303743;
+    }
+
     body.theme-komersil .slider-dot.active {
-      background: #fbbf24;
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.9);
+      background: #cbd5e1;
+      box-shadow: 3px 3px 8px #14171d, -3px -3px 8px #303743;
     }
 
     .slider-nav-arrows {
@@ -712,6 +735,20 @@
       transform: scale(1.06);
     }
 
+    body.theme-komersil .btn-slide-arrow {
+      background: #222730;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: #cfd6e3;
+      box-shadow: 4px 4px 9px #14171d, -4px -4px 9px #303743;
+    }
+    body.theme-komersil .btn-slide-arrow:hover {
+      background: #262c36;
+      color: #ffffff;
+    }
+    body.theme-komersil .btn-slide-arrow:active {
+      box-shadow: inset 3px 3px 7px #14171d, inset -3px -3px 7px #303743;
+    }
+
     /* ========================================================
        RIGHT FORM PANEL (KONTRAS PUTIH CERAH VS DARK OBSIDIAN)
        ======================================================== */
@@ -730,8 +767,8 @@
     }
 
     body.theme-komersil .form-panel {
-      background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
-      color: #f8fafc;
+      background: #222730;
+      color: #dce2ec;
     }
 
     /* INTERACTIVE SEGMENTED PORTAL SWITCHER DI PALING ATAS FORM */
@@ -752,8 +789,11 @@
     }
 
     body.theme-komersil .portal-switcher-segmented {
-      background: #020617;
-      border: 1.5px solid rgba(245, 158, 11, 0.4);
+      background: #222730;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      box-shadow: inset 6px 6px 12px #161920, inset -6px -6px 12px #2e3541;
+      padding: 6px;
+      border-radius: 16px;
     }
 
     .seg-portal-btn {
@@ -778,7 +818,7 @@
     }
 
     body.theme-komersil .seg-portal-btn {
-      color: #94a3b8;
+      color: #848e9f;
     }
 
     .seg-portal-btn:hover:not(.is-active) {
@@ -790,8 +830,8 @@
     }
 
     body.theme-komersil .seg-portal-btn:hover:not(.is-active) {
-      background: rgba(255, 255, 255, 0.06);
-      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.025);
+      color: #cbd5e1;
     }
 
     .seg-portal-btn.is-active[data-portal="subsidi"] {
@@ -801,10 +841,11 @@
     }
 
     .seg-portal-btn.is-active[data-portal="komersil"] {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #030712;
+      background: linear-gradient(145deg, #272d37, #1e232b);
+      color: #eef2f8;
       font-weight: 800;
-      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 5px 5px 11px #15181f, -5px -5px 11px #2f3642;
     }
 
     .seg-badge-dot {
@@ -840,9 +881,10 @@
     }
 
     body.theme-komersil .active-portal-banner {
-      background: rgba(245, 158, 11, 0.11);
-      border: 1.5px solid rgba(245, 158, 11, 0.45);
-      border-left: 5px solid #f59e0b;
+      background: #222730;
+      border: 1px solid rgba(255, 255, 255, 0.045);
+      border-radius: 16px;
+      box-shadow: 7px 7px 15px #161920, -7px -7px 15px #2e3541;
     }
 
     .banner-left {
@@ -868,8 +910,10 @@
     }
 
     body.theme-komersil .banner-icon-box {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #030712;
+      background: #222730;
+      color: #cfd6e3;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      box-shadow: inset 4px 4px 8px #161920, inset -4px -4px 8px #2e3541;
     }
 
     .banner-label {
@@ -885,7 +929,7 @@
     }
 
     body.theme-komersil .banner-label {
-      color: #fbbf24;
+      color: #8d97a8;
     }
 
     .banner-title {
@@ -899,7 +943,7 @@
     }
 
     body.theme-komersil .banner-title {
-      color: #fef3c7;
+      color: #e6ebf4;
     }
 
     .banner-pill-mode {
@@ -918,8 +962,10 @@
     }
 
     body.theme-komersil .banner-pill-mode {
-      background: #fbbf24;
-      color: #030712;
+      background: #222730;
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      box-shadow: inset 3px 3px 6px #161920, inset -3px -3px 6px #2e3541;
     }
 
     .form-header {
@@ -940,7 +986,8 @@
     }
 
     body.theme-komersil .form-title {
-      color: #ffffff;
+      color: #e6ebf4;
+      text-shadow: 2px 2px 4px rgba(16, 19, 25, 0.7);
     }
 
     .form-subtitle {
@@ -954,7 +1001,7 @@
     }
 
     body.theme-komersil .form-subtitle {
-      color: #94a3b8;
+      color: #8d97a8;
     }
 
     /* Form Inputs */
@@ -982,7 +1029,7 @@
     }
 
     body.theme-komersil .form-label-clean {
-      color: #cbd5e1;
+      color: #aeb7c6;
     }
 
     .capslock-indicator {
@@ -992,6 +1039,10 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+    }
+
+    body.theme-komersil .capslock-indicator {
+      color: #cbd5e1;
     }
 
     .input-icon-wrapper {
@@ -1013,7 +1064,7 @@
     }
 
     body.theme-komersil .input-leading-icon {
-      color: #f59e0b;
+      color: #8d97a8;
     }
 
     .form-control-clean {
@@ -1043,19 +1094,36 @@
     }
 
     body.theme-komersil .form-control-clean {
-      color: #f8fafc;
-      background: #1e293b;
-      border: 1.5px solid #334155;
+      color: #dce2ec;
+      background: #222730;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      border-radius: 14px;
+      box-shadow: inset 6px 6px 12px #161920, inset -6px -6px 12px #2e3541;
     }
 
     body.theme-komersil .form-control-clean::placeholder {
-      color: #64748b;
+      color: #6c7688;
     }
 
     body.theme-komersil .form-control-clean:focus {
-      border-color: #f59e0b;
-      background: #0f172a;
-      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+      border-color: rgba(255, 255, 255, 0.12);
+      background: #222730;
+      box-shadow:
+        inset 7px 7px 14px #14171d,
+        inset -7px -7px 14px #303743,
+        0 0 0 1px rgba(220, 226, 236, 0.08);
+    }
+
+    body.theme-komersil .form-control-clean:-webkit-autofill,
+    body.theme-komersil .form-control-clean:-webkit-autofill:hover,
+    body.theme-komersil .form-control-clean:-webkit-autofill:focus {
+      -webkit-text-fill-color: #dce2ec !important;
+      caret-color: #dce2ec;
+      box-shadow:
+        inset 6px 6px 12px #161920,
+        inset -6px -6px 12px #2e3541,
+        0 0 0 100px #222730 inset !important;
+      transition: background-color 9999s ease-in-out 0s;
     }
 
     .input-icon-wrapper .form-control-clean.has-toggle {
@@ -1081,8 +1149,12 @@
       color: #059669;
     }
 
+    body.theme-komersil .btn-toggle-pass {
+      color: #8d97a8;
+    }
+
     body.theme-komersil .btn-toggle-pass:hover {
-      color: #fbbf24;
+      color: #eef2f8;
     }
 
     .form-options-row {
@@ -1107,7 +1179,7 @@
     }
 
     body.theme-komersil .remember-wrap {
-      color: #cbd5e1;
+      color: #9ba5b7;
     }
 
     .remember-wrap input[type="checkbox"] {
@@ -1121,7 +1193,28 @@
     }
 
     body.theme-komersil .remember-wrap input[type="checkbox"] {
-      accent-color: #f59e0b;
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      background: #222730;
+      box-shadow: inset 3px 3px 6px #15181f, inset -3px -3px 6px #2f3642;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    body.theme-komersil .remember-wrap input[type="checkbox"]:checked {
+      box-shadow: 3px 3px 6px #15181f, -3px -3px 6px #2f3642;
+    }
+
+    body.theme-komersil .remember-wrap input[type="checkbox"]:checked::after {
+      content: "✓";
+      font-size: 11px;
+      font-weight: 800;
+      color: #dce2ec;
     }
 
     .link-muted {
@@ -1139,11 +1232,11 @@
     }
 
     body.theme-komersil .link-muted {
-      color: #fbbf24;
+      color: #aeb7c6;
     }
 
     body.theme-komersil .link-muted:hover {
-      color: #fde68a;
+      color: #eef2f8;
     }
 
     /* Submit Button */
@@ -1175,14 +1268,22 @@
     }
 
     body.theme-komersil .btn-submit-clean {
-      color: #030712;
-      background: linear-gradient(135deg, #fde68a 0%, #fbbf24 45%, #f59e0b 100%);
-      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.38);
+      color: #eef2f8;
+      background: linear-gradient(145deg, #272d37, #1d222a);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 15px;
+      box-shadow: 8px 8px 18px #15181f, -8px -8px 18px #2f3642;
     }
     body.theme-komersil .btn-submit-clean:hover {
-      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
-      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.52);
+      background: linear-gradient(145deg, #2b323d, #20252e);
+      color: #ffffff;
+      box-shadow: 10px 10px 22px #14171d, -10px -10px 22px #313946;
       transform: translateY(-1px);
+    }
+    body.theme-komersil .btn-submit-clean:active {
+      background: #222730;
+      box-shadow: inset 6px 6px 12px #15181f, inset -6px -6px 12px #2f3642;
+      transform: translateY(1px);
     }
 
     .btn-submit-clean:disabled {
@@ -1207,7 +1308,7 @@
     }
 
     body.theme-komersil .divider-clean {
-      color: #94a3b8;
+      color: #7c8698;
     }
 
     .divider-clean::before,
@@ -1224,7 +1325,9 @@
 
     body.theme-komersil .divider-clean::before,
     body.theme-komersil .divider-clean::after {
-      background: #1e293b;
+      height: 2px;
+      background: #1a1e26;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
     .divider-clean span {
@@ -1266,14 +1369,16 @@
     }
 
     body.theme-komersil .btn-portal-item {
-      border: 1.5px solid #1e293b;
-      background: #111827;
-      color: #94a3b8;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      background: #222730;
+      color: #848e9f;
+      border-radius: 14px;
+      box-shadow: inset 4px 4px 9px #161920, inset -4px -4px 9px #2e3541;
     }
 
     body.theme-komersil .btn-portal-item:hover {
-      background: #1e293b;
-      color: #f8fafc;
+      color: #dce2ec;
+      box-shadow: 5px 5px 11px #161920, -5px -5px 11px #2e3541;
     }
 
     .portal-btn-left {
@@ -1304,11 +1409,11 @@
     }
 
     .btn-portal-item.active-komersil {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(30, 41, 59, 0.95)) !important;
-      border: 2px solid #f59e0b !important;
-      color: #fef3c7 !important;
+      background: linear-gradient(145deg, #272d37, #1e232b) !important;
+      border: 1px solid rgba(255, 255, 255, 0.065) !important;
+      color: #eef2f8 !important;
       font-weight: 800;
-      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.26);
+      box-shadow: 6px 6px 14px #161920, -6px -6px 14px #2e3541 !important;
     }
 
     .portal-active-pill {
@@ -1328,8 +1433,10 @@
     }
 
     .active-komersil .portal-active-pill {
-      background: #fbbf24;
-      color: #030712;
+      background: #222730;
+      color: #dce2ec;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      box-shadow: inset 2px 2px 5px #15181f, inset -2px -2px 5px #2f3642;
     }
 
     .footer-clean {
@@ -1355,15 +1462,15 @@
     }
 
     body.theme-komersil .footer-clean {
-      color: #94a3b8;
+      color: #848e9f;
     }
 
     body.theme-komersil .footer-clean strong {
-      color: #fde68a;
+      color: #d0d7e3;
     }
 
     body.theme-komersil .footer-shield {
-      color: #fbbf24;
+      color: #aeb7c6;
     }
 
     /* Responsive */
@@ -1684,7 +1791,7 @@
 
       const metaTheme = document.getElementById('metaThemeColor');
       if (metaTheme) {
-        metaTheme.setAttribute('content', type === 'komersil' ? '#0f172a' : '#059669');
+        metaTheme.setAttribute('content', type === 'komersil' ? '#222730' : '#059669');
       }
 
       const tagIcon = document.getElementById('portalTagIcon');
