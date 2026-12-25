@@ -1620,11 +1620,40 @@ Route::get('/system/inspect-beranda-akad/{secret}', function ($secret) {
         ->orderByDesc('ym')
         ->get();
 
+    $akad196Sample = $db->table('detail_akad')
+        ->join('customer', 'detail_akad.id_customer', '=', 'customer.id')
+        ->leftJoin('lokasi_kavling', 'customer.id_lokasi', '=', 'lokasi_kavling.id')
+        ->where('detail_akad.id_akad', 196)
+        ->selectRaw('lokasi_kavling.nama_kavling, customer.jenis_pembelian, COUNT(*) as cnt')
+        ->groupBy('lokasi_kavling.nama_kavling', 'customer.jenis_pembelian')
+        ->get();
+
+    $akad196Customers = $db->table('detail_akad')
+        ->join('customer', 'detail_akad.id_customer', '=', 'customer.id')
+        ->leftJoin('kavling_peta', 'customer.id_kavling', '=', 'kavling_peta.id')
+        ->where('detail_akad.id_akad', 196)
+        ->limit(25)
+        ->get(['customer.id', 'customer.nama_lengkap', 'customer.tanggal_verif', 'customer.jenis_pembelian', 'kavling_peta.kode_kavling', 'detail_akad.jenis_akad', 'detail_akad.keterangan']);
+
+    $custAkadNoDate = $db->table('customer')
+        ->leftJoin('detail_akad', 'customer.id', '=', 'detail_akad.id_customer')
+        ->leftJoin('akad', 'detail_akad.id_akad', '=', 'akad.id')
+        ->where('customer.stt_arsip', 0)
+        ->where('customer.id_status_progres', 3)
+        ->where(function ($q) {
+            $q->whereNull('detail_akad.id')
+              ->orWhereNull('akad.tgl_akad');
+        })
+        ->count();
+
     return response()->json([
         'akads' => $akads,
         'detail_stats' => $detailStats,
         'customer_by_progress' => $custByProgress,
         'customer_akad_by_month' => $custAkadByMonth,
+        'akad_196_breakdown' => $akad196Sample,
+        'akad_196_sample_customers' => $akad196Customers,
+        'cust_akad_no_date' => $custAkadNoDate,
         'total_bast' => $db->table('bast')->count(),
     ]);
 });
