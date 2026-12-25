@@ -1806,5 +1806,3 @@ Route::get('/system/test-booking-export/{secret}', function ($secret) {
         'pdf_err' => $pdfErr,
     ]);
 });
-
-
