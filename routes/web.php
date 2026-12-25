@@ -1760,3 +1760,50 @@ Route::get('/system/fix-beranda-akad-2026/{secret}', function ($secret) {
         'nov_2026_akad_count_after' => $novCount,
     ]);
 });
+
+Route::get('/system/inspect-sumber-raw/{secret}', function ($secret) {
+    if ($secret !== 'rk_inspect_2026') abort(403);
+    $db = \Illuminate\Support\Facades\DB::connection('mysql_subsidi');
+    $custCols = $db->select('SHOW COLUMNS FROM customer');
+    $holdCols = $db->select('SHOW COLUMNS FROM pengajuan_hold');
+
+    $distinctCust2026 = $db->table('customer')
+        ->where('stt_arsip', 0)
+        ->whereYear('tanggal_verif', 2026)
+        ->selectRaw('sumber_prospek, MONTH(tanggal_verif) as bln, COUNT(*) as cnt')
+        ->groupBy('sumber_prospek', 'bln')
+        ->orderBy('bln')
+        ->get();
+
+    $distinctCust2025 = $db->table('customer')
+        ->where('stt_arsip', 0)
+        ->whereYear('tanggal_verif', 2025)
+        ->selectRaw('sumber_prospek, COUNT(*) as cnt')
+        ->groupBy('sumber_prospek')
+        ->get();
+
+    $distinctHold = $db->table('pengajuan_hold')
+        ->selectRaw('sumber_prospek, YEAR(tgl_booking) as thn, MONTH(tgl_booking) as bln, COUNT(*) as cnt')
+        ->groupBy('sumber_prospek', 'thn', 'bln')
+        ->orderByDesc('thn')
+        ->orderBy('bln')
+        ->get();
+
+    $distinctMkt = $db->table('customer as c')
+        ->leftJoin('marketing_offline as m', 'c.id_marketing', '=', 'm.id')
+        ->where('c.stt_arsip', 0)
+        ->whereYear('c.tanggal_verif', 2026)
+        ->selectRaw('c.id_marketing, m.nama_marketing, MONTH(c.tanggal_verif) as bln, COUNT(*) as cnt')
+        ->groupBy('c.id_marketing', 'm.nama_marketing', 'bln')
+        ->orderBy('bln')
+        ->get();
+
+    return response()->json([
+        'cust_cols' => collect($custCols)->pluck('Field'),
+        'hold_cols' => collect($holdCols)->pluck('Field'),
+        'cust_2026_sumber' => $distinctCust2026,
+        'cust_2025_sumber' => $distinctCust2025,
+        'holds_sumber' => $distinctHold,
+        'cust_2026_by_marketing' => $distinctMkt,
+    ]);
+});
