@@ -165,6 +165,52 @@ class BerandaController extends Controller
             // Fallback aman
         }
 
+        if ($isKomersil) {
+            if (KavlingPeta::whereIn('id_lokasi', [1, 2])->count() < 105 || \App\Models\MasterSVG::whereIn('id_lokasi', [1, 2])->count() < 2) {
+                app(\App\Services\KomersilDatabaseService::class)->seedAvanaHillsSiteplan();
+            }
+        }
+
+        // Pipeline Akad: data akad di bulan yang berjalan (atau sesuai filter periode terpilih)
+        // Gunakan id_status_progres = 3 & status detail_akad = 2 agar sinkron dengan menu Transaksi -> Akad Kredit
+        if ($isFilteredByDate && $startCarbon && $endCarbon) {
+            $startDateStr = $startCarbon->toDateString();
+            $endDateStr = $endCarbon->toDateString();
+            $akadPipelineCount = Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->where('id_status_progres', 3)
+                ->where('stt_arsip', 0)
+                ->whereHas('akadDetail', function ($qd) use ($startDateStr, $endDateStr) {
+                    $qd->where('status', 2)
+                        ->whereHas('akad', function ($qa) use ($startDateStr, $endDateStr) {
+                            $qa->whereBetween('tgl_akad', [$startDateStr, $endDateStr]);
+                        });
+                })
+                ->count();
+        } else {
+            // Semua Waktu
+            $akadPipelineCount = Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->where('id_status_progres', 3)
+                ->where('stt_arsip', 0)
+                ->count();
+        }
+
+        $pendingHoldCount = PengajuanHold::whereIn('id_lokasi', $targetLokasiIds)->where('stt_reg', '!=', 2)->count();
+        if ($pendingHoldCount === 0) {
+            $pendingHoldCount = PengajuanHold::where('stt_reg', '!=', 2)->count();
+        }
+
+        $pipelineCounts = [
+            'booking' => $pendingHoldCount
+                + Customer::whereIn('id_lokasi', $targetLokasiIds)->where('id_status_progres', 2)->where('stt_arsip', 0)->count(),
+            'marketing' => Customer::whereIn('id_lokasi', $targetLokasiIds)->where('id_status_progres', 11)->where('stt_arsip', 0)->count(),
+            'sppr' => Customer::whereIn('id_lokasi', $targetLokasiIds)->where('id_status_progres', 10)->where('stt_arsip', 0)->count(),
+            'wawancara' => Customer::whereIn('id_lokasi', $targetLokasiIds)->where('id_status_progres', 7)->where('stt_arsip', 0)->count(),
+            'acc_bank' => Customer::whereIn('id_lokasi', $targetLokasiIds)->where('id_status_progres', 4)->where('stt_arsip', 0)->count(),
+            'ppjb' => Customer::whereIn('id_lokasi', $targetLokasiIds)->where('id_status_progres', 6)->where('stt_arsip', 0)->count(),
+            'akad' => $akadPipelineCount,
+            'bast' => Customer::whereIn('id_lokasi', $targetLokasiIds)->where('id_status_progres', 5)->where('stt_arsip', 0)->count(),
+        ];
+
         $lokasisList = (clone $lokasiQuery)->orderBy('urutan')->orderBy('id')->get();
         $unifiedData = $this->getUnifiedProjectData($lokasisList, $conn, $isKomersil);
 

@@ -1770,14 +1770,23 @@ Route::get('/system/inspect-beranda-sync/{secret}', function ($secret) {
         $req = \Illuminate\Http\Request::create('/admin/beranda', 'GET', ['periode' => $periode]);
         $view = $ctrl->index($req);
         $data = $view->getData();
+        $renderedBytes = null;
+        $renderError = null;
+        try {
+            $renderedBytes = strlen($view->render());
+        } catch (\Throwable $e) {
+            $renderError = $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
+        }
         return [
             'booking_terverifikasi' => $data['summaryMetrics']['booking_customer_bulan_ini'] ?? null,
             'marketing_total' => collect($data['marketingStatsBulan'] ?? [])->sum('jumlah'),
             'marketing_count' => count($data['marketingStatsBulan'] ?? []),
             'marketing_all_total' => collect($data['marketingStatsAll'] ?? [])->sum('jumlah'),
+            'pipeline_akad' => $data['pipelineCounts']['akad'] ?? null,
             'yoy_2026_total' => $data['yoySummary']['total_2026'] ?? null,
             'yoy_2025_total' => $data['yoySummary']['total_2025'] ?? null,
-            'view_rendered_bytes' => strlen($view->render()),
+            'view_rendered_bytes' => $renderedBytes,
+            'render_error' => $renderError,
         ];
     };
 
