@@ -1763,30 +1763,42 @@ Route::get('/system/inspect-booking-dates/{secret}', function ($secret) {
         abort(403);
     }
     $db = \Illuminate\Support\Facades\DB::connection('mysql_subsidi');
-    $mismatches = $db->table('customer as c')
-        ->join('pengajuan_hold as ph', function ($j) {
-            $j->on('c.id_kavling', '=', 'ph.id_kavling')
-              ->where('ph.stt_reg', '=', 2);
-        })
-        ->where('c.stt_arsip', 0)
-        ->whereRaw('DATE_FORMAT(c.tanggal_verif, "%Y-%m") != DATE_FORMAT(ph.tgl_booking, "%Y-%m")')
-        ->orderByDesc('c.tanggal_verif')
-        ->get([
-            'c.id as cust_id',
-            'c.nama_lengkap as cust_nama',
-            'c.tanggal_verif',
-            'ph.id as hold_id',
-            'ph.nama_lengkap as hold_nama',
-            'ph.tgl_booking',
-            'c.id_lokasi',
-            'c.id_kavling',
-        ]);
-    $unverified = $db->table('pengajuan_hold')
-        ->where('stt_reg', '!=', 2)
-        ->get(['id', 'nama_lengkap', 'tgl_booking', 'stt_reg', 'id_lokasi', 'id_kavling']);
+    $fixes = [
+        605 => ['nama' => 'Syakur', 'tgl' => '2026-11-29 00:00:00'],
+        607 => ['nama' => 'Ayu Oktarina', 'tgl' => '2026-11-29 00:00:00'],
+        612 => ['nama' => 'ROMADANI', 'tgl' => '2026-11-08 00:00:00'],
+    ];
+    $updated = [];
+    foreach ($fixes as $cid => $info) {
+        $affected = $db->table('customer')
+            ->where('id', $cid)
+            ->where('nama_lengkap', $info['nama'])
+            ->where('tanggal_verif', 'like', '2026-12-%')
+            ->update(['tanggal_verif' => $info['tgl']]);
+        $updated[$cid] = $affected;
+    }
+
+    \Illuminate\Support\Facades\DB::setDefaultConnection('mysql_subsidi');
+    session(['app_type' => 'subsidi']);
+    $ctrl = app(\App\Http\Controllers\BerandaController::class);
+    $decData = $ctrl->index(\Illuminate\Http\Request::create('/admin/beranda', 'GET', ['periode' => 'bulan_ini']))->getData();
+    $novData = $ctrl->index(\Illuminate\Http\Request::create('/admin/beranda', 'GET', ['periode' => 'bulan_kemarin']))->getData();
+    $sp12 = json_decode($ctrl->getSumberProspekData(\Illuminate\Http\Request::create('/x', 'GET', ['bulan' => '12']))->getContent(), true);
+    $sp11 = json_decode($ctrl->getSumberProspekData(\Illuminate\Http\Request::create('/x', 'GET', ['bulan' => '11']))->getContent(), true);
+
     return response()->json([
-        'mismatches' => $mismatches,
-        'unverified' => $unverified,
+        'updated' => $updated,
+        'dec' => [
+            'booking_terverifikasi' => $decData['summaryMetrics']['booking_customer_bulan_ini'] ?? null,
+            'marketing_total' => collect($decData['marketingStatsBulan'] ?? [])->sum('jumlah'),
+            'sumber_prospek' => $sp12['total'] ?? null,
+            'pipeline_booking' => $decData['pipelineCounts']['booking'] ?? null,
+        ],
+        'nov' => [
+            'booking_terverifikasi' => $novData['summaryMetrics']['booking_customer_bulan_ini'] ?? null,
+            'marketing_total' => collect($novData['marketingStatsBulan'] ?? [])->sum('jumlah'),
+            'sumber_prospek' => $sp11['total'] ?? null,
+        ],
     ]);
 });
 
