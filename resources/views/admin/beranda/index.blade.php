@@ -1856,35 +1856,49 @@
         </div>
       </section>
 
-      <!-- REKAP DP & GRAFIK SUMBER PROSPEK (Tahun 2026) -->
+      <!-- REKAP DP & GRAFIK SUMBER PROSPEK (DINAMIS PER TAHUN & PERBANDINGAN YOY) -->
       <section class="panel">
         <div class="panel-body">
           <div class="section-head" style="flex-wrap:wrap;gap:12px">
             <div>
-              <h2><i class="fa-solid fa-bullhorn text-primary"></i> Rekap DP & Grafik Sumber Prospek (Tahun 2026)</h2>
-              <span style="font-size:12px;color:#64748b">Analisis kanal promosi efektif dan performa sumber prospek tahun 2026</span>
+              <h2 id="spSectionTitle"><i class="fa-solid fa-bullhorn text-primary"></i> Rekap DP & Grafik Sumber Prospek (Tahun {{ $sumberTahun ?? 2026 }})</h2>
+              <span id="spSectionSubtitle" style="font-size:12px;color:#64748b">Analisis kanal promosi efektif dan performa sumber prospek tahun {{ $sumberTahun ?? 2026 }} vs {{ $sumberCompareTahun ?? 2025 }}</span>
             </div>
 
             @php
-              $selectedSumberBulan = 'semua';
-              $spNow = \Carbon\Carbon::now('Asia/Jakarta');
-              $topPeriodeSp = $summaryMetrics['periode_filter'] ?? 'bulan_ini';
-              if ($topPeriodeSp === 'bulan_ini' && $spNow->year == 2026) {
-                  $selectedSumberBulan = (string) $spNow->month;
-              } elseif ($topPeriodeSp === 'bulan_kemarin' && $spNow->copy()->subMonth()->year == 2026) {
-                  $selectedSumberBulan = (string) $spNow->copy()->subMonth()->month;
-              } elseif ($topPeriodeSp === 'pilih_bulan' && ($summaryMetrics['filter_tahun'] ?? 2026) == 2026) {
-                  $selectedSumberBulan = (string) ($summaryMetrics['filter_bulan'] ?? 'semua');
-              }
+              $selectedSumberBulan = $sumberBulan ?? 'semua';
+              $selectedSumberTahun = $sumberTahun ?? 2026;
+              $selectedCompareTahun = $sumberCompareTahun ?? ($selectedSumberTahun - 1);
+              $sumberYearsList = $availableSumberYears ?? collect([2026, 2025, 2024]);
             @endphp
-            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <!-- Filter Tahun -->
+              <div style="display:flex;align-items:center;gap:5px">
+                <label style="font-size:12px;font-weight:700;color:#475569;margin:0">Tahun:</label>
+                <select id="filterTahunSumber" class="form-control form-control-sm" style="width:95px;height:36px;border-radius:8px">
+                  @foreach ($sumberYearsList as $yrOpt)
+                    <option value="{{ $yrOpt }}" {{ (int)$selectedSumberTahun === (int)$yrOpt ? 'selected' : '' }}>{{ $yrOpt }}</option>
+                  @endforeach
+                </select>
+              </div>
+
+              <!-- Filter Tahun Pembanding -->
+              <div style="display:flex;align-items:center;gap:5px">
+                <label style="font-size:12px;font-weight:700;color:#475569;margin:0">Bandingkan:</label>
+                <select id="filterCompareSumber" class="form-control form-control-sm" style="width:95px;height:36px;border-radius:8px">
+                  @foreach ($sumberYearsList as $yrOpt)
+                    <option value="{{ $yrOpt }}" {{ (int)$selectedCompareTahun === (int)$yrOpt ? 'selected' : '' }}>{{ $yrOpt }}</option>
+                  @endforeach
+                </select>
+              </div>
+
               <!-- Filter Bulan -->
-              <div style="display:flex;align-items:center;gap:6px">
+              <div style="display:flex;align-items:center;gap:5px">
                 <label style="font-size:12px;font-weight:700;color:#475569;margin:0">Bulan:</label>
-                <select id="filterBulanSumber" class="form-control form-control-sm" style="width:175px;height:36px;border-radius:8px">
+                <select id="filterBulanSumber" class="form-control form-control-sm" style="width:165px;height:36px;border-radius:8px">
                   <option value="semua" {{ $selectedSumberBulan === 'semua' ? 'selected' : '' }}>Semua Bulan (YTD)</option>
                   @foreach ([1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $mVal => $mText)
-                    <option value="{{ $mVal }}" {{ $selectedSumberBulan === (string) $mVal ? 'selected' : '' }}>{{ $mText }}</option>
+                    <option value="{{ $mVal }}" {{ (string)$selectedSumberBulan === (string)$mVal ? 'selected' : '' }}>{{ $mText }}</option>
                   @endforeach
                 </select>
               </div>
@@ -1901,12 +1915,18 @@
             </div>
           </div>
 
+          @php
+            $yoyPositive = ($yoySummary['growth'] ?? 0) >= 0;
+            $yoySign = ($yoySummary['growth'] ?? 0) > 0 ? '+' : '';
+            $yoyColor = $yoyPositive ? '#10b981' : '#dc2626';
+            $yoyIcon = $yoyPositive ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down';
+          @endphp
           <!-- Highlight Metric Badges -->
           <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:12px;margin-bottom:18px">
             <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px">
               <span style="font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase">Total Prospek (Periode)</span>
-              <div style="font-size:22px;font-weight:900;color:#0f172a" id="spBadgeTotal">{{ $yoySummary['total_2026'] }} <small style="font-size:11px;font-weight:600;color:#64748b">Unit</small></div>
-              <span style="font-size:10.5px;color:#10b981;font-weight:700" id="spBadgeLabel">Tahun 2026 (Semua Bulan)</span>
+              <div style="font-size:22px;font-weight:900;color:#0f172a" id="spBadgeTotal">{{ $yoySummary['total_main'] ?? $yoySummary['total_2026'] }} <small style="font-size:11px;font-weight:600;color:#64748b">Unit</small></div>
+              <span style="font-size:10.5px;color:#10b981;font-weight:700" id="spBadgeLabel">Tahun {{ $selectedSumberTahun }} (Semua Bulan)</span>
             </div>
             <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px">
               <span style="font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase">Sumber Tertinggi</span>
@@ -1915,13 +1935,13 @@
             </div>
             <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px">
               <span style="font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase">Rata-rata per Bulan</span>
-              <div style="font-size:22px;font-weight:900;color:#059669">{{ $yoySummary['rata_2026'] }} <small style="font-size:11px;font-weight:600;color:#64748b">Unit/Bln</small></div>
-              <span style="font-size:10.5px;color:#64748b">Berdasarkan Bulan Aktif</span>
+              <div style="font-size:22px;font-weight:900;color:#059669" id="spBadgeRata">{{ $yoySummary['rata_main'] ?? $yoySummary['rata_2026'] }} <small style="font-size:11px;font-weight:600;color:#64748b">Unit/Bln</small></div>
+              <span style="font-size:10.5px;color:#64748b" id="spBadgeRataSub">Tahun {{ $selectedSumberTahun }} (12 Bulan)</span>
             </div>
             <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px">
-              <span style="font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase">Pertumbuhan YoY (vs 2025)</span>
-              <div style="font-size:22px;font-weight:900;color:#10b981">+{{ $yoySummary['growth'] }} <small style="font-size:11px;font-weight:600;color:#10b981">(+{{ $yoySummary['growth_pct'] }}%)</small></div>
-              <span style="font-size:10.5px;color:#10b981;font-weight:700"><i class="fa-solid fa-arrow-trend-up mr-1"></i> {{ $yoySummary['total_2025'] }} (2025) &rarr; {{ $yoySummary['total_2026'] }} (2026)</span>
+              <span style="font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase" id="spBadgeYoyTitle">Pertumbuhan YoY (vs {{ $selectedCompareTahun }})</span>
+              <div style="font-size:22px;font-weight:900;color:{{ $yoyColor }}" id="spBadgeYoyMain">{{ $yoySign }}{{ $yoySummary['growth'] }} <small style="font-size:11px;font-weight:600;color:{{ $yoyColor }}">({{ $yoySign }}{{ $yoySummary['growth_pct'] }}%)</small></div>
+              <span style="font-size:10.5px;color:{{ $yoyColor }};font-weight:700" id="spBadgeYoySub"><i class="fa-solid {{ $yoyIcon }} mr-1"></i> {{ $yoySummary['total_compare'] ?? $yoySummary['total_2025'] }} ({{ $selectedCompareTahun }}) &rarr; {{ $yoySummary['total_main'] ?? $yoySummary['total_2026'] }} ({{ $selectedSumberTahun }})</span>
             </div>
           </div>
 
@@ -1937,21 +1957,21 @@
                 <tr style="background:#e0f2fe">
                   <th rowspan="2" style="width:36px">NO</th>
                   <th rowspan="2" style="text-align:left;min-width:160px">MARKETING / SUMBER</th>
-                  <th colspan="12" style="background:#bae6fd;color:#0369a1">BULAN TAHUN 2026</th>
+                  <th colspan="12" style="background:#bae6fd;color:#0369a1">BULAN TAHUN <span id="spTblYearHeader">{{ $selectedSumberTahun }}</span></th>
                   <th rowspan="2" style="background:#fed7aa;color:#9a3412">TOTAL</th>
                   <th rowspan="2" style="background:#fef08a;color:#854d0e">RATA-RATA</th>
-                  <th colspan="4" style="background:#fbcfe8;color:#9d174d">YEAR ON YEAR (2025 vs 2026)</th>
+                  <th colspan="4" style="background:#fbcfe8;color:#9d174d">YEAR ON YEAR (<span id="spTblCompareRange">{{ $selectedCompareTahun }} vs {{ $selectedSumberTahun }}</span>)</th>
                 </tr>
                 <tr>
                   <th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MEI</th><th>JUN</th>
                   <th>JUL</th><th>AUG</th><th>SEP</th><th>OKT</th><th>NOV</th><th>DES</th>
-                  <th style="background:#fdf2f8">2025</th>
-                  <th style="background:#fdf2f8">2026</th>
+                  <th style="background:#fdf2f8" id="spTblColCompare">{{ $selectedCompareTahun }}</th>
+                  <th style="background:#fdf2f8" id="spTblColMain">{{ $selectedSumberTahun }}</th>
                   <th style="background:#fdf2f8">GROWTH</th>
                   <th style="background:#fdf2f8">RATA-RATA</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="spTableBody">
                 @php $no = 1; @endphp
                 @foreach($sumberMatrix as $srcName => $data)
                   <tr>
@@ -1971,10 +1991,10 @@
                     <td>{{ $data['okt'] ?: '-' }}</td>
                     <td>{{ $data['nov'] ?: '-' }}</td>
                     <td>{{ $data['des'] ?: '-' }}</td>
-                    <td style="font-weight:800;color:#0f172a;background:#fff7ed">{{ $data['y2026'] }}</td>
+                    <td style="font-weight:800;color:#0f172a;background:#fff7ed">{{ $data['y_main'] ?? $data['y2026'] }}</td>
                     <td style="font-weight:700;color:#0f172a;background:#fefce8">{{ number_format($data['rata_rata'], 1) }}</td>
-                    <td>{{ $data['y2025'] }}</td>
-                    <td style="font-weight:700">{{ $data['y2026'] }}</td>
+                    <td>{{ $data['y_compare'] ?? $data['y2025'] }}</td>
+                    <td style="font-weight:700">{{ $data['y_main'] ?? $data['y2026'] }}</td>
                     <td style="font-weight:800;color:{{ $data['growth'] >= 0 ? '#10b981' : '#dc2626' }}">
                       {{ $data['growth'] > 0 ? '+' : '' }}{{ $data['growth'] }}
                     </td>
@@ -1988,12 +2008,12 @@
                   @foreach(range(1, 12) as $m)
                     <td style="font-weight:900;color:#1d4ed8">{{ $monthlyTotals[$m] ?? 0 }}</td>
                   @endforeach
-                  <td style="font-weight:900;color:#c2410c;background:#fed7aa">{{ $yoySummary['total_2026'] }}</td>
-                  <td style="font-weight:900;color:#854d0e;background:#fef08a">{{ $yoySummary['rata_2026'] }}</td>
-                  <td style="font-weight:900">{{ $yoySummary['total_2025'] }}</td>
-                  <td style="font-weight:900">{{ $yoySummary['total_2026'] }}</td>
-                  <td style="font-weight:900;color:#10b981">+{{ $yoySummary['growth'] }}</td>
-                  <td style="font-weight:900;color:#10b981">+{{ $yoySummary['growth_rata'] }}</td>
+                  <td style="font-weight:900;color:#c2410c;background:#fed7aa">{{ $yoySummary['total_main'] ?? $yoySummary['total_2026'] }}</td>
+                  <td style="font-weight:900;color:#854d0e;background:#fef08a">{{ $yoySummary['rata_main'] ?? $yoySummary['rata_2026'] }}</td>
+                  <td style="font-weight:900">{{ $yoySummary['total_compare'] ?? $yoySummary['total_2025'] }}</td>
+                  <td style="font-weight:900">{{ $yoySummary['total_main'] ?? $yoySummary['total_2026'] }}</td>
+                  <td style="font-weight:900;color:{{ $yoyColor }}">{{ $yoySign }}{{ $yoySummary['growth'] }}</td>
+                  <td style="font-weight:900;color:{{ $yoyColor }}">{{ $yoySummary['growth_rata'] > 0 ? '+' : '' }}{{ $yoySummary['growth_rata'] }}</td>
                 </tr>
               </tbody>
             </table>
@@ -2111,6 +2131,14 @@
             theme: "bootstrap4",
             minimumResultsForSearch: Infinity,
         });
+        $('#filterTahunSumber').select2({
+            theme: "bootstrap4",
+            minimumResultsForSearch: Infinity,
+        });
+        $('#filterCompareSumber').select2({
+            theme: "bootstrap4",
+            minimumResultsForSearch: Infinity,
+        });
         $('#filterBulanSumber').select2({
             theme: "bootstrap4",
             minimumResultsForSearch: Infinity,
@@ -2152,7 +2180,15 @@
         });
 
         loadSumberProspekChart();
-        $('#filterBulanSumber').on('change', function() {
+        $('#filterTahunSumber').on('change', function() {
+            const newYear = parseInt($(this).val(), 10);
+            const autoCompare = String(newYear - 1);
+            if ($('#filterCompareSumber option[value="' + autoCompare + '"]').length > 0) {
+                $('#filterCompareSumber').val(autoCompare).trigger('change.select2');
+            }
+            loadSumberProspekChart();
+        });
+        $('#filterCompareSumber, #filterBulanSumber').on('change', function() {
             loadSumberProspekChart();
         });
     });
@@ -2164,24 +2200,114 @@
     ];
 
     function loadSumberProspekChart() {
+        const tahun = $('#filterTahunSumber').val();
+        const compareTahun = $('#filterCompareSumber').val();
         const bulan = $('#filterBulanSumber').val();
         $.ajax({
             url: '{{ route("beranda.sumber-prospek-data") }}',
             type: 'GET',
-            data: { bulan: bulan },
+            data: { tahun: tahun, compare_tahun: compareTahun, bulan: bulan },
             success: function(response) {
                 renderSumberProspekChart(response.labels, response.data);
-                if (response.total !== undefined) {
-                    $('#spBadgeTotal').html(response.total + ' <small style="font-size:11px;font-weight:600;color:#64748b">Unit</small>');
-                }
-                if (response.top_source !== undefined) {
-                    $('#spBadgeTop').text(response.top_source);
-                }
-                if (response.periode_label !== undefined) {
-                    $('#spBadgeLabel').text(response.periode_label);
-                }
+                updateSumberProspekSummaryAndTable(response);
             }
         });
+    }
+
+    function updateSumberProspekSummaryAndTable(response) {
+        const tahun = response.tahun || $('#filterTahunSumber').val();
+        const compareTahun = response.compare_tahun || $('#filterCompareSumber').val();
+        const yoy = response.yoy_summary || {};
+
+        $('#spSectionTitle').html('<i class="fa-solid fa-bullhorn text-primary"></i> Rekap DP & Grafik Sumber Prospek (Tahun ' + tahun + ')');
+        $('#spSectionSubtitle').text('Analisis kanal promosi efektif dan performa sumber prospek tahun ' + tahun + ' vs ' + compareTahun);
+
+        if (response.total !== undefined) {
+            $('#spBadgeTotal').html(response.total + ' <small style="font-size:11px;font-weight:600;color:#64748b">Unit</small>');
+        }
+        if (response.top_source !== undefined) {
+            $('#spBadgeTop').text(response.top_source);
+        }
+        if (response.periode_label !== undefined) {
+            $('#spBadgeLabel').text(response.periode_label);
+        }
+
+        if (yoy.rata_main !== undefined) {
+            $('#spBadgeRata').html(yoy.rata_main + ' <small style="font-size:11px;font-weight:600;color:#64748b">Unit/Bln</small>');
+            $('#spBadgeRataSub').text('Tahun ' + tahun + ' (12 Bulan)');
+        }
+
+        if (yoy.growth !== undefined) {
+            const isPos = parseFloat(yoy.growth) >= 0;
+            const sign = parseFloat(yoy.growth) > 0 ? '+' : '';
+            const clr = isPos ? '#10b981' : '#dc2626';
+            const iconCls = isPos ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down';
+
+            $('#spBadgeYoyTitle').text('Pertumbuhan YoY (vs ' + compareTahun + ')');
+            $('#spBadgeYoyMain')
+                .css('color', clr)
+                .html(sign + yoy.growth + ' <small style="font-size:11px;font-weight:600;color:' + clr + '">(' + sign + yoy.growth_pct + '%)</small>');
+            $('#spBadgeYoySub')
+                .css('color', clr)
+                .html('<i class="fa-solid ' + iconCls + ' mr-1"></i> ' + yoy.total_compare + ' (' + compareTahun + ') &rarr; ' + yoy.total_main + ' (' + tahun + ')');
+        }
+
+        // Sync Tabel Rekap headers & rows dynamically
+        if (response.matrix && response.monthly_totals) {
+            $('#spTblYearHeader').text(tahun);
+            $('#spTblCompareRange').text(compareTahun + ' vs ' + tahun);
+            $('#spTblColCompare').text(compareTahun);
+            $('#spTblColMain').text(tahun);
+
+            const mKeys = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des'];
+            let tbodyHtml = '';
+            let no = 1;
+            Object.keys(response.matrix).forEach(function(srcName) {
+                const row = response.matrix[srcName];
+                const g = parseFloat(row.growth || 0);
+                const gr = parseFloat(row.growth_rata || 0);
+                const gColor = g >= 0 ? '#10b981' : '#dc2626';
+                const grColor = gr >= 0 ? '#10b981' : '#dc2626';
+                const gSign = g > 0 ? '+' : '';
+                const grSign = gr > 0 ? '+' : '';
+
+                tbodyHtml += '<tr>';
+                tbodyHtml += '<td>' + (no++) + '</td>';
+                tbodyHtml += '<td style="text-align:left;font-weight:700">' + srcName + '</td>';
+                mKeys.forEach(function(mk) {
+                    const val = parseInt(row[mk] || 0, 10);
+                    const hl = (mk === 'jul' && val > 0) ? 'background:#f0fdf4;font-weight:700' : '';
+                    tbodyHtml += '<td style="' + hl + '">' + (val > 0 ? val : '-') + '</td>';
+                });
+                tbodyHtml += '<td style="font-weight:800;color:#0f172a;background:#fff7ed">' + (row.y_main ?? 0) + '</td>';
+                tbodyHtml += '<td style="font-weight:700;color:#0f172a;background:#fefce8">' + Number(row.rata_rata || 0).toFixed(1) + '</td>';
+                tbodyHtml += '<td>' + (row.y_compare ?? 0) + '</td>';
+                tbodyHtml += '<td style="font-weight:700">' + (row.y_main ?? 0) + '</td>';
+                tbodyHtml += '<td style="font-weight:800;color:' + gColor + '">' + gSign + g + '</td>';
+                tbodyHtml += '<td style="font-weight:700;color:' + grColor + '">' + grSign + gr.toFixed(1) + '</td>';
+                tbodyHtml += '</tr>';
+            });
+
+            const totPos = parseFloat(yoy.growth || 0) >= 0;
+            const totClr = totPos ? '#10b981' : '#dc2626';
+            const totSign = parseFloat(yoy.growth || 0) > 0 ? '+' : '';
+            const totRataSign = parseFloat(yoy.growth_rata || 0) > 0 ? '+' : '';
+
+            tbodyHtml += '<tr class="total-row">';
+            tbodyHtml += '<td colspan="2" style="text-align:center;font-weight:900">TOTAL</td>';
+            for (let m = 1; m <= 12; m++) {
+                tbodyHtml += '<td style="font-weight:900;color:#1d4ed8">' + (response.monthly_totals[m] ?? 0) + '</td>';
+            }
+            tbodyHtml += '<td style="font-weight:900;color:#c2410c;background:#fed7aa">' + (yoy.total_main ?? 0) + '</td>';
+            tbodyHtml += '<td style="font-weight:900;color:#854d0e;background:#fef08a">' + (yoy.rata_main ?? 0) + '</td>';
+            tbodyHtml += '<td style="font-weight:900">' + (yoy.total_compare ?? 0) + '</td>';
+            tbodyHtml += '<td style="font-weight:900">' + (yoy.total_main ?? 0) + '</td>';
+            tbodyHtml += '<td style="font-weight:900;color:' + totClr + '">' + totSign + (yoy.growth ?? 0) + '</td>';
+            tbodyHtml += '<td style="font-weight:900;color:' + totClr + '">' + totRataSign + (yoy.growth_rata ?? 0) + '</td>';
+            tbodyHtml += '</tr>';
+
+            $('#spTableBody').html(tbodyHtml);
+        }
     }
 
     function renderSumberProspekChart(labels, data) {

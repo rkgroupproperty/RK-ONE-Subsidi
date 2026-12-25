@@ -1760,3 +1760,34 @@ Route::get('/system/fix-beranda-akad-2026/{secret}', function ($secret) {
         'nov_2026_akad_count_after' => $novCount,
     ]);
 });
+
+Route::get('/system/test-sumber-years/{secret}', function ($secret) {
+    if ($secret !== 'rk_test_2026') abort(403);
+    \Illuminate\Support\Facades\DB::setDefaultConnection('mysql_subsidi');
+    session(['app_type' => 'subsidi']);
+    $ctrl = app(\App\Http\Controllers\BerandaController::class);
+
+    $idx2025 = $ctrl->index(\Illuminate\Http\Request::create('/admin/beranda', 'GET', ['periode' => 'pilih_bulan', 'bulan' => 11, 'tahun' => 2025]))->getData();
+    $y2026 = json_decode($ctrl->getSumberProspekData(\Illuminate\Http\Request::create('/x', 'GET', ['tahun' => 2026, 'compare_tahun' => 2025, 'bulan' => 'semua']))->getContent(), true);
+    $y2025 = json_decode($ctrl->getSumberProspekData(\Illuminate\Http\Request::create('/x', 'GET', ['tahun' => 2025, 'compare_tahun' => 2024, 'bulan' => 'semua']))->getContent(), true);
+
+    return response()->json([
+        'available_sumber_years' => $idx2025['availableSumberYears'] ?? null,
+        'idx_2025_sync' => [
+            'sumberTahun' => $idx2025['sumberTahun'] ?? null,
+            'sumberCompareTahun' => $idx2025['sumberCompareTahun'] ?? null,
+            'sumberBulan' => $idx2025['sumberBulan'] ?? null,
+            'booking_terverifikasi' => $idx2025['summaryMetrics']['booking_customer_bulan_ini'] ?? null,
+        ],
+        'y2026_vs_2025' => [
+            'total' => $y2026['total'] ?? null,
+            'yoy' => $y2026['yoy_summary'] ?? null,
+            'monthly_totals_sum' => array_sum($y2026['monthly_totals'] ?? []),
+        ],
+        'y2025_vs_2024' => [
+            'total' => $y2025['total'] ?? null,
+            'yoy' => $y2025['yoy_summary'] ?? null,
+            'monthly_totals' => $y2025['monthly_totals'] ?? null,
+        ],
+    ]);
+});

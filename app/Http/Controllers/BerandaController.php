@@ -339,7 +339,10 @@ class BerandaController extends Controller
             ->selectRaw('YEAR(tanggal_verif) as tahun')
             ->distinct()
             ->orderByDesc('tahun')
-            ->pluck('tahun');
+            ->pluck('tahun')
+            ->map(fn ($y) => (int) $y)
+            ->filter(fn ($y) => $y > 2000)
+            ->values();
 
         if ($availableYears->isEmpty()) {
             $availableYears = collect([2026, 2025, 2024]);
@@ -362,42 +365,37 @@ class BerandaController extends Controller
 
         $currentYear = Carbon::now('Asia/Jakarta')->year;
 
-        $sumberMatrix = $this->getSumberProspekMatrix();
-
-        $monthKeys = [
-            1 => 'jan', 2 => 'feb', 3 => 'mar', 4 => 'apr',
-            5 => 'mei', 6 => 'jun', 7 => 'jul', 8 => 'aug',
-            9 => 'sep', 10 => 'okt', 11 => 'nov', 12 => 'des',
-        ];
-
-        $monthlyTotals = [];
-        foreach ($monthKeys as $mNum => $mKey) {
-            $sum = 0;
-            foreach ($sumberMatrix as $src => $item) {
-                $sum += ($item[$mKey] ?? 0);
+        // Sinkronkan default Tahun, Tahun Pembanding, dan Bulan Sumber Prospek dengan Filter Periode atas
+        $sumberTahun = (int) $now->year;
+        $sumberBulan = 'semua';
+        if ($periodeFilter === 'bulan_ini') {
+            $sumberTahun = (int) $now->year;
+            $sumberBulan = (string) $now->month;
+        } elseif ($periodeFilter === 'bulan_kemarin') {
+            $sub = $now->copy()->subMonth();
+            $sumberTahun = (int) $sub->year;
+            $sumberBulan = (string) $sub->month;
+        } elseif ($periodeFilter === 'pilih_bulan') {
+            $sumberTahun = (int) $filterTahun;
+            $sumberBulan = (string) $filterBulan;
+        } elseif ($periodeFilter === 'custom' && $startCarbon && $endCarbon) {
+            $sumberTahun = (int) $startCarbon->year;
+            if ($startCarbon->year === $endCarbon->year && $startCarbon->month === $endCarbon->month) {
+                $sumberBulan = (string) $startCarbon->month;
             }
-            $monthlyTotals[$mNum] = $sum;
         }
+        $sumberCompareTahun = $sumberTahun - 1;
 
-        $total2025 = 0;
-        $total2026 = 0;
-        foreach ($sumberMatrix as $src => $item) {
-            $total2025 += ($item['y2025'] ?? 0);
-            $total2026 += ($item['y2026'] ?? 0);
-        }
+        $availableSumberYears = $availableYears
+            ->merge([$sumberTahun, $sumberCompareTahun])
+            ->unique()
+            ->sortDesc()
+            ->values();
 
-        $growth = $total2026 - $total2025;
-        $growthPct = $total2025 > 0 ? round(($growth / $total2025) * 100, 1) : 0.0;
-        $growthRata = round($growth / 12, 1);
-
-        $yoySummary = [
-            'total_2025'  => $total2025,
-            'total_2026'  => $total2026,
-            'growth'      => $growth,
-            'growth_pct'  => $growthPct,
-            'growth_rata' => $growthRata,
-            'rata_2026'   => round($total2026 / 12, 1),
-        ];
+        $sumberReport = $this->buildSumberProspekReport($sumberTahun, $sumberCompareTahun);
+        $sumberMatrix = $sumberReport['sumberMatrix'];
+        $monthlyTotals = $sumberReport['monthlyTotals'];
+        $yoySummary = $sumberReport['yoySummary'];
 
         return view('admin.beranda.index', compact(
             'username',
@@ -415,7 +413,11 @@ class BerandaController extends Controller
             'projectResumes',
             'sumberMatrix',
             'monthlyTotals',
-            'yoySummary'
+            'yoySummary',
+            'sumberTahun',
+            'sumberCompareTahun',
+            'sumberBulan',
+            'availableSumberYears'
         ));
     }
 
@@ -553,8 +555,19 @@ class BerandaController extends Controller
 
     public function getSumberProspekData(Request $request)
     {
+        $nowYear = (int) Carbon::now('Asia/Jakarta')->year;
+        $tahun = (int) $request->input('tahun', $nowYear);
+        if ($tahun < 2000 || $tahun > 2100) {
+            $tahun = $nowYear;
+        }
+        $compareTahun = (int) $request->input('compare_tahun', $tahun - 1);
+        if ($compareTahun < 2000 || $compareTahun > 2100) {
+            $compareTahun = $tahun - 1;
+        }
         $filterBulan = $request->input('bulan', 'semua');
-        $sumberMatrix = $this->getSumberProspekMatrix();
+
+        $report = $this->buildSumberProspekReport($tahun, $compareTahun);
+        $sumberMatrix = $report['sumberMatrix'];
 
         $monthNames = [
             1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
@@ -574,7 +587,7 @@ class BerandaController extends Controller
         if ($filterBulan !== 'semua' && isset($monthKeys[(int)$filterBulan])) {
             $mKey = $monthKeys[(int)$filterBulan];
             $monthName = $monthNames[(int)$filterBulan];
-            $periodeLabel = "Bulan $monthName 2026";
+            $periodeLabel = "Bulan $monthName $tahun";
 
             $temp = [];
             foreach ($sumberMatrix as $src => $data) {
@@ -584,10 +597,10 @@ class BerandaController extends Controller
             $labels = array_keys($temp);
             $values = array_values($temp);
         } else {
-            $periodeLabel = 'Tahun 2026 (Semua Bulan)';
+            $periodeLabel = "Tahun $tahun (Semua Bulan)";
             $temp = [];
             foreach ($sumberMatrix as $src => $data) {
-                $temp[$src] = $data['y2026'];
+                $temp[$src] = $data['y_main'] ?? 0;
             }
             arsort($temp);
             $labels = array_keys($temp);
@@ -601,18 +614,75 @@ class BerandaController extends Controller
         }
 
         return response()->json([
-            'labels'        => $labels,
-            'data'          => $values,
-            'combined'      => $values,
-            'total'         => $total,
-            'top_source'    => $topSource,
-            'periode_label' => $periodeLabel,
-            'filter_bln'    => $filterBulan,
+            'labels'         => $labels,
+            'data'           => $values,
+            'combined'       => $values,
+            'total'          => $total,
+            'top_source'     => $topSource,
+            'periode_label'  => $periodeLabel,
+            'filter_bln'     => $filterBulan,
+            'tahun'          => $tahun,
+            'compare_tahun'  => $compareTahun,
+            'matrix'         => $sumberMatrix,
+            'monthly_totals' => $report['monthlyTotals'],
+            'yoy_summary'    => $report['yoySummary'],
         ]);
     }
 
-    private function getSumberProspekMatrix()
+    private function buildSumberProspekReport(int $tahun, int $compareTahun): array
     {
+        $sumberMatrix = $this->getSumberProspekMatrix($tahun, $compareTahun);
+
+        $monthKeys = [
+            1 => 'jan', 2 => 'feb', 3 => 'mar', 4 => 'apr',
+            5 => 'mei', 6 => 'jun', 7 => 'jul', 8 => 'aug',
+            9 => 'sep', 10 => 'okt', 11 => 'nov', 12 => 'des',
+        ];
+
+        $monthlyTotals = [];
+        foreach ($monthKeys as $mNum => $mKey) {
+            $sum = 0;
+            foreach ($sumberMatrix as $item) {
+                $sum += ($item[$mKey] ?? 0);
+            }
+            $monthlyTotals[$mNum] = $sum;
+        }
+
+        $totalCompare = 0;
+        $totalMain = 0;
+        foreach ($sumberMatrix as $item) {
+            $totalCompare += ($item['y_compare'] ?? 0);
+            $totalMain += ($item['y_main'] ?? 0);
+        }
+
+        $growth = $totalMain - $totalCompare;
+        $growthPct = $totalCompare > 0
+            ? round(($growth / $totalCompare) * 100, 1)
+            : ($totalMain > 0 ? 100.0 : 0.0);
+        $growthRata = round($growth / 12, 1);
+
+        $yoySummary = [
+            'tahun'         => $tahun,
+            'compare_tahun' => $compareTahun,
+            'total_main'    => $totalMain,
+            'total_compare' => $totalCompare,
+            'rata_main'     => round($totalMain / 12, 1),
+            'total_2025'    => $totalCompare,
+            'total_2026'    => $totalMain,
+            'growth'        => $growth,
+            'growth_pct'    => $growthPct,
+            'growth_rata'   => $growthRata,
+            'rata_2026'     => round($totalMain / 12, 1),
+        ];
+
+        return compact('tahun', 'compareTahun', 'sumberMatrix', 'monthlyTotals', 'yoySummary');
+    }
+
+    private function getSumberProspekMatrix(?int $tahun = null, ?int $compareTahun = null)
+    {
+        $tahun = $tahun ?? (int) Carbon::now('Asia/Jakarta')->year;
+        $compareTahun = $compareTahun ?? ($tahun - 1);
+
         $channels = ['Iklan Kantor', 'Market Place FB', 'Freelance', 'Kanvasing', 'Sosmed Pribadi', 'Sosmed Kantor', 'Referensi', 'WIC'];
         $base = [];
         $monthKeys = [
@@ -626,6 +696,7 @@ class BerandaController extends Controller
                 'jan' => 0, 'feb' => 0, 'mar' => 0, 'apr' => 0,
                 'mei' => 0, 'jun' => 0, 'jul' => 0, 'aug' => 0,
                 'sep' => 0, 'okt' => 0, 'nov' => 0, 'des' => 0,
+                'y_compare' => 0, 'y_main' => 0,
                 'y2025' => 0, 'y2026' => 0, 'rata_rata' => 0.0, 'growth' => 0, 'growth_rata' => 0.0
             ];
         }
@@ -653,13 +724,13 @@ class BerandaController extends Controller
         try {
             $targetLokasiIds = $this->getTargetLokasiIds();
 
-            // 1. Data Customer Terverifikasi Tahun 2026 (sinkron dengan Booking Terverifikasi & Penjualan Marketing)
-            $customers2026 = Customer::whereIn('id_lokasi', $targetLokasiIds)
+            // 1. Data Customer Terverifikasi Tahun Utama ($tahun)
+            $customersMain = Customer::whereIn('id_lokasi', $targetLokasiIds)
                 ->where('stt_arsip', 0)
-                ->whereYear('tanggal_verif', 2026)
+                ->whereYear('tanggal_verif', $tahun)
                 ->get(['sumber_prospek', 'tanggal_verif', 'id']);
 
-            foreach ($customers2026 as $row) {
+            foreach ($customersMain as $row) {
                 $matchedKey = $normalizeChannel($row->sumber_prospek ?? '');
                 $bln = $row->tanggal_verif ? (int) Carbon::parse($row->tanggal_verif)->month : (int) Carbon::now('Asia/Jakarta')->month;
                 $mKey = $monthKeys[$bln] ?? null;
@@ -668,33 +739,35 @@ class BerandaController extends Controller
                 }
             }
 
-            // 2. Data Baseline Tahun 2025
-            $customers2025 = Customer::whereIn('id_lokasi', $targetLokasiIds)
+            // 2. Data Tahun Pembanding ($compareTahun)
+            $customersCompare = Customer::whereIn('id_lokasi', $targetLokasiIds)
                 ->where('stt_arsip', 0)
-                ->whereYear('tanggal_verif', 2025)
+                ->whereYear('tanggal_verif', $compareTahun)
                 ->get(['sumber_prospek']);
 
-            foreach ($customers2025 as $row) {
+            foreach ($customersCompare as $row) {
                 $matchedKey = $normalizeChannel($row->sumber_prospek ?? '');
                 if (isset($base[$matchedKey])) {
-                    $base[$matchedKey]['y2025']++;
+                    $base[$matchedKey]['y_compare']++;
                 }
             }
 
-            // 3. Kalkulasi Total 2026, Rata-rata, dan Growth
+            // 3. Kalkulasi Total Tahun Utama, Rata-rata, dan Growth YoY
             foreach ($base as $k => &$item) {
-                $sum2026 = 0;
+                $sumMain = 0;
                 for ($m = 1; $m <= 12; $m++) {
-                    $sum2026 += $item[$monthKeys[$m]];
+                    $sumMain += $item[$monthKeys[$m]];
                 }
-                $item['y2026'] = $sum2026;
-                $item['rata_rata'] = round($sum2026 / 12, 1);
-                $item['growth'] = $item['y2026'] - $item['y2025'];
+                $item['y_main'] = $sumMain;
+                $item['y2026'] = $sumMain;
+                $item['y2025'] = $item['y_compare'];
+                $item['rata_rata'] = round($sumMain / 12, 1);
+                $item['growth'] = $sumMain - $item['y_compare'];
                 $item['growth_rata'] = round($item['growth'] / 12, 1);
             }
             unset($item);
         } catch (\Exception $e) {
-            Log::error('Error getSumberProspekMatrix: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::error('Error getSumberProspekMatrix: ' . $e->getMessage());
         }
 
         return $base;
