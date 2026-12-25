@@ -275,6 +275,9 @@ class ExcelSyncService
             ];
 
             if ($customer) {
+                if (!empty($customer->sumber_prospek)) {
+                    unset($payload['sumber_prospek']);
+                }
                 $customer->update($payload);
             } else {
                 $payload['kode_customer'] = 'CUST-' . strtoupper(Str::random(6));
@@ -366,6 +369,9 @@ class ExcelSyncService
 
             if ($customer) {
                 if ($customer->id_status_progres != 3 && $customer->id_status_progres != 4) {
+                    if (!empty($customer->sumber_prospek)) {
+                        unset($payload['sumber_prospek']);
+                    }
                     $customer->update($payload);
                     $this->stats['customer_updated']++;
                 }
@@ -771,6 +777,9 @@ class ExcelSyncService
             }
 
             if ($customer) {
+                if (empty($meta['sumber']) && !empty($customer->sumber_prospek)) {
+                    unset($custPayload['sumber_prospek']);
+                }
                 $customer->update($custPayload);
                 $this->stats['customer_updated']++;
             } else {
@@ -1018,14 +1027,14 @@ class ExcelSyncService
     protected function normalizeSumber(string $raw): string
     {
         $c = strtolower(trim($raw));
-        if (str_contains($c, 'iklan') || str_contains($c, 'kantor') || str_contains($c, 'grand opening')) return 'Iklan Kantor';
-        if (str_contains($c, 'market place') || str_contains($c, 'marketplace') || str_contains($c, 'fb') || str_contains($c, 'facebook')) return 'Market Place FB';
-        if (str_contains($c, 'freelance') || str_contains($c, 'agen')) return 'Freelance';
+        if (str_contains($c, 'sosmed kantor') || str_contains($c, 'ig kantor') || str_contains($c, 'tiktok kantor')) return 'Sosmed Kantor';
+        if (str_contains($c, 'iklan') || $c === 'kantor') return 'Iklan Kantor';
+        if (str_contains($c, 'market place') || str_contains($c, 'marketplace') || str_contains($c, 'fb') || str_contains($c, 'face')) return 'Market Place FB';
+        if (str_contains($c, 'freelan') || str_contains($c, 'freelac') || str_contains($c, 'agen')) return 'Freelance';
         if (str_contains($c, 'kanvas') || str_contains($c, 'canvas')) return 'Kanvasing';
-        if (str_contains($c, 'sosmed kantor')) return 'Sosmed Kantor';
         if (str_contains($c, 'sosmed') || str_contains($c, 'tiktok') || str_contains($c, 'wa')) return 'Sosmed Pribadi';
-        if (str_contains($c, 'wic') || str_contains($c, 'walk')) return 'WIC';
-        if (str_contains($c, 'referensi') || str_contains($c, 'referal')) return 'Referensi';
+        if (str_contains($c, 'wic') || str_contains($c, 'walk') || str_contains($c, 'grand opening')) return 'WIC';
+        if (str_contains($c, 'referensi') || str_contains($c, 'referal') || str_contains($c, 'refrensi')) return 'Referensi';
         return 'Referensi';
     }
 }

@@ -706,13 +706,13 @@ class BerandaController extends Controller
             $c = strtolower(trim($raw));
 
             if (str_contains($c, 'iklan kantor') || $c === 'iklan') return 'Iklan Kantor';
-            if (str_contains($c, 'market place') || str_contains($c, 'marketplace') || str_contains($c, 'fb') || str_contains($c, 'facebook')) return 'Market Place FB';
-            if (str_contains($c, 'freelance') || str_contains($c, 'agen')) return 'Freelance';
+            if (str_contains($c, 'market place') || str_contains($c, 'marketplace') || str_contains($c, 'fb') || str_contains($c, 'face')) return 'Market Place FB';
+            if (str_contains($c, 'freelan') || str_contains($c, 'freelac') || str_contains($c, 'agen')) return 'Freelance';
             if (str_contains($c, 'kanvas') || str_contains($c, 'canvas') || str_contains($c, 'flyer') || str_contains($c, 'sebar')) return 'Kanvasing';
             if (str_contains($c, 'sosmed kantor') || str_contains($c, 'ig kantor') || str_contains($c, 'tiktok kantor')) return 'Sosmed Kantor';
             if (str_contains($c, 'sosmed') || str_contains($c, 'instagram') || str_contains($c, 'ig') || str_contains($c, 'tiktok') || str_contains($c, 'wa')) return 'Sosmed Pribadi';
-            if (str_contains($c, 'wic') || str_contains($c, 'walk') || str_contains($c, 'kantor') || str_contains($c, 'lokasi')) return 'WIC';
-            if (str_contains($c, 'referensi') || str_contains($c, 'teman') || str_contains($c, 'keluarga') || str_contains($c, 'konsumen')) return 'Referensi';
+            if (str_contains($c, 'wic') || str_contains($c, 'walk') || str_contains($c, 'grand opening') || str_contains($c, 'lokasi')) return 'WIC';
+            if (str_contains($c, 'refer') || str_contains($c, 'refr') || str_contains($c, 'teman') || str_contains($c, 'keluarga') || str_contains($c, 'konsumen')) return 'Referensi';
 
             foreach ($channels as $ch) {
                 if (strcasecmp($ch, $raw) === 0) return $ch;

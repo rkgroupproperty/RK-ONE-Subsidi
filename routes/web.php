@@ -1761,49 +1761,100 @@ Route::get('/system/fix-beranda-akad-2026/{secret}', function ($secret) {
     ]);
 });
 
-Route::get('/system/inspect-sumber-raw/{secret}', function ($secret) {
+Route::get('/system/backfill-sumber-prospek/{secret}', function ($secret) {
     if ($secret !== 'rk_inspect_2026') abort(403);
     $db = \Illuminate\Support\Facades\DB::connection('mysql_subsidi');
-    $custCols = $db->select('SHOW COLUMNS FROM customer');
-    $holdCols = $db->select('SHOW COLUMNS FROM pengajuan_hold');
+    $lookupPath = database_path('sumber_prospek_lookup.json');
+    $lookup = json_decode(file_get_contents($lookupPath), true);
+    $byUnit = $lookup['by_unit'] ?? [];
+    $byName = $lookup['by_name'] ?? [];
 
-    $distinctCust2026 = $db->table('customer')
-        ->where('stt_arsip', 0)
-        ->whereYear('tanggal_verif', 2026)
-        ->selectRaw('sumber_prospek, MONTH(tanggal_verif) as bln, COUNT(*) as cnt')
-        ->groupBy('sumber_prospek', 'bln')
-        ->orderBy('bln')
-        ->get();
+    $normName = function ($s) {
+        $s = preg_replace('/\s*\(.*?\)\s*/', ' ', (string) $s);
+        $s = preg_replace('/\s*\{.*?\}\s*/', ' ', $s);
+        return strtolower(preg_replace('/[^a-zA-Z0-9]/', '', trim($s)));
+    };
+    $normBlok = function ($s) {
+        $u = strtoupper(trim((string) $s));
+        if (preg_match('/^([A-Z]+)\s*0*([0-9]+)\s*(?:NO|\/|-|\s)\s*0*([0-9]+[A-Z]?)$/i', $u, $m)) {
+            return strtoupper($m[1]) . (int) $m[2] . '-' . ltrim($m[3], '0');
+        }
+        return preg_replace('/[^A-Z0-9]/', '', $u);
+    };
+    $normLokasi = function ($s) {
+        $u = strtoupper(trim((string) $s));
+        if (str_contains($u, 'ALZAFA') && str_contains($u, '3')) return 'ALZAFA3';
+        if (str_contains($u, 'ALZAFA') && str_contains($u, '2')) return 'ALZAFA2';
+        if ((str_contains($u, 'BIR') || str_contains($u, 'INTAN')) && str_contains($u, '4')) return 'BIR4';
+        if ((str_contains($u, 'BIR') || str_contains($u, 'INTAN')) && str_contains($u, '3')) return 'BIR3';
+        if ((str_contains($u, 'BIR') || str_contains($u, 'INTAN')) && str_contains($u, '2')) return 'BIR2';
+        return $u;
+    };
 
-    $distinctCust2025 = $db->table('customer')
-        ->where('stt_arsip', 0)
-        ->whereYear('tanggal_verif', 2025)
-        ->selectRaw('sumber_prospek, COUNT(*) as cnt')
-        ->groupBy('sumber_prospek')
-        ->get();
+    $holds = $db->table('pengajuan_hold')
+        ->where('stt_reg', 2)
+        ->whereNotNull('sumber_prospek')
+        ->where('sumber_prospek', '!=', '')
+        ->orderBy('id')
+        ->get(['id_kavling', 'nama_lengkap', 'sumber_prospek']);
+    $holdMap = [];
+    foreach ($holds as $h) {
+        $nKey = $normName($h->nama_lengkap);
+        $holdMap[$h->id_kavling . '|' . $nKey] = $h->sumber_prospek;
+    }
 
-    $distinctHold = $db->table('pengajuan_hold')
-        ->selectRaw('sumber_prospek, YEAR(tgl_booking) as thn, MONTH(tgl_booking) as bln, COUNT(*) as cnt')
-        ->groupBy('sumber_prospek', 'thn', 'bln')
-        ->orderByDesc('thn')
-        ->orderBy('bln')
-        ->get();
-
-    $distinctMkt = $db->table('customer as c')
-        ->leftJoin('marketing_offline as m', 'c.id_marketing', '=', 'm.id')
+    $customers = $db->table('customer as c')
+        ->leftJoin('lokasi_kavling as l', 'c.id_lokasi', '=', 'l.id')
+        ->leftJoin('kavling_peta as k', 'c.id_kavling', '=', 'k.id')
         ->where('c.stt_arsip', 0)
-        ->whereYear('c.tanggal_verif', 2026)
-        ->selectRaw('c.id_marketing, m.nama_marketing, MONTH(c.tanggal_verif) as bln, COUNT(*) as cnt')
-        ->groupBy('c.id_marketing', 'm.nama_marketing', 'bln')
-        ->orderBy('bln')
-        ->get();
+        ->get(['c.id', 'c.nama_lengkap', 'c.id_kavling', 'c.sumber_prospek', 'l.nama_kavling', 'k.kode_kavling']);
+
+    $fromHold = 0;
+    $fromUnit = 0;
+    $fromName = 0;
+    foreach ($customers as $c) {
+        $nKey = $normName($c->nama_lengkap);
+        $newSrc = null;
+        if (isset($holdMap[$c->id_kavling . '|' . $nKey])) {
+            $newSrc = $holdMap[$c->id_kavling . '|' . $nKey];
+            if ($newSrc !== $c->sumber_prospek) {
+                $db->table('customer')->where('id', $c->id)->update(['sumber_prospek' => $newSrc]);
+                $fromHold++;
+            }
+            continue;
+        }
+        $cur = trim((string) ($c->sumber_prospek ?? ''));
+        if ($cur === '' || strcasecmp($cur, 'Iklan Kantor') === 0) {
+            $uKey = $normLokasi($c->nama_kavling) . '|' . $normBlok($c->kode_kavling);
+            if (isset($byUnit[$uKey])) {
+                $newSrc = $byUnit[$uKey];
+                if ($newSrc !== $c->sumber_prospek) {
+                    $db->table('customer')->where('id', $c->id)->update(['sumber_prospek' => $newSrc]);
+                    $fromUnit++;
+                }
+            } elseif (isset($byName[$nKey])) {
+                $newSrc = $byName[$nKey];
+                if ($newSrc !== $c->sumber_prospek) {
+                    $db->table('customer')->where('id', $c->id)->update(['sumber_prospek' => $newSrc]);
+                    $fromName++;
+                }
+            }
+        }
+    }
+
+    \Illuminate\Support\Facades\DB::setDefaultConnection('mysql_subsidi');
+    session(['app_type' => 'subsidi']);
+    $ctrl = app(\App\Http\Controllers\BerandaController::class);
+    $r2026 = json_decode($ctrl->getSumberProspekData(\Illuminate\Http\Request::create('/x', 'GET', ['tahun' => 2026, 'compare_tahun' => 2025, 'bulan' => 'semua']))->getContent(), true);
+    $r2025 = json_decode($ctrl->getSumberProspekData(\Illuminate\Http\Request::create('/x', 'GET', ['tahun' => 2025, 'compare_tahun' => 2024, 'bulan' => 'semua']))->getContent(), true);
 
     return response()->json([
-        'cust_cols' => collect($custCols)->pluck('Field'),
-        'hold_cols' => collect($holdCols)->pluck('Field'),
-        'cust_2026_sumber' => $distinctCust2026,
-        'cust_2025_sumber' => $distinctCust2025,
-        'holds_sumber' => $distinctHold,
-        'cust_2026_by_marketing' => $distinctMkt,
+        'updated_from_hold' => $fromHold,
+        'updated_from_sheet_unit' => $fromUnit,
+        'updated_from_sheet_name' => $fromName,
+        'matrix_2026' => $r2026['matrix'] ?? null,
+        'monthly_totals_2026' => $r2026['monthly_totals'] ?? null,
+        'yoy_2026' => $r2026['yoy_summary'] ?? null,
+        'yoy_2025' => $r2025['yoy_summary'] ?? null,
     ]);
 });

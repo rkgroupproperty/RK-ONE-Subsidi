@@ -301,6 +301,9 @@ class Bir4SyncService
                 ];
 
                 if ($customer) {
+                    if (!empty($customer->sumber_prospek)) {
+                        unset($custPayload['sumber_prospek']);
+                    }
                     $customer->update($custPayload);
                 } else {
                     $custPayload['kode_customer'] = 'BIR4-' . sprintf('%04d', $this->stats['customer_synced'] + 1);

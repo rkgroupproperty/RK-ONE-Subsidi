@@ -260,6 +260,9 @@ class Alzafa3SyncService
                 ];
 
                 if ($customer) {
+                    if (!empty($customer->sumber_prospek)) {
+                        unset($custPayload['sumber_prospek']);
+                    }
                     $customer->update($custPayload);
                 } else {
                     $custPayload['kode_customer'] = 'ALZ3-' . sprintf('%04d', $this->stats['customer_synced'] + 1);
