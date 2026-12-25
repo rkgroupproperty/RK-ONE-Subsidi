@@ -1758,48 +1758,4 @@ Route::get('/system/fix-beranda-akad-2026/{secret}', function ($secret) {
     ]);
 });
 
-Route::get('/system/inspect-booking-dates/{secret}', function ($secret) {
-    if ($secret !== 'rk_inspect_2026') {
-        abort(403);
-    }
-    $db = \Illuminate\Support\Facades\DB::connection('mysql_subsidi');
-    $fixes = [
-        605 => ['nama' => 'Syakur', 'tgl' => '2026-11-29 00:00:00'],
-        607 => ['nama' => 'Ayu Oktarina', 'tgl' => '2026-11-29 00:00:00'],
-        612 => ['nama' => 'ROMADANI', 'tgl' => '2026-11-08 00:00:00'],
-    ];
-    $updated = [];
-    foreach ($fixes as $cid => $info) {
-        $affected = $db->table('customer')
-            ->where('id', $cid)
-            ->where('nama_lengkap', $info['nama'])
-            ->where('tanggal_verif', 'like', '2026-12-%')
-            ->update(['tanggal_verif' => $info['tgl']]);
-        $updated[$cid] = $affected;
-    }
-
-    \Illuminate\Support\Facades\DB::setDefaultConnection('mysql_subsidi');
-    session(['app_type' => 'subsidi']);
-    $ctrl = app(\App\Http\Controllers\BerandaController::class);
-    $decData = $ctrl->index(\Illuminate\Http\Request::create('/admin/beranda', 'GET', ['periode' => 'bulan_ini']))->getData();
-    $novData = $ctrl->index(\Illuminate\Http\Request::create('/admin/beranda', 'GET', ['periode' => 'bulan_kemarin']))->getData();
-    $sp12 = json_decode($ctrl->getSumberProspekData(\Illuminate\Http\Request::create('/x', 'GET', ['bulan' => '12']))->getContent(), true);
-    $sp11 = json_decode($ctrl->getSumberProspekData(\Illuminate\Http\Request::create('/x', 'GET', ['bulan' => '11']))->getContent(), true);
-
-    return response()->json([
-        'updated' => $updated,
-        'dec' => [
-            'booking_terverifikasi' => $decData['summaryMetrics']['booking_customer_bulan_ini'] ?? null,
-            'marketing_total' => collect($decData['marketingStatsBulan'] ?? [])->sum('jumlah'),
-            'sumber_prospek' => $sp12['total'] ?? null,
-            'pipeline_booking' => $decData['pipelineCounts']['booking'] ?? null,
-        ],
-        'nov' => [
-            'booking_terverifikasi' => $novData['summaryMetrics']['booking_customer_bulan_ini'] ?? null,
-            'marketing_total' => collect($novData['marketingStatsBulan'] ?? [])->sum('jumlah'),
-            'sumber_prospek' => $sp11['total'] ?? null,
-        ],
-    ]);
-});
-
 
