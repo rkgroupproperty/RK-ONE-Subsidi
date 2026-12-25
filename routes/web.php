@@ -1758,4 +1758,36 @@ Route::get('/system/fix-beranda-akad-2026/{secret}', function ($secret) {
     ]);
 });
 
+Route::get('/system/inspect-booking-dates/{secret}', function ($secret) {
+    if ($secret !== 'rk_inspect_2026') {
+        abort(403);
+    }
+    $db = \Illuminate\Support\Facades\DB::connection('mysql_subsidi');
+    $mismatches = $db->table('customer as c')
+        ->join('pengajuan_hold as ph', function ($j) {
+            $j->on('c.id_kavling', '=', 'ph.id_kavling')
+              ->where('ph.stt_reg', '=', 2);
+        })
+        ->where('c.stt_arsip', 0)
+        ->whereRaw('DATE_FORMAT(c.tanggal_verif, "%Y-%m") != DATE_FORMAT(ph.tgl_booking, "%Y-%m")')
+        ->orderByDesc('c.tanggal_verif')
+        ->get([
+            'c.id as cust_id',
+            'c.nama_lengkap as cust_nama',
+            'c.tanggal_verif',
+            'ph.id as hold_id',
+            'ph.nama_lengkap as hold_nama',
+            'ph.tgl_booking',
+            'c.id_lokasi',
+            'c.id_kavling',
+        ]);
+    $unverified = $db->table('pengajuan_hold')
+        ->where('stt_reg', '!=', 2)
+        ->get(['id', 'nama_lengkap', 'tgl_booking', 'stt_reg', 'id_lokasi', 'id_kavling']);
+    return response()->json([
+        'mismatches' => $mismatches,
+        'unverified' => $unverified,
+    ]);
+});
+
 

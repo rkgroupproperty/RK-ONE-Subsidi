@@ -195,9 +195,6 @@ class BerandaController extends Controller
         }
 
         $pendingHoldCount = PengajuanHold::whereIn('id_lokasi', $targetLokasiIds)->where('stt_reg', '!=', 2)->count();
-        if ($pendingHoldCount === 0) {
-            $pendingHoldCount = PengajuanHold::where('stt_reg', '!=', 2)->count();
-        }
 
         $pipelineCounts = [
             'booking' => $pendingHoldCount

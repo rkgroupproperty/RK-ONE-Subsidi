@@ -1320,7 +1320,7 @@
           <div class="pipeline-track">
             <a class="pipeline-node p-booking" href="{{ route('pengajuan-hold.index') }}">
               <div class="pipeline-node-top">
-                <h3>Booking</h3>
+                <h3>Booking Belum di Verifikasi</h3>
                 <span class="pipeline-dot"></span>
               </div>
               <div class="count-display">{{ $pipelineCounts['booking'] ?? 0 }}</div>

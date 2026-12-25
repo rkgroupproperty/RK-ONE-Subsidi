@@ -1168,9 +1168,20 @@ class PengajuanHoldController extends Controller
             }
         }
 
+        // Gunakan tanggal booking asli ($data->tgl_booking) sebagai tanggal_verif
+        // agar booking bulan sebelumnya yang baru diverifikasi bulan ini tetap tercatat di bulan booking-nya.
+        $tanggalVerif = Carbon::now('Asia/Jakarta');
+        if (! empty($data->tgl_booking)) {
+            try {
+                $tanggalVerif = Carbon::parse($data->tgl_booking, 'Asia/Jakarta')->startOfDay();
+            } catch (\Throwable $e) {
+                $tanggalVerif = Carbon::now('Asia/Jakarta');
+            }
+        }
+
         $cust = [
             'kode_customer'        => $newKode,
-            'tanggal_verif'        => Carbon::now('Asia/Jakarta'),
+            'tanggal_verif'        => $tanggalVerif,
             'id_lokasi'            => $data->id_lokasi,
             'id_kavling'           => $data->id_kavling,
             'hrg_jual'             => collect($data->rincian_biaya ?? [])->firstWhere('nama', 'Harga Rumah')['nilai'] ?? 0,
