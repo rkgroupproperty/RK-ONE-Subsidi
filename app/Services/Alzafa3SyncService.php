@@ -290,11 +290,11 @@ class Alzafa3SyncService
                 switch ($idStatusProgres) {
                     case 3: // AKAD / CASH
                         $this->stats['akad_synced']++;
-                        $tglAkadParsed = $this->parseDate($jadwalAkad) ?: Carbon::now('Asia/Jakarta')->toDateString();
+                        $tglAkadParsed = $this->parseDate($jadwalAkad) ?: ($tglVerif ?: '2026-07-24');
 
                         $akadEvent = Akad::firstOrCreate(
                             ['tgl_akad' => $tglAkadParsed],
-                            ['keterangan' => 'Akad Massal Alzafa Residence Tahap 3']
+                            ['keterangan' => $jenisPembelian === 'Cash' ? 'Cash Keras' : 'Akad Massal Alzafa Residence Tahap 3']
                         );
 
                         $persyaratan = PersyaratanLegal::firstOrCreate(

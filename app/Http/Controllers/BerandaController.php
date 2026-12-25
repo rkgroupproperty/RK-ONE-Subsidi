@@ -185,13 +185,18 @@ class BerandaController extends Controller
         }
 
         // Pipeline Akad: data akad di bulan yang berjalan (atau sesuai filter periode terpilih)
+        // Gunakan id_status_progres = 3 & status detail_akad = 2 agar sinkron dengan menu Transaksi -> Akad Kredit
         if ($isFilteredByDate && $startCarbon && $endCarbon) {
             $startDateStr = $startCarbon->toDateString();
             $endDateStr = $endCarbon->toDateString();
             $akadPipelineCount = Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->where('id_status_progres', 3)
                 ->where('stt_arsip', 0)
-                ->whereHas('akadDetail.akad', function ($qa) use ($startDateStr, $endDateStr) {
-                    $qa->whereBetween('tgl_akad', [$startDateStr, $endDateStr]);
+                ->whereHas('akadDetail', function ($qd) use ($startDateStr, $endDateStr) {
+                    $qd->where('status', 2)
+                        ->whereHas('akad', function ($qa) use ($startDateStr, $endDateStr) {
+                            $qa->whereBetween('tgl_akad', [$startDateStr, $endDateStr]);
+                        });
                 })
                 ->count();
         } else {

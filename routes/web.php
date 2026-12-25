@@ -1658,4 +1658,104 @@ Route::get('/system/inspect-beranda-akad/{secret}', function ($secret) {
     ]);
 });
 
+Route::get('/system/fix-beranda-akad-2026/{secret}', function ($secret) {
+    if ($secret !== 'rk_sync_2026') {
+        abort(403);
+    }
+
+    $db = \Illuminate\Support\Facades\DB::connection('mysql_subsidi');
+
+    $akad196 = $db->table('akad')->where('id', 196)->first();
+    if (!$akad196) {
+        return response()->json([
+            'status' => 'already_cleaned',
+            'message' => 'Data akad massal 2026-11-21 (id 196) sudah dibersihkan sebelumnya.',
+        ]);
+    }
+
+    $details = $db->table('detail_akad')
+        ->join('customer', 'detail_akad.id_customer', '=', 'customer.id')
+        ->leftJoin('lokasi_kavling', 'customer.id_lokasi', '=', 'lokasi_kavling.id')
+        ->where('detail_akad.id_akad', 196)
+        ->select(
+            'detail_akad.id as detail_id',
+            'customer.id as customer_id',
+            'customer.nama_lengkap',
+            'customer.tanggal_verif',
+            'customer.jenis_pembelian',
+            'customer.id_lokasi',
+            'lokasi_kavling.nama_kavling',
+            'detail_akad.keterangan'
+        )
+        ->get();
+
+    // Pastikan jadwal akad historis BIR2 (2024-04-02) ada
+    $bir2HistAkad = $db->table('akad')->where('tgl_akad', '2024-04-02')->first();
+    if (!$bir2HistAkad) {
+        $bir2HistId = $db->table('akad')->insertGetId([
+            'tgl_akad' => '2024-04-02',
+            'keterangan' => 'Akad Massal Bukit Intan Residence 2 Tahap 2',
+        ]);
+    } else {
+        $bir2HistId = $bir2HistAkad->id;
+    }
+
+    $movedBir2 = 0;
+    $movedCash = 0;
+
+    foreach ($details as $row) {
+        $namaLok = strtoupper((string) ($row->nama_kavling ?? ''));
+        $isBir2 = str_contains($namaLok, 'INTAN RESIDEN 2') || str_contains($namaLok, 'BIR 2') || str_contains($namaLok, 'BIR2') || $row->id_lokasi == 1;
+
+        if ($isBir2 && (str_contains((string) $row->keterangan, 'Spreadsheet') || str_starts_with((string) $row->nama_lengkap, 'Konsumen '))) {
+            $db->table('detail_akad')->where('id', $row->detail_id)->update([
+                'id_akad' => $bir2HistId,
+            ]);
+            if (str_starts_with((string) $row->tanggal_verif, '2026-11-21')) {
+                $db->table('customer')->where('id', $row->customer_id)->update([
+                    'tanggal_verif' => '2024-04-02 00:00:00',
+                ]);
+            }
+            $movedBir2++;
+        } elseif (strtoupper((string) $row->jenis_pembelian) === 'CASH' && !empty($row->tanggal_verif) && !str_starts_with((string) $row->tanggal_verif, '2026-11-21')) {
+            $verifDate = substr((string) $row->tanggal_verif, 0, 10);
+            $cashAkad = $db->table('akad')->where('tgl_akad', $verifDate)->first();
+            $cashAkadId = $cashAkad ? $cashAkad->id : $db->table('akad')->insertGetId([
+                'tgl_akad' => $verifDate,
+                'keterangan' => 'Cash Keras',
+            ]);
+            $db->table('detail_akad')->where('id', $row->detail_id)->update([
+                'id_akad' => $cashAkadId,
+            ]);
+            $movedCash++;
+        }
+    }
+
+    $remaining = $db->table('detail_akad')->where('id_akad', 196)->count();
+    if ($remaining === 0) {
+        $db->table('akad')->where('id', 196)->delete();
+    }
+
+    $novCount = $db->table('customer')
+        ->where('stt_arsip', 0)
+        ->where('id_status_progres', 3)
+        ->whereExists(function ($q) use ($db) {
+            $q->select(\Illuminate\Support\Facades\DB::raw(1))
+              ->from('detail_akad')
+              ->join('akad', 'detail_akad.id_akad', '=', 'akad.id')
+              ->whereColumn('detail_akad.id_customer', 'customer.id')
+              ->where('detail_akad.status', 2)
+              ->whereBetween('akad.tgl_akad', ['2026-11-01', '2026-11-30']);
+        })
+        ->count();
+
+    return response()->json([
+        'status' => 'success',
+        'moved_bir2_to_2024' => $movedBir2,
+        'moved_cash_to_verif_date' => $movedCash,
+        'remaining_in_196' => $remaining,
+        'nov_2026_akad_count_after' => $novCount,
+    ]);
+});
+
 

@@ -40,29 +40,27 @@
   .dashboard-shell {
     margin: 0;
     font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-    background: radial-gradient(circle at 10% 8%, rgba(99, 102, 241, 0.035) 0%, transparent 45%),
-                radial-gradient(circle at 90% 92%, rgba(6, 182, 212, 0.035) 0%, transparent 45%),
-                var(--dash-bg);
+    background: #f8fafc;
     color: var(--dash-text-main);
     width: 100%;
     min-height: 100vh;
-    padding: 26px 30px;
+    padding: 22px 26px 36px;
     letter-spacing: -0.015em;
   }
 
   .dashboard-wrap {
-    max-width: 1600px;
+    max-width: 1520px;
     margin: 0 auto;
   }
 
-  /* Futuristic Top Header */
+  /* Clean Executive Header */
   .topbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 20px;
-    margin-bottom: 24px;
-    padding: 8px 4px;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding: 2px 0;
   }
 
   .title-hub {
@@ -74,50 +72,43 @@
   .title-hub .greeting-badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 11px;
+    gap: 7px;
+    font-size: 10.5px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #4f46e5;
-    background: rgba(99, 102, 241, 0.08);
-    padding: 4px 12px;
+    letter-spacing: 0.06em;
+    color: #475569;
+    background: #ffffff;
+    padding: 4px 11px;
     border-radius: 9999px;
     width: fit-content;
-    border: 1px solid rgba(99, 102, 241, 0.2);
+    border: 1px solid #e2e8f0;
   }
 
   .pulse-dot {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: #10b981;
     display: inline-block;
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-    animation: pulseLive 2s infinite cubic-bezier(0.66, 0, 0, 1);
-  }
-
-  @keyframes pulseLive {
-    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-    70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
   }
 
   .title-hub h1 {
-    margin: 4px 0 0;
-    font-size: 28px;
+    margin: 2px 0 0;
+    font-size: 24px;
     font-weight: 800;
-    line-height: 1.2;
-    color: var(--dash-text-main);
+    line-height: 1.25;
+    color: #0f172a;
     display: flex;
     align-items: center;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .title-hub p {
-    margin: 2px 0 0;
-    color: var(--dash-text-muted);
-    font-size: 13.5px;
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
   }
 
   .top-actions {
@@ -204,35 +195,34 @@
     background: rgba(255, 255, 255, 0.9);
   }
 
-  /* Filter Periode Bar - Glassmorphism */
+  /* Filter Periode Bar - Clean Hairline */
   .periode-filter-container {
-    background: var(--dash-surface-glass);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--dash-card-border);
-    border-radius: var(--dash-radius-md);
-    padding: 12px 18px;
-    margin-bottom: 22px;
-    box-shadow: var(--dash-shadow-sm);
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 10px 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
   }
 
   .filter-label-group {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
   }
 
   .filter-label-group .indicator {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
-    color: var(--dash-text-muted);
+    color: #64748b;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -240,22 +230,23 @@
 
   .filter-pill-nav {
     display: inline-flex;
+    flex-wrap: wrap;
     background: #f1f5f9;
-    padding: 4px;
-    border-radius: 12px;
-    gap: 3px;
+    padding: 3px;
+    border-radius: 10px;
+    gap: 2px;
   }
 
   .filter-pill-nav .pill-btn {
     border: none;
     background: transparent;
     color: #475569;
-    padding: 6px 14px;
-    border-radius: 9px;
+    padding: 6px 13px;
+    border-radius: 8px;
     font-size: 12px;
     font-weight: 600;
     text-decoration: none;
-    transition: all 0.2s ease;
+    transition: all 0.18s ease;
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -263,108 +254,97 @@
   }
 
   .filter-pill-nav .pill-btn:hover {
-    color: #1e293b;
-    background: rgba(255, 255, 255, 0.6);
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.65);
   }
 
   .filter-pill-nav .pill-btn.active {
     background: #ffffff;
-    color: #2563eb;
+    color: #0f172a;
     font-weight: 700;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
   }
 
   .active-filter-badge {
-    background: rgba(37, 99, 235, 0.08);
-    border: 1px solid rgba(37, 99, 235, 0.2);
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
     border-radius: 9999px;
-    padding: 6px 14px;
-    font-size: 12px;
-    color: #1d4ed8;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    color: #334155;
     display: inline-flex;
     align-items: center;
     gap: 6px;
   }
 
-  /* 4 KPI Metric Cards (Tagihan Jatuh Tempo di-hide) */
+  /* 4 KPI Metric Cards - Minimalist Clean */
   .kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 22px;
+    gap: 14px;
+    margin-bottom: 18px;
   }
 
   .kpi-card {
-    background: var(--dash-surface-glass);
-    backdrop-filter: blur(14px);
-    border: 1px solid var(--dash-card-border);
-    border-radius: var(--dash-radius-md);
-    padding: 20px 18px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px 18px;
     display: flex;
     align-items: center;
-    gap: 16px;
-    box-shadow: var(--dash-shadow-sm);
-    min-height: 122px;
+    gap: 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    min-height: 102px;
     min-width: 0;
     position: relative;
     overflow: hidden;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   }
 
   .kpi-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: transparent;
-    transition: all 0.3s ease;
+    display: none;
   }
 
   .kpi-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--dash-shadow-md);
-    border-color: rgba(148, 163, 184, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.06);
+    border-color: #cbd5e1;
   }
 
-  .kpi-card.kpi-blue:hover::before { background: linear-gradient(90deg, #38bdf8, #2563eb); }
-  .kpi-card.kpi-green:hover::before { background: linear-gradient(90deg, #34d399, #10b981); }
-  .kpi-card.kpi-orange:hover::before { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
-  .kpi-card.kpi-purple:hover::before { background: linear-gradient(90deg, #a78bfa, #7c3aed); }
-  .kpi-card.kpi-red:hover::before { background: linear-gradient(90deg, #fb7185, #f43f5e); }
-
   .kpi-icon-box {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
     display: grid;
     place-items: center;
-    color: #ffffff;
-    font-size: 20px;
+    font-size: 18px;
     flex: 0 0 auto;
-    position: relative;
   }
 
   .kpi-icon-box.blue {
-    background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
-    box-shadow: 0 6px 16px -2px rgba(37, 99, 235, 0.3);
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #dbeafe;
   }
   .kpi-icon-box.green {
-    background: linear-gradient(135deg, #34d399 0%, #059669 100%);
-    box-shadow: 0 6px 16px -2px rgba(5, 150, 105, 0.3);
+    background: #ecfdf5;
+    color: #059669;
+    border: 1px solid #d1fae5;
   }
   .kpi-icon-box.orange {
-    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
-    box-shadow: 0 6px 16px -2px rgba(217, 119, 6, 0.3);
+    background: #fffbeb;
+    color: #d97706;
+    border: 1px solid #fef3c7;
   }
   .kpi-icon-box.purple {
-    background: linear-gradient(135deg, #a78bfa 0%, #6d28d9 100%);
-    box-shadow: 0 6px 16px -2px rgba(109, 40, 217, 0.3);
+    background: #f5f3ff;
+    color: #6d28d9;
+    border: 1px solid #ede9fe;
   }
   .kpi-icon-box.red {
-    background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
-    box-shadow: 0 6px 16px -2px rgba(225, 29, 72, 0.3);
+    background: #fff1f2;
+    color: #e11d48;
+    border: 1px solid #ffe4e6;
   }
 
   .kpi-info {
@@ -373,209 +353,184 @@
   }
 
   .kpi-title {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    color: var(--dash-text-muted);
+    color: #64748b;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .kpi-num {
-    font-size: clamp(20px, 1.4vw, 25px);
+    font-size: clamp(20px, 1.45vw, 24px);
     font-weight: 800;
     line-height: 1.15;
-    margin-bottom: 4px;
-    color: var(--dash-text-main);
+    margin-bottom: 3px;
+    color: #0f172a !important;
     letter-spacing: -0.02em;
   }
 
   .kpi-num.money {
-    font-size: clamp(16px, 1.15vw, 21px);
+    font-size: clamp(16px, 1.15vw, 20px);
     letter-spacing: -0.03em;
   }
 
   .kpi-desc {
     font-size: 11.5px;
-    color: var(--dash-text-light);
+    color: #64748b;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  /* Futuristic Panel Cards */
+  /* Clean Panel Cards */
   .panel {
-    background: var(--dash-surface-glass);
-    backdrop-filter: blur(14px);
-    border: 1px solid var(--dash-card-border);
-    border-radius: var(--dash-radius-lg);
-    box-shadow: var(--dash-shadow-sm);
-    margin-bottom: 22px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    margin-bottom: 18px;
     overflow: hidden;
-    transition: all 0.2s ease;
+    transition: box-shadow 0.2s ease;
   }
 
   .panel-body {
-    padding: 24px;
+    padding: 20px 22px;
   }
 
   .section-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    margin-bottom: 20px;
+    gap: 14px;
+    margin-bottom: 16px;
   }
 
   .section-head h2 {
     margin: 0;
-    font-size: 17px;
+    font-size: 15.5px;
     font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--dash-text-main);
+    letter-spacing: -0.015em;
+    color: #0f172a;
     display: inline-flex;
     align-items: center;
     gap: 8px;
   }
 
   .section-head h2 span {
-    color: var(--dash-text-muted);
-    font-size: 13px;
+    color: #64748b;
+    font-size: 12.5px;
     font-weight: 500;
   }
 
-  /* Pipeline Penjualan - Connected Futuristic Stepper */
+  /* Pipeline Penjualan - Ultra Clean Cards */
   .pipeline-track {
     display: grid;
-    grid-template-columns: repeat(8, minmax(120px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(8, minmax(112px, 1fr));
+    gap: 10px;
     overflow-x: auto;
-    padding: 4px 4px 12px;
+    padding: 2px 2px 6px;
   }
 
   .pipeline-node {
-    background: #ffffff;
+    background: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: var(--dash-radius-md);
-    padding: 16px 12px;
-    text-align: center;
+    border-radius: 12px;
+    padding: 14px 12px 12px;
+    text-align: left;
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 175px;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    min-height: 128px;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
   }
 
   .pipeline-node:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 24px -2px rgba(15, 23, 42, 0.08);
+    background: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.08);
+    border-color: #cbd5e1;
   }
 
-  .pipeline-step-badge {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 3px 8px;
-    border-radius: 6px;
-    width: fit-content;
-    margin: 0 auto 8px;
+  .pipeline-node-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .pipeline-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 4px;
   }
 
   .pipeline-node h3 {
-    margin: 0 0 10px;
-    font-size: 12.5px;
+    margin: 0;
+    font-size: 12px;
     font-weight: 700;
-    color: #334155;
+    color: #475569;
     line-height: 1.3;
-    min-height: 32px;
+    min-height: 30px;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    text-align: left;
   }
 
   .pipeline-node .count-display {
-    font-size: 32px;
-    font-weight: 900;
+    font-size: 27px;
+    font-weight: 800;
     letter-spacing: -0.03em;
-    margin-bottom: 14px;
+    color: #0f172a;
+    line-height: 1.1;
+    margin-bottom: 10px;
   }
 
-  .pipeline-action-btn {
+  .pipeline-action-link {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 32px;
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 11.5px;
-    font-weight: 700;
-    text-decoration: none !important;
-    transition: all 0.2s ease;
-    border: 1px solid currentColor;
+    justify-content: space-between;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    transition: color 0.15s ease;
   }
 
-  .pipeline-action-btn i {
-    transition: transform 0.2s ease;
+  .pipeline-node:hover .pipeline-action-link {
+    color: #0f172a;
   }
 
-  .pipeline-action-btn:hover i {
-    transform: translateX(3px);
-  }
+  /* Subtle dot-only color coding (no loud borders) */
+  .p-booking .pipeline-dot { background: #f43f5e; }
+  .p-marketing .pipeline-dot { background: #0284c7; }
+  .p-admin .pipeline-dot { background: #0891b2; }
+  .p-bank .pipeline-dot { background: #10b981; }
+  .p-sp3k .pipeline-dot { background: #f59e0b; }
+  .p-ppjb .pipeline-dot { background: #ec4899; }
+  .p-akad .pipeline-dot { background: #7c3aed; }
+  .p-bast .pipeline-dot { background: #3b82f6; }
 
-  /* Node Color Variants */
-  .p-booking { border-top: 3px solid #f43f5e; }
-  .p-booking .pipeline-step-badge { background: #ffe4e6; color: #e11d48; }
-  .p-booking .count-display { color: #e11d48; }
-  .p-booking .pipeline-action-btn { color: #e11d48; background: #fff1f2; }
-  .p-booking .pipeline-action-btn:hover { background: #e11d48; color: #fff; }
-
-  .p-marketing { border-top: 3px solid #0284c7; }
-  .p-marketing .pipeline-step-badge { background: #e0f2fe; color: #0284c7; }
-  .p-marketing .count-display { color: #0284c7; }
-  .p-marketing .pipeline-action-btn { color: #0284c7; background: #f0f9ff; }
-  .p-marketing .pipeline-action-btn:hover { background: #0284c7; color: #fff; }
-
-  .p-admin { border-top: 3px solid #0891b2; }
-  .p-admin .pipeline-step-badge { background: #cffafe; color: #0891b2; }
-  .p-admin .count-display { color: #0891b2; }
-  .p-admin .pipeline-action-btn { color: #0891b2; background: #ecfeff; }
-  .p-admin .pipeline-action-btn:hover { background: #0891b2; color: #fff; }
-
-  .p-bank { border-top: 3px solid #10b981; }
-  .p-bank .pipeline-step-badge { background: #d1fae5; color: #059669; }
-  .p-bank .count-display { color: #059669; }
-  .p-bank .pipeline-action-btn { color: #059669; background: #ecfdf5; }
-  .p-bank .pipeline-action-btn:hover { background: #059669; color: #fff; }
-
-  .p-sp3k { border-top: 3px solid #f59e0b; }
-  .p-sp3k .pipeline-step-badge { background: #fef3c7; color: #d97706; }
-  .p-sp3k .count-display { color: #d97706; }
-  .p-sp3k .pipeline-action-btn { color: #d97706; background: #fffbeb; }
-  .p-sp3k .pipeline-action-btn:hover { background: #d97706; color: #fff; }
-
-  .p-ppjb { border-top: 3px solid #ec4899; }
-  .p-ppjb .pipeline-step-badge { background: #fce7f3; color: #db2777; }
-  .p-ppjb .count-display { color: #db2777; }
-  .p-ppjb .pipeline-action-btn { color: #db2777; background: #fdf2f8; }
-  .p-ppjb .pipeline-action-btn:hover { background: #db2777; color: #fff; }
-
-  .p-akad { border-top: 3px solid #7c3aed; }
-  .p-akad .pipeline-step-badge { background: #ede9fe; color: #6d28d9; }
-  .p-akad .count-display { color: #6d28d9; }
-  .p-akad .pipeline-action-btn { color: #6d28d9; background: #f5f3ff; }
-  .p-akad .pipeline-action-btn:hover { background: #6d28d9; color: #fff; }
-
-  .p-bast { border-top: 3px solid #3b82f6; }
-  .p-bast .pipeline-step-badge { background: #dbeafe; color: #1d4ed8; }
-  .p-bast .count-display { color: #1d4ed8; }
-  .p-bast .pipeline-action-btn { color: #1d4ed8; background: #eff6ff; }
-  .p-bast .pipeline-action-btn:hover { background: #1d4ed8; color: #fff; }
+  .p-booking:hover { border-color: #fda4af; }
+  .p-marketing:hover { border-color: #7dd3fc; }
+  .p-admin:hover { border-color: #67e8f9; }
+  .p-bank:hover { border-color: #6ee7b7; }
+  .p-sp3k:hover { border-color: #fcd34d; }
+  .p-ppjb:hover { border-color: #f9a8d4; }
+  .p-akad:hover { border-color: #c4b5fd; }
+  .p-bast:hover { border-color: #93c5fd; }
 
   /* Modern Projects Table */
   .projects-table-wrap {
@@ -634,45 +589,46 @@
   }
 
   .project-avatar-badge {
-    width: 42px;
-    height: 42px;
+    width: 38px;
+    height: 38px;
     border-radius: 10px;
-    background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
-    color: #4338ca;
+    background: #f1f5f9;
+    color: #334155;
     display: grid;
     place-items: center;
-    font-size: 16px;
+    font-size: 14px;
     flex: 0 0 auto;
-    border: 1px solid #c7d2fe;
+    border: 1px solid #e2e8f0;
   }
 
   .project-name-text {
-    font-weight: 800;
+    font-weight: 700;
     color: #0f172a;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
     font-size: 13.5px;
   }
 
   .project-tag-pill {
     display: inline-flex;
-    padding: 2px 7px;
+    padding: 1px 6px;
     border-radius: 5px;
-    background: #e0f2fe;
-    color: #0284c7;
+    background: #f1f5f9;
+    color: #475569;
     font-size: 10.5px;
     font-weight: 700;
     margin-right: 6px;
   }
 
   .table-metric-badge {
-    font-weight: 800;
-    font-size: 15px;
-    transition: transform 0.15s ease;
+    font-weight: 700;
+    font-size: 14px;
+    color: #334155 !important;
+    transition: color 0.15s ease;
     display: inline-block;
   }
 
   .table-metric-badge:hover {
-    transform: scale(1.15);
+    color: #2563eb !important;
   }
 
   .projects-table tr.table-total td {
@@ -926,8 +882,19 @@
   body.dark-mode .title-hub h1,
   body.dark-mode .kpi-num,
   body.dark-mode .project-name-text,
-  body.dark-mode .pipeline-node h3 {
+  body.dark-mode .pipeline-node h3,
+  body.dark-mode .pipeline-node .count-display,
+  body.dark-mode .section-head h2 {
     color: #f1f5f9 !important;
+  }
+
+  body.dark-mode .pipeline-action-link {
+    border-top-color: #1f2937 !important;
+    color: #94a3b8 !important;
+  }
+
+  body.dark-mode .pipeline-node:hover .pipeline-action-link {
+    color: #f8fafc !important;
   }
 
   body.dark-mode .projects-table th {
@@ -1174,33 +1141,23 @@
       <header class="topbar">
         <div class="title-hub">
           <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-            <div class="greeting-badge">
-              <span class="pulse-dot"></span> Real Estate Executive Hub
-            </div>
             @if(($current_app_type ?? session('app_type', 'subsidi')) === 'komersil')
-              <span class="badge px-3 py-1 text-white font-weight-bold shadow-sm" style="border-radius: 9999px; background: linear-gradient(135deg, #0284c7, #0369a1); font-size: 11px; letter-spacing: 0.05em;">
-                <i class="fa-solid fa-city mr-1 text-warning"></i> PORTAL KOMERSIL
+              <span class="badge px-3 py-1 font-weight-bold" style="border-radius: 9999px; background: #eff6ff; color: #0284c7; border: 1px solid #bae6fd; font-size: 11px; letter-spacing: 0.04em;">
+                <span class="pulse-dot mr-1" style="background:#0284c7"></span> PORTAL KOMERSIL
               </span>
             @else
-              <span class="badge px-3 py-1 text-white font-weight-bold shadow-sm" style="border-radius: 9999px; background: linear-gradient(135deg, #10b981, #059669); font-size: 11px; letter-spacing: 0.05em;">
-                <i class="fa-solid fa-house mr-1 text-warning"></i> PORTAL SUBSIDI
+              <span class="badge px-3 py-1 font-weight-bold" style="border-radius: 9999px; background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; font-size: 11px; letter-spacing: 0.04em;">
+                <span class="pulse-dot mr-1"></span> PORTAL SUBSIDI
               </span>
             @endif
           </div>
           <h1>
             Selamat Datang, {{ $username ?? 'Admin' }}
-            <span style="font-size: 17px; font-weight: 700; color: {{ ($current_app_type ?? session('app_type', 'subsidi')) === 'komersil' ? '#0284c7' : '#10b981' }}">
-              &bull; {{ ($current_app_type ?? session('app_type', 'subsidi')) === 'komersil' ? 'Dashboard Komersil' : 'Dashboard Subsidi' }}
-            </span>
           </h1>
-          <p>Ringkasan performa penjualan dan monitoring unit aktif portal <strong>{{ ($current_app_type ?? session('app_type', 'subsidi')) === 'komersil' ? 'Perumahan Komersil' : 'Perumahan Subsidi' }}</strong>: <strong class="text-primary">{{ $summaryMetrics['label_periode'] ?? 'Bulan Ini' }}</strong></p>
+          <p>Ringkasan penjualan &amp; unit <strong>{{ ($current_app_type ?? session('app_type', 'subsidi')) === 'komersil' ? 'Perumahan Komersil' : 'Perumahan Subsidi' }}</strong> &middot; <strong class="text-dark">{{ $summaryMetrics['label_periode'] ?? 'Bulan Ini' }}</strong></p>
         </div>
 
         <div class="top-actions">
-          {{-- Tombol Sinkronkan Data Excel disembunyikan sesuai permintaan --}}
-          <button class="icon-pill-btn" onclick="Swal.fire({title:'Status Sistem', text:'Sistem dan database beroperasi optimal', icon:'success', confirmButtonColor:'#2563eb'})" title="Status Notifikasi">
-            <i class="fa-regular fa-bell"></i>
-          </button>
           <div class="date-pill-btn">
             <i class="fa-regular fa-calendar-days text-primary"></i> {{ Carbon\Carbon::now('Asia/Jakarta')->translatedFormat('d F Y') }}
           </div>
@@ -1292,7 +1249,7 @@
           <div class="kpi-icon-box blue"><i class="fa-solid fa-city"></i></div>
           <div class="kpi-info">
             <div class="kpi-title">Jumlah Project</div>
-            <div class="kpi-num" style="color:#2563eb">{{ $summaryMetrics['jumlah_project'] ?? 0 }}</div>
+            <div class="kpi-num">{{ $summaryMetrics['jumlah_project'] ?? 0 }}</div>
             <div class="kpi-desc">Perumahan Aktif</div>
           </div>
         </article>
@@ -1301,7 +1258,7 @@
           <div class="kpi-icon-box green"><i class="fa-solid fa-cubes"></i></div>
           <div class="kpi-info">
             <div class="kpi-title">Total Unit</div>
-            <div class="kpi-num" style="color:#10b981">{{ $summaryMetrics['total_unit'] ?? 0 }} <small style="font-size:12px;font-weight:700">Unit</small></div>
+            <div class="kpi-num">{{ $summaryMetrics['total_unit'] ?? 0 }} <small style="font-size:12px;font-weight:600;color:#64748b">Unit</small></div>
             <div class="kpi-desc">{{ $summaryMetrics['unit_ready'] ?? 0 }} Unit Ready Stok</div>
           </div>
         </article>
@@ -1309,9 +1266,9 @@
         <article class="kpi-card kpi-orange">
           <div class="kpi-icon-box orange"><i class="fa-solid fa-receipt"></i></div>
           <div class="kpi-info">
-            <div class="kpi-title">Booking Bulan Ini</div>
-            <div class="kpi-num" style="color:#f59e0b">{{ $summaryMetrics['booking_customer_bulan_ini'] ?? 0 }} <small style="font-size:12px;font-weight:700">Customer</small></div>
-            <div class="kpi-desc">Booking Terverifikasi ({{ $summaryMetrics['nama_bulan_ini'] ?? 'Bulan Ini' }})</div>
+            <div class="kpi-title">Booking Terverifikasi</div>
+            <div class="kpi-num">{{ $summaryMetrics['booking_customer_bulan_ini'] ?? 0 }} <small style="font-size:12px;font-weight:600;color:#64748b">Customer</small></div>
+            <div class="kpi-desc">{{ $summaryMetrics['label_periode'] ?? ($summaryMetrics['nama_bulan_ini'] ?? 'Bulan Ini') }}</div>
           </div>
         </article>
 
@@ -1319,8 +1276,8 @@
           <div class="kpi-icon-box purple"><i class="fa-solid fa-house-circle-check"></i></div>
           <div class="kpi-info">
             <div class="kpi-title">Unit Terjual</div>
-            <div class="kpi-num" style="color:#7c3aed">{{ $summaryMetrics['unit_terjual'] ?? 0 }} <small style="font-size:12px;font-weight:700">Unit</small></div>
-            <div class="kpi-desc"><strong style="color:#10b981">{{ !empty($summaryMetrics['total_unit']) ? round((($summaryMetrics['unit_terjual'] ?? 0) / $summaryMetrics['total_unit']) * 100, 1) : 0 }}%</strong> dari Kapasitas Total</div>
+            <div class="kpi-num">{{ $summaryMetrics['unit_terjual'] ?? 0 }} <small style="font-size:12px;font-weight:600;color:#64748b">Unit</small></div>
+            <div class="kpi-desc"><strong style="color:#059669">{{ !empty($summaryMetrics['total_unit']) ? round((($summaryMetrics['unit_terjual'] ?? 0) / $summaryMetrics['total_unit']) * 100, 1) : 0 }}%</strong> dari Kapasitas Total</div>
           </div>
         </article>
 
@@ -1329,7 +1286,7 @@
           <div class="kpi-icon-box red"><i class="fa-solid fa-business-time"></i></div>
           <div class="kpi-info">
             <div class="kpi-title">Tagihan Jatuh Tempo</div>
-            <div class="kpi-num" style="color:#f43f5e">{{ $summaryMetrics['tagihan_tempo_customer'] ?? 0 }} <small style="font-size:12px;font-weight:700">Cust</small></div>
+            <div class="kpi-num">{{ $summaryMetrics['tagihan_tempo_customer'] ?? 0 }} <small style="font-size:12px;font-weight:700">Cust</small></div>
             <div class="kpi-desc">Total Rp {{ number_format($summaryMetrics['tagihan_tempo_total'] ?? 0, 0, ',', '.') }}</div>
           </div>
         </article>
@@ -1340,73 +1297,98 @@
         <div class="panel-body">
           <div class="section-head">
             <h2>
-              <i class="fa-solid fa-timeline text-primary"></i> Pipeline Penjualan <span>(Monitoring Alur Konsumen)</span>
+              <i class="fa-solid fa-timeline text-primary"></i> Pipeline Penjualan <span>&middot; Monitoring Alur Konsumen</span>
             </h2>
           </div>
 
+          @php
+            $akadUrlParams = [];
+            $currentPeriodeFilter = $summaryMetrics['periode_filter'] ?? 'bulan_ini';
+            if ($currentPeriodeFilter === 'bulan_kemarin') {
+                $akadUrlParams = ['filter' => 'bulan_kemarin'];
+            } elseif ($currentPeriodeFilter === 'pilih_bulan') {
+                $akadUrlParams = ['filter' => 'pilih_bulan', 'bulan' => $summaryMetrics['filter_bulan'] ?? Carbon\Carbon::now()->month, 'tahun' => $summaryMetrics['filter_tahun'] ?? Carbon\Carbon::now()->year];
+            } elseif ($currentPeriodeFilter === 'custom') {
+                $akadUrlParams = ['filter' => 'custom', 'start_date' => $summaryMetrics['custom_start'] ?? '', 'end_date' => $summaryMetrics['custom_end'] ?? ''];
+            } elseif ($currentPeriodeFilter === 'semua') {
+                $akadUrlParams = ['filter' => 'semua'];
+            } else {
+                $akadUrlParams = ['filter' => 'bulan_ini'];
+            }
+          @endphp
+
           <div class="pipeline-track">
-            <article class="pipeline-node p-booking">
-              <h3>Booking</h3>
+            <a class="pipeline-node p-booking" href="{{ route('pengajuan-hold.index') }}">
+              <div class="pipeline-node-top">
+                <h3>Booking</h3>
+                <span class="pipeline-dot"></span>
+              </div>
               <div class="count-display">{{ $pipelineCounts['booking'] ?? 0 }}</div>
-              <a class="pipeline-action-btn" href="{{ route('pengajuan-hold.index') }}">Buka Menu <i class="fa-solid fa-arrow-right"></i></a>
-            </article>
+              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
 
-            <article class="pipeline-node p-marketing">
-              <h3>Pemberkasan Marketing</h3>
+            <a class="pipeline-node p-marketing" href="{{ route('customer.index', ['id_status_progres' => 11]) }}">
+              <div class="pipeline-node-top">
+                <h3>Pemberkasan Marketing</h3>
+                <span class="pipeline-dot"></span>
+              </div>
               <div class="count-display">{{ $pipelineCounts['marketing'] ?? 0 }}</div>
-              <a class="pipeline-action-btn" href="{{ route('customer.index', ['id_status_progres' => 11]) }}">Buka Menu <i class="fa-solid fa-arrow-right"></i></a>
-            </article>
+              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
 
-            <article class="pipeline-node p-admin">
-              <h3>Proses Admin</h3>
+            <a class="pipeline-node p-admin" href="{{ route('proses-admin.index') }}">
+              <div class="pipeline-node-top">
+                <h3>Proses Admin</h3>
+                <span class="pipeline-dot"></span>
+              </div>
               <div class="count-display">{{ $pipelineCounts['sppr'] ?? 0 }}</div>
-              <a class="pipeline-action-btn" href="{{ route('proses-admin.index') }}">Buka Menu <i class="fa-solid fa-arrow-right"></i></a>
-            </article>
+              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
 
-            <article class="pipeline-node p-bank">
-              <h3>Proses Bank</h3>
+            <a class="pipeline-node p-bank" href="{{ route('proses-bank.index') }}">
+              <div class="pipeline-node-top">
+                <h3>Proses Bank</h3>
+                <span class="pipeline-dot"></span>
+              </div>
               <div class="count-display">{{ $pipelineCounts['wawancara'] ?? 0 }}</div>
-              <a class="pipeline-action-btn" href="{{ route('proses-bank.index') }}">Buka Menu <i class="fa-solid fa-arrow-right"></i></a>
-            </article>
+              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
 
-            <article class="pipeline-node p-sp3k">
-              <h3>SP3K Terbit</h3>
+            <a class="pipeline-node p-sp3k" href="{{ route('sp3k.index') }}">
+              <div class="pipeline-node-top">
+                <h3>SP3K Terbit</h3>
+                <span class="pipeline-dot"></span>
+              </div>
               <div class="count-display">{{ $pipelineCounts['acc_bank'] ?? 0 }}</div>
-              <a class="pipeline-action-btn" href="{{ route('sp3k.index') }}">Buka Menu <i class="fa-solid fa-arrow-right"></i></a>
-            </article>
+              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
 
-            <article class="pipeline-node p-ppjb">
-              <h3>PPJB <small style="font-size: 10px; font-weight: normal; opacity: 0.8; display: block;">(Opsional)</small></h3>
+            <a class="pipeline-node p-ppjb" href="{{ route('ppjb.index') }}">
+              <div class="pipeline-node-top">
+                <h3>PPJB <small style="font-size: 10px; font-weight: 500; color: #94a3b8;">(Opsional)</small></h3>
+                <span class="pipeline-dot"></span>
+              </div>
               <div class="count-display">{{ $pipelineCounts['ppjb'] ?? 0 }}</div>
-              <a class="pipeline-action-btn" href="{{ route('ppjb.index') }}">Buka Menu <i class="fa-solid fa-arrow-right"></i></a>
-            </article>
+              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
 
-            <article class="pipeline-node p-akad">
-              <h3>Akad Kredit</h3>
+            <a class="pipeline-node p-akad" href="{{ route('akad.index', $akadUrlParams) }}">
+              <div class="pipeline-node-top">
+                <h3>Akad Kredit <small style="font-size: 10px; font-weight: 500; color: #7c3aed;">{{ ($currentPeriodeFilter === 'semua') ? 'Semua' : ($summaryMetrics['label_periode'] ?? 'Periode') }}</small></h3>
+                <span class="pipeline-dot"></span>
+              </div>
               <div class="count-display">{{ $pipelineCounts['akad'] ?? 0 }}</div>
-              @php
-                $akadUrlParams = [];
-                $currentPeriodeFilter = $summaryMetrics['periode_filter'] ?? 'bulan_ini';
-                if ($currentPeriodeFilter === 'bulan_kemarin') {
-                    $akadUrlParams = ['filter' => 'bulan_kemarin'];
-                } elseif ($currentPeriodeFilter === 'pilih_bulan') {
-                    $akadUrlParams = ['filter' => 'pilih_bulan', 'bulan' => $summaryMetrics['filter_bulan'] ?? Carbon\Carbon::now()->month, 'tahun' => $summaryMetrics['filter_tahun'] ?? Carbon\Carbon::now()->year];
-                } elseif ($currentPeriodeFilter === 'custom') {
-                    $akadUrlParams = ['filter' => 'custom', 'start_date' => $summaryMetrics['custom_start'] ?? '', 'end_date' => $summaryMetrics['custom_end'] ?? ''];
-                } elseif ($currentPeriodeFilter === 'semua') {
-                    $akadUrlParams = ['filter' => 'semua'];
-                } else {
-                    $akadUrlParams = ['filter' => 'bulan_ini'];
-                }
-              @endphp
-              <a class="pipeline-action-btn" href="{{ route('akad.index', $akadUrlParams) }}">Buka Menu <i class="fa-solid fa-arrow-right"></i></a>
-            </article>
+              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
 
-            <article class="pipeline-node p-bast">
-              <h3>BAST</h3>
+            <a class="pipeline-node p-bast" href="{{ route('bast.index') }}">
+              <div class="pipeline-node-top">
+                <h3>BAST</h3>
+                <span class="pipeline-dot"></span>
+              </div>
               <div class="count-display">{{ $pipelineCounts['bast'] ?? 0 }}</div>
-              <a class="pipeline-action-btn" href="{{ route('bast.index') }}">Buka Menu <i class="fa-solid fa-arrow-right"></i></a>
-            </article>
+              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
           </div>
         </div>
       </section>
@@ -1509,19 +1491,19 @@
           @foreach($projectResumes as $key => $res)
             <div id="resume-pane-{{ $key }}" class="resume-pane" style="{{ $loop->first ? '' : 'display:none;' }}">
               <!-- Header info banner -->
-              <div style="background:linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);border:1px solid #bae6fd;border-radius:14px;padding:14px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
                 <div>
                   <h4 style="margin:0;font-size:15px;font-weight:800;color:#0f172a">
-                    {{ $res['nama'] }} <span class="badge badge-primary px-2 py-1 ml-1" style="font-size:11px">{{ $res['badge'] }}</span>
+                    {{ $res['nama'] }} <span class="badge badge-light border px-2 py-1 ml-1" style="font-size:11px;color:#334155">{{ $res['badge'] }}</span>
                   </h4>
-                  <small style="color:#475569">{{ $res['catatan'] }}</small>
+                  <small style="color:#64748b">{{ $res['catatan'] }}</small>
                 </div>
-                <div style="display:flex;gap:16px;align-items:center">
+                <div style="display:flex;gap:14px;align-items:center">
                   <div style="text-align:right">
                     <span style="font-size:11px;color:#64748b;font-weight:700;display:block">Realisasi Terjual</span>
-                    <strong style="font-size:17px;color:#10b981">{{ $res['persentase_terjual'] }}%</strong>
+                    <strong style="font-size:17px;color:#059669">{{ $res['persentase_terjual'] }}%</strong>
                   </div>
-                  <div style="width:130px;height:9px;background:#cbd5e1;border-radius:99px;overflow:hidden">
+                  <div style="width:130px;height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden">
                     <div style="width:{{ $res['persentase_terjual'] }}%;height:100%;background:#10b981;border-radius:99px"></div>
                   </div>
                 </div>
