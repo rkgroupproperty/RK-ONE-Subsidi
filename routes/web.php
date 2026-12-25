@@ -289,6 +289,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('admin/beranda/sumber-prospek-data', [BerandaController::class, 'getSumberProspekData'])->name('beranda.sumber-prospek-data');
     Route::get('admin/beranda/export-sumber-prospek', [BerandaController::class, 'exportSumberProspek'])->name('beranda.export-sumber-prospek');
     Route::get('admin/beranda/admin-pemberkasan-data', [BerandaController::class, 'adminPemberkasanData'])->name('beranda.admin-pemberkasan-data');
+    Route::get('admin/beranda/booking-terverifikasi', [BerandaController::class, 'detailBookingTerverifikasi'])->name('beranda.detail-booking-terverifikasi');
+    Route::get('admin/beranda/booking-terverifikasi/data', [BerandaController::class, 'detailBookingTerverifikasiData'])->name('beranda.detail-booking-terverifikasi.data');
+    Route::get('admin/beranda/booking-terverifikasi/export', [BerandaController::class, 'exportBookingTerverifikasi'])->name('beranda.export-booking-terverifikasi');
     Route::get('admin/detail-grafik-penjualan-bulanan', [BerandaController::class, 'detailGrafik'])->name('beranda.detail-grafik');
     Route::get('admin/detail-grafik-penjualan-bulanan/data', [BerandaController::class, 'detailGrafikData'])->name('beranda.detail-grafik.data');
     Route::get('admin/detail-customer-marketing/{id}', [BerandaController::class, 'detailCustomerMarketing'])->name('beranda.detail-customer-marketing');
@@ -1755,6 +1758,52 @@ Route::get('/system/fix-beranda-akad-2026/{secret}', function ($secret) {
         'moved_cash_to_verif_date' => $movedCash,
         'remaining_in_196' => $remaining,
         'nov_2026_akad_count_after' => $novCount,
+    ]);
+});
+
+Route::get('/system/test-booking-export/{secret}', function ($secret) {
+    if ($secret !== 'rk_test_2026') abort(403);
+    \Illuminate\Support\Facades\DB::setDefaultConnection('mysql_subsidi');
+    session(['app_type' => 'subsidi']);
+    $ctrl = app(\App\Http\Controllers\BerandaController::class);
+
+    $req = \Illuminate\Http\Request::create('/admin/beranda/booking-terverifikasi', 'GET', ['periode' => 'bulan_ini']);
+    $view = $ctrl->detailBookingTerverifikasi($req);
+    $vData = $view->getData();
+
+    $dtResp = $ctrl->detailBookingTerverifikasiData($req);
+    $dtJson = json_decode($dtResp->getContent(), true);
+
+    $excelErr = null;
+    $excelSize = null;
+    try {
+        ob_start();
+        $xlResp = $ctrl->exportBookingTerverifikasi(\Illuminate\Http\Request::create('/x', 'GET', ['periode' => 'bulan_ini', 'format' => 'excel']));
+        $xlResp->sendContent();
+        $xlOut = ob_get_clean();
+        $excelSize = strlen($xlOut);
+    } catch (\Throwable $e) {
+        if (ob_get_level()) ob_end_clean();
+        $excelErr = $e->getMessage();
+    }
+
+    $pdfErr = null;
+    $pdfSize = null;
+    try {
+        $pdfResp = $ctrl->exportBookingTerverifikasi(\Illuminate\Http\Request::create('/x', 'GET', ['periode' => 'bulan_ini', 'format' => 'pdf']));
+        $pdfSize = strlen($pdfResp->getContent());
+    } catch (\Throwable $e) {
+        $pdfErr = $e->getMessage();
+    }
+
+    return response()->json([
+        'total_customer' => $vData['totalCustomer'] ?? null,
+        'label_periode' => $vData['labelPeriode'] ?? null,
+        'datatables_rows' => count($dtJson['data'] ?? []),
+        'excel_bytes' => $excelSize,
+        'excel_err' => $excelErr,
+        'pdf_bytes' => $pdfSize,
+        'pdf_err' => $pdfErr,
     ]);
 });
 

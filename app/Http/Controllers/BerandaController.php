@@ -16,18 +16,23 @@ use App\Models\PPJB;
 use App\Models\SPPR;
 use App\Models\Wawancara;
 use App\Models\WawancaraSp3k;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Yajra\DataTables\Facades\DataTables;
 
 class BerandaController extends Controller
 {
-    public function index(Request $request)
+    private function resolvePeriodeFilter(Request $request): array
     {
-        $username = Auth::user()?->username ?? 'admin';
-
         Carbon::setLocale('id');
         $now = Carbon::now('Asia/Jakarta');
 
@@ -46,7 +51,7 @@ class BerandaController extends Controller
                 $labelPeriode = 'Bulan Kemarin (' . $startCarbon->translatedFormat('F Y') . ')';
                 break;
             case 'pilih_bulan':
-                $startCarbon = Carbon::create($filterTahun, $filterBulan, 1, 0, 0, 0, 'Asia/Jakarta')->startOfMonth();
+                $startCarbon = Carbon::create($filterTahun, max(1, min(12, $filterBulan)), 1, 0, 0, 0, 'Asia/Jakarta')->startOfMonth();
                 $endCarbon = $startCarbon->copy()->endOfMonth();
                 $labelPeriode = $startCarbon->translatedFormat('F Y');
                 break;
@@ -76,6 +81,52 @@ class BerandaController extends Controller
                 break;
         }
 
+        return compact(
+            'now',
+            'periodeFilter',
+            'filterBulan',
+            'filterTahun',
+            'customStart',
+            'customEnd',
+            'isFilteredByDate',
+            'startCarbon',
+            'endCarbon',
+            'labelPeriode'
+        );
+    }
+
+    private function queryBookingTerverifikasi(bool $isFilteredByDate, ?Carbon $startCarbon, ?Carbon $endCarbon, array $targetLokasiIds)
+    {
+        $query = Customer::with(['marketing', 'lokasi', 'kavling', 'progres', 'adminPemberkasan'])
+            ->whereIn('id_lokasi', $targetLokasiIds)
+            ->where('stt_arsip', 0);
+
+        if ($isFilteredByDate && $startCarbon && $endCarbon) {
+            $query->whereBetween('tanggal_verif', [
+                $startCarbon->copy()->startOfDay(),
+                $endCarbon->copy()->endOfDay(),
+            ]);
+        }
+
+        return $query->orderByDesc('tanggal_verif')->orderByDesc('id');
+    }
+
+    public function index(Request $request)
+    {
+        $username = Auth::user()?->username ?? 'admin';
+
+        $resolved = $this->resolvePeriodeFilter($request);
+        $now = $resolved['now'];
+        $periodeFilter = $resolved['periodeFilter'];
+        $filterBulan = $resolved['filterBulan'];
+        $filterTahun = $resolved['filterTahun'];
+        $customStart = $resolved['customStart'];
+        $customEnd = $resolved['customEnd'];
+        $isFilteredByDate = $resolved['isFilteredByDate'];
+        $startCarbon = $resolved['startCarbon'];
+        $endCarbon = $resolved['endCarbon'];
+        $labelPeriode = $resolved['labelPeriode'];
+
         $isKomersil = session('app_type') === 'komersil';
         $conn = $isKomersil ? 'mysql_komersil' : 'mysql_subsidi';
         $lokasiQuery = DB::connection($conn)->table('lokasi_kavling')->whereIn('stt_tampil', [1, 3]);
@@ -88,16 +139,12 @@ class BerandaController extends Controller
 
         // Hitung total customer booking yang SUDAH DIVERIFIKASI (aktif di tabel customer) pada periode terpilih
         // Disinkronkan 1:1 dengan Penjualan Marketing dan Sumber Prospek berdasarkan tanggal_verif
-        $bookingVerifiedQuery = Customer::whereIn('id_lokasi', $targetLokasiIds)
-            ->where('stt_arsip', 0);
-
-        if ($isFilteredByDate && $startCarbon && $endCarbon) {
-            $bookingVerifiedQuery->whereBetween('tanggal_verif', [
-                $startCarbon->copy()->startOfDay(),
-                $endCarbon->copy()->endOfDay(),
-            ]);
-        }
-        $bookingCustomerBulanIni = $bookingVerifiedQuery->count();
+        $bookingCustomerBulanIni = $this->queryBookingTerverifikasi(
+            $isFilteredByDate,
+            $startCarbon,
+            $endCarbon,
+            $targetLokasiIds
+        )->count();
 
         // Auto-reconciliation: Pastikan alur status progres konsumen selalu ngeflow sinkron dengan transaksi riil
         try {
@@ -1194,5 +1241,226 @@ class BerandaController extends Controller
             })
             ->rawColumns(['tgl_terima', 'id_marketing', 'id_lokasi', 'id_status_progres', 'nama_lengkap'])
             ->make(true);
+    }
+
+    public function detailBookingTerverifikasi(Request $request)
+    {
+        $resolved = $this->resolvePeriodeFilter($request);
+        $targetLokasiIds = $this->getTargetLokasiIds();
+        $totalCustomer = $this->queryBookingTerverifikasi(
+            $resolved['isFilteredByDate'],
+            $resolved['startCarbon'],
+            $resolved['endCarbon'],
+            $targetLokasiIds
+        )->count();
+
+        $availableYears = Customer::whereNotNull('tanggal_verif')
+            ->selectRaw('YEAR(tanggal_verif) as tahun')
+            ->distinct()
+            ->orderByDesc('tahun')
+            ->pluck('tahun');
+        if ($availableYears->isEmpty()) {
+            $availableYears = collect([2026, 2025, 2024]);
+        }
+
+        $availableMonths = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+
+        return view('admin.beranda.detail_booking_terverifikasi', [
+            'periodeFilter' => $resolved['periodeFilter'],
+            'filterBulan' => $resolved['filterBulan'],
+            'filterTahun' => $resolved['filterTahun'],
+            'customStart' => $resolved['customStart'],
+            'customEnd' => $resolved['customEnd'],
+            'labelPeriode' => $resolved['labelPeriode'],
+            'totalCustomer' => $totalCustomer,
+            'availableYears' => $availableYears,
+            'availableMonths' => $availableMonths,
+        ]);
+    }
+
+    public function detailBookingTerverifikasiData(Request $request)
+    {
+        $resolved = $this->resolvePeriodeFilter($request);
+        $targetLokasiIds = $this->getTargetLokasiIds();
+
+        $data = $this->queryBookingTerverifikasi(
+            $resolved['isFilteredByDate'],
+            $resolved['startCarbon'],
+            $resolved['endCarbon'],
+            $targetLokasiIds
+        );
+
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->editColumn('tgl_terima', function ($row) {
+                $tgl = $row->tanggal_verif ? Carbon::parse($row->tanggal_verif)->translatedFormat('d F Y') : '-';
+                $kode = $row->kode_customer ? '<div><span class="badge badge-light border">' . e($row->kode_customer) . '</span></div>' : '';
+                return '<strong>' . e($tgl) . '</strong>' . $kode;
+            })
+            ->editColumn('nama_lengkap', function ($row) {
+                $nama = '<strong>' . e($row->nama_lengkap) . '</strong>';
+                $telp = '<div class="text-muted small"><i class="fa-solid fa-phone mr-1"></i>' . e($row->no_telp ?? '-') . '</div>';
+                $nik = $row->nik ? '<div class="small"><span class="badge badge-info">NIK: ' . e($row->nik) . '</span></div>' : '';
+                return $nama . $telp . $nik;
+            })
+            ->editColumn('id_lokasi', function ($row) {
+                $lokasi = '<strong>' . e($row->lokasi->nama_kavling ?? '-') . '</strong>';
+                $kavling = $row->kavling->kode_kavling ? '<div class="text-primary font-weight-bold small">Blok ' . e($row->kavling->kode_kavling) . '</div>' : '';
+                return $lokasi . $kavling;
+            })
+            ->addColumn('pembelian_harga', function ($row) {
+                $jenis = e(strtoupper($row->jenis_pembelian ?? '-'));
+                $harga = $row->total_harga ?: $row->hrg_jual ?: 0;
+                return '<span class="badge badge-secondary">' . $jenis . '</span>'
+                    . '<div class="small font-weight-bold text-dark mt-1">Rp ' . number_format((float) $harga, 0, ',', '.') . '</div>';
+            })
+            ->editColumn('id_marketing', function ($row) {
+                $mkt = ((int) $row->id_marketing > 0 && $row->marketing)
+                    ? e($row->marketing->nama_marketing)
+                    : 'Non Marketing / Kantor';
+                $sumber = $row->sumber_prospek ? '<div class="text-muted small">' . e($row->sumber_prospek) . '</div>' : '';
+                return '<strong>' . $mkt . '</strong>' . $sumber;
+            })
+            ->editColumn('id_status_progres', function ($row) {
+                $status = $row->progres->status_progres ?? '-';
+                $badgeColors = [
+                    'BOOKING FEE' => 'warning',
+                    'PEMBERKASAN MARKETING' => 'primary',
+                    'PROSES ADMIN' => 'info',
+                    'PROSES BANK' => 'secondary',
+                    'SP3K' => 'success',
+                    'PPJB' => 'dark',
+                    'AKAD' => 'info',
+                    'SERAH TERIMA' => 'dark',
+                ];
+                $color = $badgeColors[strtoupper($status)] ?? 'primary';
+                $adminName = $row->adminPemberkasan ? '<div class="text-muted small mt-1">Admin: ' . e($row->adminPemberkasan->nama_lengkap) . '</div>' : '';
+                return '<span class="badge badge-' . $color . '">' . e($status) . '</span>' . $adminName;
+            })
+            ->rawColumns(['tgl_terima', 'nama_lengkap', 'id_lokasi', 'pembelian_harga', 'id_marketing', 'id_status_progres'])
+            ->make(true);
+    }
+
+    public function exportBookingTerverifikasi(Request $request)
+    {
+        $resolved = $this->resolvePeriodeFilter($request);
+        $targetLokasiIds = $this->getTargetLokasiIds();
+        $customers = $this->queryBookingTerverifikasi(
+            $resolved['isFilteredByDate'],
+            $resolved['startCarbon'],
+            $resolved['endCarbon'],
+            $targetLokasiIds
+        )->get();
+
+        $portalLabel = session('app_type') === 'komersil' ? 'Perumahan Komersil' : 'Perumahan Subsidi';
+        $safeSlug = preg_replace('/[^A-Za-z0-9_-]+/', '_', $resolved['labelPeriode']);
+        $safeSlug = trim($safeSlug, '_');
+        $format = strtolower((string) $request->input('format', 'excel'));
+
+        if ($format === 'pdf') {
+            $pdf = Pdf::loadView('admin.beranda.pdf_booking_terverifikasi', [
+                'customers' => $customers,
+                'labelPeriode' => $resolved['labelPeriode'],
+                'portalLabel' => $portalLabel,
+                'printedAt' => Carbon::now('Asia/Jakarta')->translatedFormat('d F Y H:i'),
+            ])->setPaper('a4', 'landscape');
+
+            return $pdf->download('Booking_Terverifikasi_' . $safeSlug . '.pdf');
+        }
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Booking Terverifikasi');
+
+        $sheet->setCellValue('A1', 'DATA BOOKING TERVERIFIKASI - ' . strtoupper($portalLabel));
+        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(13);
+
+        $sheet->setCellValue('A2', 'Periode: ' . $resolved['labelPeriode'] . ' | Total: ' . $customers->count() . ' Customer');
+        $sheet->getStyle('A2')->getFont()->setItalic(true)->setSize(10);
+
+        $headers = [
+            'No',
+            'Tgl Booking / Verif',
+            'Kode Customer',
+            'Nama Konsumen',
+            'NIK',
+            'No. Telp / WA',
+            'Perumahan / Project',
+            'Blok / Kavling',
+            'Jenis Pembelian',
+            'Harga Total (Rp)',
+            'Marketing',
+            'Sumber Prospek',
+            'Admin Pemberkasan',
+            'Status Progres',
+        ];
+
+        $lastCol = Coordinate::stringFromColumnIndex(count($headers));
+        $sheet->mergeCells('A1:' . $lastCol . '1');
+        $sheet->mergeCells('A2:' . $lastCol . '2');
+
+        $headerRow = 4;
+        foreach ($headers as $idx => $hText) {
+            $col = Coordinate::stringFromColumnIndex($idx + 1);
+            $sheet->setCellValue($col . $headerRow, $hText);
+        }
+
+        $sheet->getStyle('A' . $headerRow . ':' . $lastCol . $headerRow)->applyFromArray([
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1E3A8A']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'CBD5E1']]],
+        ]);
+
+        $rowNum = $headerRow + 1;
+        foreach ($customers as $i => $row) {
+            $mkt = ((int) $row->id_marketing > 0 && $row->marketing)
+                ? $row->marketing->nama_marketing
+                : 'Non Marketing / Kantor';
+            $harga = (float) ($row->total_harga ?: $row->hrg_jual ?: 0);
+
+            $values = [
+                $i + 1,
+                $row->tanggal_verif ? Carbon::parse($row->tanggal_verif)->format('d/m/Y') : '-',
+                $row->kode_customer ?: '-',
+                $row->nama_lengkap ?: '-',
+                $row->nik ? "'" . $row->nik : '-',
+                $row->no_telp ? "'" . $row->no_telp : '-',
+                $row->lokasi->nama_kavling ?? '-',
+                $row->kavling->kode_kavling ?? '-',
+                $row->jenis_pembelian ?: '-',
+                $harga,
+                $mkt,
+                $row->sumber_prospek ?: '-',
+                $row->adminPemberkasan->nama_lengkap ?? '-',
+                $row->progres->status_progres ?? '-',
+            ];
+
+            foreach ($values as $cIdx => $val) {
+                $col = Coordinate::stringFromColumnIndex($cIdx + 1);
+                $sheet->setCellValue($col . $rowNum, $val);
+            }
+            $sheet->getStyle('J' . $rowNum)->getNumberFormat()->setFormatCode('#,##0');
+            $sheet->getStyle('A' . $rowNum . ':' . $lastCol . $rowNum)->applyFromArray([
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'E2E8F0']]],
+            ]);
+            $rowNum++;
+        }
+
+        foreach (range(1, count($headers)) as $colIdx) {
+            $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($colIdx))->setAutoSize(true);
+        }
+
+        $filename = 'Booking_Terverifikasi_' . $safeSlug . '.xlsx';
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
     }
 }

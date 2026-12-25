@@ -311,6 +311,27 @@
     border-color: #cbd5e1;
   }
 
+  .kpi-card.kpi-clickable {
+    cursor: pointer;
+    text-decoration: none !important;
+    color: inherit;
+  }
+
+  .kpi-card.kpi-clickable:hover {
+    border-color: #f59e0b;
+    box-shadow: 0 10px 22px -6px rgba(245, 158, 11, 0.25);
+  }
+
+  .kpi-click-hint {
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #d97706;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
   .kpi-icon-box {
     width: 46px;
     height: 46px;
@@ -1263,14 +1284,25 @@
           </div>
         </article>
 
-        <article class="kpi-card kpi-orange">
+        @php
+          $bookingDetailParams = ['periode' => $summaryMetrics['periode_filter'] ?? 'bulan_ini'];
+          if (($summaryMetrics['periode_filter'] ?? '') === 'pilih_bulan') {
+              $bookingDetailParams['bulan'] = $summaryMetrics['filter_bulan'] ?? Carbon\Carbon::now()->month;
+              $bookingDetailParams['tahun'] = $summaryMetrics['filter_tahun'] ?? Carbon\Carbon::now()->year;
+          } elseif (($summaryMetrics['periode_filter'] ?? '') === 'custom') {
+              $bookingDetailParams['start_date'] = $summaryMetrics['custom_start'] ?? '';
+              $bookingDetailParams['end_date'] = $summaryMetrics['custom_end'] ?? '';
+          }
+        @endphp
+        <a href="{{ route('beranda.detail-booking-terverifikasi', $bookingDetailParams) }}" class="kpi-card kpi-orange kpi-clickable" title="Klik untuk melihat data lengkap & download">
           <div class="kpi-icon-box orange"><i class="fa-solid fa-receipt"></i></div>
           <div class="kpi-info">
             <div class="kpi-title">Booking Terverifikasi</div>
             <div class="kpi-num">{{ $summaryMetrics['booking_customer_bulan_ini'] ?? 0 }} <small style="font-size:12px;font-weight:600;color:#64748b">Customer</small></div>
             <div class="kpi-desc">{{ $summaryMetrics['label_periode'] ?? ($summaryMetrics['nama_bulan_ini'] ?? 'Bulan Ini') }}</div>
+            <div class="kpi-click-hint">Lihat Detail & Download <i class="fa-solid fa-arrow-right"></i></div>
           </div>
-        </article>
+        </a>
 
         <article class="kpi-card kpi-purple">
           <div class="kpi-icon-box purple"><i class="fa-solid fa-house-circle-check"></i></div>
