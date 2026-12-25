@@ -1758,4 +1758,72 @@ Route::get('/system/fix-beranda-akad-2026/{secret}', function ($secret) {
     ]);
 });
 
+Route::get('/system/inspect-beranda-sync/{secret}', function ($secret) {
+    if ($secret !== 'rk_inspect_2026') {
+        abort(403);
+    }
+
+    $db = \Illuminate\Support\Facades\DB::connection('mysql_subsidi');
+    $targetLokasiIds = $db->table('lokasi_kavling')
+        ->whereIn('stt_tampil', [1, 3])
+        ->whereNotIn('nama_kavling', ['The Ammaia Hills', 'Avana Hills'])
+        ->pluck('id')
+        ->toArray();
+
+    $holdsByMonth = $db->table('pengajuan_hold')
+        ->selectRaw('stt_reg, DATE_FORMAT(tgl_booking, "%Y-%m") as ym, COUNT(*) as cnt')
+        ->groupBy('stt_reg', 'ym')
+        ->orderByDesc('ym')
+        ->get();
+
+    $custByVerifMonth = $db->table('customer')
+        ->where('stt_arsip', 0)
+        ->selectRaw('DATE_FORMAT(tanggal_verif, "%Y-%m") as ym, id_lokasi, COUNT(*) as cnt')
+        ->groupBy('ym', 'id_lokasi')
+        ->orderByDesc('ym')
+        ->get();
+
+    $novDecCustomers = $db->table('customer')
+        ->leftJoin('marketing_offline', 'customer.id_marketing', '=', 'marketing_offline.id')
+        ->leftJoin('lokasi_kavling', 'customer.id_lokasi', '=', 'lokasi_kavling.id')
+        ->leftJoin('kavling_peta', 'customer.id_kavling', '=', 'kavling_peta.id')
+        ->where('customer.stt_arsip', 0)
+        ->where(function ($q) {
+            $q->where('customer.tanggal_verif', '>=', '2026-10-01')
+              ->orWhereNull('customer.tanggal_verif');
+        })
+        ->orderByDesc('customer.id')
+        ->get([
+            'customer.id', 'customer.nama_lengkap', 'customer.tanggal_verif', 'customer.id_lokasi',
+            'lokasi_kavling.nama_singkat', 'kavling_peta.kode_kavling',
+            'customer.id_marketing', 'marketing_offline.nama_marketing', 'marketing_offline.status as mkt_status',
+            'customer.sumber_prospek', 'customer.id_status_progres'
+        ]);
+
+    $novDecHolds = $db->table('pengajuan_hold')
+        ->leftJoin('marketing_offline', 'pengajuan_hold.id_marketing', '=', 'marketing_offline.id')
+        ->where(function ($q) {
+            $q->where('pengajuan_hold.tgl_booking', '>=', '2026-10-01')
+              ->orWhereNull('pengajuan_hold.tgl_booking')
+              ->orWhere('pengajuan_hold.stt_reg', '!=', 2);
+        })
+        ->orderByDesc('pengajuan_hold.id')
+        ->get([
+            'pengajuan_hold.id', 'pengajuan_hold.nama_lengkap', 'pengajuan_hold.tgl_booking',
+            'pengajuan_hold.id_lokasi', 'pengajuan_hold.id_kavling', 'pengajuan_hold.stt_reg',
+            'pengajuan_hold.id_marketing', 'marketing_offline.nama_marketing', 'pengajuan_hold.sumber_prospek'
+        ]);
+
+    $nullTanggalVerif = $db->table('customer')->where('stt_arsip', 0)->whereNull('tanggal_verif')->count();
+
+    return response()->json([
+        'target_lokasi_ids' => $targetLokasiIds,
+        'holds_by_month' => $holdsByMonth,
+        'cust_by_verif_month' => $custByVerifMonth,
+        'null_tanggal_verif' => $nullTanggalVerif,
+        'nov_dec_customers' => $novDecCustomers,
+        'nov_dec_holds' => $novDecHolds,
+    ]);
+});
+
 
