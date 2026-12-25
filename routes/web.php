@@ -1590,3 +1590,43 @@ Route::get('/system/inspect-subsidi-pembayaran/{secret}/{customerId?}', function
     ]);
 })->name('system.inspect-subsidi-pembayaran');
 
+Route::get('/system/inspect-beranda-akad/{secret}', function ($secret) {
+    if ($secret !== 'rk_inspect_2026') {
+        abort(403);
+    }
+
+    $db = \Illuminate\Support\Facades\DB::connection('mysql_subsidi');
+    $akads = $db->table('akad')->orderByDesc('tgl_akad')->get();
+    $detailStats = $db->table('detail_akad')
+        ->leftJoin('akad', 'detail_akad.id_akad', '=', 'akad.id')
+        ->selectRaw('akad.id as akad_id, akad.tgl_akad, akad.keterangan, detail_akad.status, COUNT(*) as total, COUNT(DISTINCT detail_akad.id_customer) as distinct_cust')
+        ->groupBy('akad.id', 'akad.tgl_akad', 'akad.keterangan', 'detail_akad.status')
+        ->orderByDesc('akad.tgl_akad')
+        ->get();
+
+    $custByProgress = $db->table('customer')
+        ->where('stt_arsip', 0)
+        ->selectRaw('id_status_progres, COUNT(*) as total')
+        ->groupBy('id_status_progres')
+        ->get();
+
+    $custAkadByMonth = $db->table('customer')
+        ->leftJoin('detail_akad', 'customer.id', '=', 'detail_akad.id_customer')
+        ->leftJoin('akad', 'detail_akad.id_akad', '=', 'akad.id')
+        ->where('customer.stt_arsip', 0)
+        ->where('customer.id_status_progres', 3)
+        ->selectRaw('DATE_FORMAT(akad.tgl_akad, "%Y-%m") as ym, COUNT(DISTINCT customer.id) as total')
+        ->groupBy('ym')
+        ->orderByDesc('ym')
+        ->get();
+
+    return response()->json([
+        'akads' => $akads,
+        'detail_stats' => $detailStats,
+        'customer_by_progress' => $custByProgress,
+        'customer_akad_by_month' => $custAkadByMonth,
+        'total_bast' => $db->table('bast')->count(),
+    ]);
+});
+
+
