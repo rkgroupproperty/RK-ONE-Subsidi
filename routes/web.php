@@ -1763,66 +1763,35 @@ Route::get('/system/inspect-beranda-sync/{secret}', function ($secret) {
         abort(403);
     }
 
-    $db = \Illuminate\Support\Facades\DB::connection('mysql_subsidi');
-    $targetLokasiIds = $db->table('lokasi_kavling')
-        ->whereIn('stt_tampil', [1, 3])
-        ->whereNotIn('nama_kavling', ['The Ammaia Hills', 'Avana Hills'])
-        ->pluck('id')
-        ->toArray();
+    $ctrl = app(\App\Http\Controllers\BerandaController::class);
+    session(['app_type' => 'subsidi']);
 
-    $holdsByMonth = $db->table('pengajuan_hold')
-        ->selectRaw('stt_reg, DATE_FORMAT(tgl_booking, "%Y-%m") as ym, COUNT(*) as cnt')
-        ->groupBy('stt_reg', 'ym')
-        ->orderByDesc('ym')
-        ->get();
+    $checkPeriod = function ($periode) use ($ctrl) {
+        $req = \Illuminate\Http\Request::create('/admin/beranda', 'GET', ['periode' => $periode]);
+        $view = $ctrl->index($req);
+        $data = $view->getData();
+        return [
+            'booking_terverifikasi' => $data['summaryMetrics']['booking_customer_bulan_ini'] ?? null,
+            'marketing_total' => collect($data['marketingStatsBulan'] ?? [])->sum('jumlah'),
+            'marketing_count' => count($data['marketingStatsBulan'] ?? []),
+            'marketing_all_total' => collect($data['marketingStatsAll'] ?? [])->sum('jumlah'),
+            'yoy_2026_total' => $data['yoySummary']['total_2026'] ?? null,
+            'yoy_2025_total' => $data['yoySummary']['total_2025'] ?? null,
+            'view_rendered_bytes' => strlen($view->render()),
+        ];
+    };
 
-    $custByVerifMonth = $db->table('customer')
-        ->where('stt_arsip', 0)
-        ->selectRaw('DATE_FORMAT(tanggal_verif, "%Y-%m") as ym, id_lokasi, COUNT(*) as cnt')
-        ->groupBy('ym', 'id_lokasi')
-        ->orderByDesc('ym')
-        ->get();
-
-    $novDecCustomers = $db->table('customer')
-        ->leftJoin('marketing_offline', 'customer.id_marketing', '=', 'marketing_offline.id')
-        ->leftJoin('lokasi_kavling', 'customer.id_lokasi', '=', 'lokasi_kavling.id')
-        ->leftJoin('kavling_peta', 'customer.id_kavling', '=', 'kavling_peta.id')
-        ->where('customer.stt_arsip', 0)
-        ->where(function ($q) {
-            $q->where('customer.tanggal_verif', '>=', '2026-10-01')
-              ->orWhereNull('customer.tanggal_verif');
-        })
-        ->orderByDesc('customer.id')
-        ->get([
-            'customer.id', 'customer.nama_lengkap', 'customer.tanggal_verif', 'customer.id_lokasi',
-            'lokasi_kavling.nama_singkat', 'kavling_peta.kode_kavling',
-            'customer.id_marketing', 'marketing_offline.nama_marketing', 'marketing_offline.status as mkt_status',
-            'customer.sumber_prospek', 'customer.id_status_progres'
-        ]);
-
-    $novDecHolds = $db->table('pengajuan_hold')
-        ->leftJoin('marketing_offline', 'pengajuan_hold.id_marketing', '=', 'marketing_offline.id')
-        ->where(function ($q) {
-            $q->where('pengajuan_hold.tgl_booking', '>=', '2026-10-01')
-              ->orWhereNull('pengajuan_hold.tgl_booking')
-              ->orWhere('pengajuan_hold.stt_reg', '!=', 2);
-        })
-        ->orderByDesc('pengajuan_hold.id')
-        ->get([
-            'pengajuan_hold.id', 'pengajuan_hold.nama_lengkap', 'pengajuan_hold.tgl_booking',
-            'pengajuan_hold.id_lokasi', 'pengajuan_hold.id_kavling', 'pengajuan_hold.stt_reg',
-            'pengajuan_hold.id_marketing', 'marketing_offline.nama_marketing', 'pengajuan_hold.sumber_prospek'
-        ]);
-
-    $nullTanggalVerif = $db->table('customer')->where('stt_arsip', 0)->whereNull('tanggal_verif')->count();
+    $sp12 = json_decode($ctrl->getSumberProspekData(\Illuminate\Http\Request::create('/x', 'GET', ['bulan' => '12']))->getContent(), true);
+    $sp11 = json_decode($ctrl->getSumberProspekData(\Illuminate\Http\Request::create('/x', 'GET', ['bulan' => '11']))->getContent(), true);
+    $spAll = json_decode($ctrl->getSumberProspekData(\Illuminate\Http\Request::create('/x', 'GET', ['bulan' => 'semua']))->getContent(), true);
 
     return response()->json([
-        'target_lokasi_ids' => $targetLokasiIds,
-        'holds_by_month' => $holdsByMonth,
-        'cust_by_verif_month' => $custByVerifMonth,
-        'null_tanggal_verif' => $nullTanggalVerif,
-        'nov_dec_customers' => $novDecCustomers,
-        'nov_dec_holds' => $novDecHolds,
+        'bulan_ini' => $checkPeriod('bulan_ini'),
+        'bulan_kemarin' => $checkPeriod('bulan_kemarin'),
+        'semua' => $checkPeriod('semua'),
+        'sumber_prospek_12' => ['total' => $sp12['total'] ?? null, 'label' => $sp12['periode_label'] ?? null],
+        'sumber_prospek_11' => ['total' => $sp11['total'] ?? null, 'label' => $sp11['periode_label'] ?? null],
+        'sumber_prospek_all' => ['total' => $spAll['total'] ?? null, 'label' => $spAll['periode_label'] ?? null],
     ]);
 });
 

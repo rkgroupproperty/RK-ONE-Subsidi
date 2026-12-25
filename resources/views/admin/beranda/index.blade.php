@@ -1619,11 +1619,26 @@
         <!-- Leaderboard Marketing -->
         <article class="panel" style="margin-bottom:0">
           <div class="panel-body">
+            @php
+              $totalMktBulan = collect($marketingStatsBulan ?? $marketingStats)->sum('jumlah');
+              $totalMktAll = collect($marketingStatsAll ?? $marketingStats)->sum('jumlah');
+              $periodeFilterMkt = $summaryMetrics['periode_filter'] ?? 'bulan_ini';
+              $btnMktPeriodLabel = $periodeFilterMkt === 'bulan_ini'
+                  ? 'Bulan Ini'
+                  : ($periodeFilterMkt === 'bulan_kemarin'
+                      ? 'Bulan Kemarin'
+                      : ($periodeFilterMkt === 'semua' ? 'Periode Aktif' : 'Sesuai Filter'));
+            @endphp
             <div class="section-head" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-              <h2><i class="fa-solid fa-trophy text-warning"></i> Penjualan Marketing</h2>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <h2 style="margin:0"><i class="fa-solid fa-trophy text-warning"></i> Penjualan Marketing</h2>
+                <span id="mktTotalBadge" data-total-bulan="{{ $totalMktBulan }}" data-total-semua="{{ $totalMktAll }}" style="font-size:11px;font-weight:800;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;padding:3px 9px;border-radius:999px">
+                  Total: {{ $totalMktBulan }} Unit
+                </span>
+              </div>
               <div class="btn-group btn-group-sm" role="group" style="background:#f1f5f9;padding:2px;border-radius:8px">
                 <button type="button" class="btn btn-sm font-weight-bold btn-primary" id="btnMktBulan" onclick="switchMarketingFilter('bulan')" style="border-radius:6px;font-size:11px;padding:4px 10px">
-                  Bulan Ini
+                  {{ $btnMktPeriodLabel }}
                 </button>
                 <button type="button" class="btn btn-sm font-weight-bold btn-light" id="btnMktSemua" onclick="switchMarketingFilter('semua')" style="border-radius:6px;font-size:11px;padding:4px 10px;color:#64748b">
                   Semua
@@ -1705,34 +1720,34 @@
             <!-- List Custom AJAX -->
             <div class="marketing-list" id="mktListCustom" style="display:none;"></div>
 
-            <!-- List Bulan Ini (Default) -->
+            <!-- List Bulan Ini / Periode Aktif (Default) -->
             <div class="marketing-list" id="mktListBulan">
               @forelse ($marketingStatsBulan ?? $marketingStats as $index => $marketing)
-                <a href="{{ route('beranda.detail-customer-marketing', $marketing['id']) }}" class="marketing-item">
+                <a href="{{ $marketing['url'] ?? (($marketing['id'] ?? 0) > 0 ? route('beranda.detail-customer-marketing', $marketing['id']) : route('customer.index')) }}" class="marketing-item">
                   <span class="rank-badge {{ $index == 0 ? 'top-1' : ($index == 1 ? 'top-2' : ($index == 2 ? 'top-3' : '')) }}">{{ $index + 1 }}</span>
                   <span class="user-avatar-initials">{{ $marketing['inisial'] }}</span>
                   <div style="flex:1;min-width:0">
                     <div style="font-size:13px;font-weight:800;color:#0f172a;margin-bottom:2px">{{ $marketing['nama'] }}</div>
-                    <div style="color:#64748b;font-size:11px">{{ $marketing['kode'] }} · Marketing Aktif</div>
+                    <div style="color:#64748b;font-size:11px">{{ ($marketing['id'] ?? 0) > 0 ? ($marketing['kode'] . ' · Marketing') : 'Non Marketing / Kantor' }}</div>
                   </div>
                   <div style="color:#2563eb;font-weight:900;font-size:13px;background:rgba(37,99,235,0.08);padding:4px 10px;border-radius:8px">
                     {{ $marketing['jumlah'] }} Unit
                   </div>
                 </a>
               @empty
-                <div class="text-muted text-center py-4">Belum ada penjualan marketing bulan ini.</div>
+                <div class="text-muted text-center py-4">Belum ada penjualan marketing pada periode ini.</div>
               @endforelse
             </div>
 
             <!-- List Semua Waktu -->
             <div class="marketing-list" id="mktListSemua" style="display:none;">
               @forelse ($marketingStatsAll ?? $marketingStats as $index => $marketing)
-                <a href="{{ route('beranda.detail-customer-marketing', $marketing['id']) }}" class="marketing-item">
+                <a href="{{ $marketing['url'] ?? (($marketing['id'] ?? 0) > 0 ? route('beranda.detail-customer-marketing', $marketing['id']) : route('customer.index')) }}" class="marketing-item">
                   <span class="rank-badge {{ $index == 0 ? 'top-1' : ($index == 1 ? 'top-2' : ($index == 2 ? 'top-3' : '')) }}">{{ $index + 1 }}</span>
                   <span class="user-avatar-initials">{{ $marketing['inisial'] }}</span>
                   <div style="flex:1;min-width:0">
                     <div style="font-size:13px;font-weight:800;color:#0f172a;margin-bottom:2px">{{ $marketing['nama'] }}</div>
-                    <div style="color:#64748b;font-size:11px">{{ $marketing['kode'] }} · Marketing Aktif</div>
+                    <div style="color:#64748b;font-size:11px">{{ ($marketing['id'] ?? 0) > 0 ? ($marketing['kode'] . ' · Marketing') : 'Non Marketing / Kantor' }}</div>
                   </div>
                   <div style="color:#10b981;font-weight:900;font-size:13px;background:rgba(16,185,129,0.08);padding:4px 10px;border-radius:8px">
                     {{ $marketing['jumlah'] }} Unit
@@ -1818,24 +1833,27 @@
               <span style="font-size:12px;color:#64748b">Analisis kanal promosi efektif dan performa sumber prospek tahun 2026</span>
             </div>
 
+            @php
+              $selectedSumberBulan = 'semua';
+              $spNow = \Carbon\Carbon::now('Asia/Jakarta');
+              $topPeriodeSp = $summaryMetrics['periode_filter'] ?? 'bulan_ini';
+              if ($topPeriodeSp === 'bulan_ini' && $spNow->year == 2026) {
+                  $selectedSumberBulan = (string) $spNow->month;
+              } elseif ($topPeriodeSp === 'bulan_kemarin' && $spNow->copy()->subMonth()->year == 2026) {
+                  $selectedSumberBulan = (string) $spNow->copy()->subMonth()->month;
+              } elseif ($topPeriodeSp === 'pilih_bulan' && ($summaryMetrics['filter_tahun'] ?? 2026) == 2026) {
+                  $selectedSumberBulan = (string) ($summaryMetrics['filter_bulan'] ?? 'semua');
+              }
+            @endphp
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
               <!-- Filter Bulan -->
               <div style="display:flex;align-items:center;gap:6px">
                 <label style="font-size:12px;font-weight:700;color:#475569;margin:0">Bulan:</label>
                 <select id="filterBulanSumber" class="form-control form-control-sm" style="width:175px;height:36px;border-radius:8px">
-                  <option value="semua" selected>Semua Bulan (YTD)</option>
-                  <option value="1">Januari</option>
-                  <option value="2">Februari</option>
-                  <option value="3">Maret</option>
-                  <option value="4">April</option>
-                  <option value="5">Mei</option>
-                  <option value="6">Juni</option>
-                  <option value="7">Juli</option>
-                  <option value="8">Agustus</option>
-                  <option value="9">September</option>
-                  <option value="10">Oktober</option>
-                  <option value="11">November</option>
-                  <option value="12">Desember</option>
+                  <option value="semua" {{ $selectedSumberBulan === 'semua' ? 'selected' : '' }}>Semua Bulan (YTD)</option>
+                  @foreach ([1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $mVal => $mText)
+                    <option value="{{ $mVal }}" {{ $selectedSumberBulan === (string) $mVal ? 'selected' : '' }}>{{ $mText }}</option>
+                  @endforeach
                 </select>
               </div>
 
@@ -2297,11 +2315,13 @@
             $('#mktListSemua').hide();
             $('#btnMktBulan').removeClass('btn-light').addClass('btn-primary active').css('color', '#fff');
             $('#btnMktSemua, #btnMktCustom').removeClass('btn-primary active').addClass('btn-light').css('color', '#64748b');
+            $('#mktTotalBadge').text('Total: ' + ($('#mktTotalBadge').data('total-bulan') || 0) + ' Unit');
         } else if (mode === 'semua') {
             $('#mktListBulan').hide();
             $('#mktListSemua').fadeIn(150);
             $('#btnMktSemua').removeClass('btn-light').addClass('btn-primary active').css('color', '#fff');
             $('#btnMktBulan, #btnMktCustom').removeClass('btn-primary active').addClass('btn-light').css('color', '#64748b');
+            $('#mktTotalBadge').text('Total: ' + ($('#mktTotalBadge').data('total-semua') || 0) + ' Unit');
         }
     }
 
@@ -2350,15 +2370,18 @@
             success: function(resp) {
                 if (resp.status === 'success' && resp.data && resp.data.length > 0) {
                     var html = '';
+                    var customTotal = 0;
                     resp.data.forEach(function(item, idx) {
+                        customTotal += parseInt(item.jumlah || 0, 10);
                         var rankClass = idx === 0 ? 'top-1' : (idx === 1 ? 'top-2' : (idx === 2 ? 'top-3' : ''));
                         var color = idx === 0 ? '#f59e0b' : (idx === 1 ? '#64748b' : (idx === 2 ? '#b45309' : '#2563eb'));
+                        var subLabel = (item.id && parseInt(item.id, 10) > 0) ? (item.kode + ' · Marketing') : 'Non Marketing / Kantor';
                         html += '<a href="' + item.url + '" class="marketing-item">';
                         html += '  <span class="rank-badge ' + rankClass + '">' + (idx + 1) + '</span>';
                         html += '  <span class="user-avatar-initials">' + item.inisial + '</span>';
                         html += '  <div style="flex:1;min-width:0">';
                         html += '    <div style="font-size:13px;font-weight:800;color:#0f172a;margin-bottom:2px">' + item.nama + '</div>';
-                        html += '    <div style="color:#64748b;font-size:11px">' + item.kode + ' · Marketing Aktif</div>';
+                        html += '    <div style="color:#64748b;font-size:11px">' + subLabel + '</div>';
                         html += '  </div>';
                         html += '  <div style="color:' + color + ';font-weight:900;font-size:13px;background:rgba(37,99,235,0.08);padding:4px 10px;border-radius:8px">';
                         html += '    ' + item.jumlah + ' Unit';
@@ -2366,10 +2389,12 @@
                         html += '</a>';
                     });
                     $('#mktListCustom').html(html);
+                    $('#mktTotalBadge').text('Total: ' + customTotal + ' Unit');
                     $('#mktFilterText').text(labelText);
                     $('#mktCustomActiveLabel').fadeIn(150);
                 } else {
                     $('#mktListCustom').html('<div class="text-muted text-center py-4">Tidak ada data penjualan marketing pada rentang ini.</div>');
+                    $('#mktTotalBadge').text('Total: 0 Unit');
                     $('#mktFilterText').text(labelText);
                     $('#mktCustomActiveLabel').fadeIn(150);
                 }
