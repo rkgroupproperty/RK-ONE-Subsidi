@@ -14,13 +14,194 @@ class RoleUserController extends Controller
 {
     use LogAktivitasTrait;
 
+    /**
+     * Pastikan role default jabatan (Manager, SVP, Admin Berkas) tersedia
+     * beserta row role_user untuk setiap menu.
+     */
+    public static function ensureDefaultRolesAndMenus(?string $connection = null): void
+    {
+        $conn = $connection ?: \Illuminate\Support\Facades\DB::getDefaultConnection();
+        $db = \Illuminate\Support\Facades\DB::connection($conn);
+
+        $existingRoles = $db->table('role')->get(['id', 'role']);
+        $roleByLower = [];
+        foreach ($existingRoles as $r) {
+            $roleByLower[strtolower(trim((string) $r->role))] = (int) $r->id;
+        }
+
+        foreach (['Manager', 'SVP', 'Admin Berkas'] as $roleName) {
+            $key = strtolower($roleName);
+            if (! isset($roleByLower[$key])) {
+                $newId = $db->table('role')->insertGetId(['role' => $roleName]);
+                $roleByLower[$key] = (int) $newId;
+            }
+        }
+
+        $menus = $db->table('menu')->get();
+        if ($menus->isEmpty()) {
+            return;
+        }
+
+        $targetRoles = $db->table('role')->get(['id', 'role']);
+        foreach ($targetRoles as $roleRow) {
+            $existingMenuIds = $db->table('role_user')
+                ->where('id_role', $roleRow->id)
+                ->pluck('id_menu')
+                ->toArray();
+
+            $missingMenus = $menus->whereNotIn('id', $existingMenuIds);
+            if ($missingMenus->isEmpty()) {
+                continue;
+            }
+
+            $inserts = [];
+            foreach ($missingMenus as $menu) {
+                $perm = self::buildDefaultPermissionForRole($roleRow->role, $menu);
+                $inserts[] = [
+                    'id_role' => $roleRow->id,
+                    'id_menu' => $menu->id,
+                    'lihat'   => $perm['lihat'],
+                    'beranda' => $perm['beranda'],
+                    'tambah'  => $perm['tambah'],
+                    'edit'    => $perm['edit'],
+                    'hapus'   => $perm['hapus'],
+                ];
+            }
+
+            if (! empty($inserts)) {
+                $db->table('role_user')->insert($inserts);
+            }
+        }
+    }
+
+    private static function buildDefaultPermissionForRole(string $roleName, object $menu): array
+    {
+        $roleLower = strtolower(trim($roleName));
+        $routeName = strtolower(trim((string) ($menu->route_name ?? '')));
+        $titleLower = strtolower(trim((string) ($menu->title ?? '')));
+        $parentId = (int) ($menu->id_parent ?? 0);
+
+        if ($roleLower === 'admin berkas') {
+            // Admin Berkas bertugas memproses dari Proses Admin hingga Akad (+ akses Beranda, Siteplan Penjualan, Customer & Upload File)
+            $fullRoutes = [
+                'proses-admin.index',
+                'proses-bank.index',
+                'sp3k.index',
+                'ppjb.index',
+                'akad.index',
+                'upload-file.index',
+            ];
+            $viewEditRoutes = [
+                'customer.index',
+            ];
+            $viewOnlyRoutes = [
+                'beranda.index',
+                'siteplan-penjualan.index',
+            ];
+            // Parent menu containers required so sidebar displays children: Beranda(91), Siteplan(3), Transaksi(7), Customer(8)
+            $parentTitles = ['siteplan', 'transaksi', 'customer'];
+
+            if (in_array($routeName, $fullRoutes, true)) {
+                return [
+                    'lihat'   => (int) ($menu->lihat ?? 1),
+                    'beranda' => 0,
+                    'tambah'  => (int) ($menu->tambah ?? 0),
+                    'edit'    => (int) ($menu->edit ?? 0),
+                    'hapus'   => (int) ($menu->hapus ?? 0),
+                ];
+            }
+            if (in_array($routeName, $viewEditRoutes, true)) {
+                return [
+                    'lihat'   => (int) ($menu->lihat ?? 1),
+                    'beranda' => 0,
+                    'tambah'  => 0,
+                    'edit'    => (int) ($menu->edit ?? 0),
+                    'hapus'   => 0,
+                ];
+            }
+            if (in_array($routeName, $viewOnlyRoutes, true) || ($parentId === 0 && in_array($titleLower, $parentTitles, true))) {
+                return [
+                    'lihat'   => 1,
+                    'beranda' => 0,
+                    'tambah'  => 0,
+                    'edit'    => 0,
+                    'hapus'   => 0,
+                ];
+            }
+
+            return ['lihat' => 0, 'beranda' => 0, 'tambah' => 0, 'edit' => 0, 'hapus' => 0];
+        }
+
+        if (in_array($roleLower, ['manager', 'svp'], true)) {
+            // Manager & SVP: monitoring penuh dan akses operasional kecuali konfigurasi teknis hak akses/role/media
+            $restrictedRoutes = [
+                'pengaturan-profil.index',
+                'pengaturan-media.index',
+                'hak-akses.index',
+                'role-user.index',
+                'dashboard.index',
+            ];
+            if (in_array($routeName, $restrictedRoutes, true) || $titleLower === 'dashboard') {
+                return ['lihat' => 0, 'beranda' => 0, 'tambah' => 0, 'edit' => 0, 'hapus' => 0];
+            }
+            if ($routeName === 'log-aktivitas.index' || $routeName === 'pengaturan-pengguna.index') {
+                return [
+                    'lihat'   => (int) ($menu->lihat ?? 1),
+                    'beranda' => 0,
+                    'tambah'  => 0,
+                    'edit'    => 0,
+                    'hapus'   => 0,
+                ];
+            }
+
+            return [
+                'lihat'   => (int) ($menu->lihat ?? 1),
+                'beranda' => 0,
+                'tambah'  => (int) ($menu->tambah ?? 0),
+                'edit'    => (int) ($menu->edit ?? 0),
+                'hapus'   => 0,
+            ];
+        }
+
+        return ['lihat' => 0, 'beranda' => 0, 'tambah' => 0, 'edit' => 0, 'hapus' => 0];
+    }
+
     public function index(Request $request)
     {
+        self::ensureDefaultRolesAndMenus();
         $permissions = HakAksesController::getUserPermissions();
 
-        $roles = Role::select('id', 'role')->get();
+        $roles = Role::select('id', 'role')->orderBy('id')->get();
 
         return view('admin.pengaturan.role_user.index', compact('roles', 'permissions'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'role' => 'required|string|max:100',
+        ], [
+            'role.required' => 'Nama Role wajib diisi.',
+        ]);
+
+        $namaRole = trim((string) $request->role);
+        $exists = Role::whereRaw('LOWER(role) = ?', [strtolower($namaRole)])->first();
+        if ($exists) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Role "' . $exists->role . '" sudah tersedia.',
+            ], 422);
+        }
+
+        $role = Role::create(['role' => $namaRole]);
+        self::ensureDefaultRolesAndMenus();
+        $this->logCreate('Role User', $role->id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Role "' . $role->role . '" berhasil ditambahkan.',
+            'role'    => $role,
+        ]);
     }
 
     public function getRoleUser(Request $request)
@@ -29,6 +210,7 @@ class RoleUserController extends Controller
             return response()->json(['data' => []]);
         }
 
+        self::ensureDefaultRolesAndMenus();
         $permissions = $request->permissions;
 
         $hakAkses = RoleUser::with('menu')

@@ -43,7 +43,11 @@ class PengaturanPenggunaController extends Controller
                         case 'admin':
                             return '<span class="badge bg-success text-white">' . e($row->role->role) . '</span>';
                         case 'manager':
-                            return '<span class="badge bg-warning text-white">' . e($row->role->role) . '</span>';
+                            return '<span class="badge bg-warning text-dark">' . e($row->role->role) . '</span>';
+                        case 'svp':
+                            return '<span class="badge bg-primary text-white">' . e($row->role->role) . '</span>';
+                        case 'admin berkas':
+                            return '<span class="badge bg-teal text-white">' . e($row->role->role) . '</span>';
                         case 'super admin':
                             return '<span class="badge bg-danger text-white">' . e($row->role->role) . '</span>';
                         default:
@@ -77,7 +81,8 @@ class PengaturanPenggunaController extends Controller
                 ->make(true);
         }
 
-        $roles     = Role::select('id', 'role')->get();
+        RoleUserController::ensureDefaultRolesAndMenus();
+        $roles     = Role::select('id', 'role')->orderBy('id')->get();
         $marketing = MarketingOffline::select('id', 'nama_marketing')->get();
 
         $auth = Auth::user();

@@ -20,8 +20,8 @@
                                 </div>
                             </div>
                             <div class="card-body">
-                                <div class="form-group row mb-4">
-                                    <label for="" class="col-md-1 col-form-label">Role</label>
+                                <div class="form-group row mb-4 align-items-center">
+                                    <label for="pilih-role" class="col-md-1 col-form-label">Role</label>
                                     <div class="col-sm-3">
                                         <select id="pilih-role" class="form-select select-role">
                                             <option value=""></option>
@@ -30,6 +30,13 @@
                                             @endforeach
                                         </select>
                                     </div>
+                                    @if (($permissions['edit'] ?? 0) == 1 || ($permissions['tambah'] ?? 0) == 1)
+                                        <div class="col-sm-auto mt-2 mt-sm-0">
+                                            <button type="button" class="btn btn-success btn-sm font-weight-bold" data-toggle="modal" data-target="#modalTambahRole">
+                                                <i class="fas fa-plus mr-1"></i> Tambah Role
+                                            </button>
+                                        </div>
+                                    @endif
                                 </div>
                                 <table class="table table-bordered table-striped data-table">
                                     <thead>
@@ -71,6 +78,35 @@
             <!-- /.container-fluid -->
         </section>
         <!-- /.content -->
+    </div>
+
+    <!-- Modal Tambah Role -->
+    <div class="modal fade" id="modalTambahRole" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-navy text-white">
+                    <h5 class="modal-title font-weight-bold">Tambah Role Jabatan</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form id="formTambahRole">
+                    @csrf
+                    <div class="modal-body">
+                        <div class="form-group mb-0">
+                            <label for="inputNamaRole" class="font-weight-bold">Nama Role / Jabatan</label>
+                            <input type="text" id="inputNamaRole" name="role" class="form-control" placeholder="Contoh: Manager / SVP / Admin Berkas" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary btn-sm font-weight-bold" id="btnSimpanRoleBaru">
+                            <i class="fas fa-save mr-1"></i> Simpan Role
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 @endsection
 
@@ -213,7 +249,37 @@
 
 
         $('#pilih-role').change(function() {
+            hakAksesState = { lihat: {}, beranda: {}, tambah: {}, edit: {}, hapus: {} };
             table.draw();
+        });
+
+        $('#formTambahRole').on('submit', function(e) {
+            e.preventDefault();
+            const namaRole = $('#inputNamaRole').val().trim();
+            if (!namaRole) return;
+            const $btn = $('#btnSimpanRoleBaru');
+            $btn.prop('disabled', true);
+
+            $.ajax({
+                url: '{{ route('role-user.store') }}',
+                method: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    role: namaRole
+                },
+                success: function(resp) {
+                    if (resp.success && resp.role) {
+                        localStorage.setItem('roleUserSuccess', resp.message);
+                        localStorage.setItem('selectedRoleId', resp.role.id);
+                        location.reload();
+                    }
+                },
+                error: function(xhr) {
+                    $btn.prop('disabled', false);
+                    const msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Gagal menambah role.';
+                    toastr.error(msg, 'GAGAL!');
+                }
+            });
         });
 
 
