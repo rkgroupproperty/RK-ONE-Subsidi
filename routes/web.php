@@ -288,7 +288,14 @@ Route::get('/system/test-beranda/{secret}', function ($secret) {
     $report = [];
     foreach (['subsidi', 'komersil'] as $portal) {
         try {
-            session(['app_type' => $portal, 'current_app_type' => $portal, 'getmenus' => collect()]);
+            $dummyMenus = collect([(object) [
+                'id' => 1,
+                'nama_menu' => 'Beranda',
+                'route_name' => 'beranda.index',
+                'icon' => 'fa-solid fa-house',
+                'children' => collect(),
+            ]]);
+            session(['app_type' => $portal, 'current_app_type' => $portal, 'getmenus' => $dummyMenus]);
             \Illuminate\Support\Facades\Config::set('database.default', $portal === 'komersil' ? 'mysql_komersil' : 'mysql_subsidi');
             \Illuminate\Support\Facades\DB::purge();
             $u = \App\Models\User::on($portal === 'komersil' ? 'mysql_komersil' : 'mysql_subsidi')->first();
@@ -299,8 +306,7 @@ Route::get('/system/test-beranda/{secret}', function ($secret) {
             $ctrl = app(\App\Http\Controllers\BerandaController::class);
             $view = $ctrl->index($req);
             $data = $view->getData();
-            $sections = $view->renderSections();
-            $html = ($sections['content'] ?? '') . ($sections['scripts'] ?? '');
+            $html = $view->render();
             $report[$portal] = [
                 'status' => 'ok',
                 'html_bytes' => strlen($html),
