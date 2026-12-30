@@ -299,7 +299,8 @@ Route::get('/system/test-beranda/{secret}', function ($secret) {
             $ctrl = app(\App\Http\Controllers\BerandaController::class);
             $view = $ctrl->index($req);
             $data = $view->getData();
-            $html = $view->render();
+            $sections = $view->renderSections();
+            $html = ($sections['content'] ?? '') . ($sections['scripts'] ?? '');
             $report[$portal] = [
                 'status' => 'ok',
                 'html_bytes' => strlen($html),
