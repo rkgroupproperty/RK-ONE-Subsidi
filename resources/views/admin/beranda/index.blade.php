@@ -1726,7 +1726,9 @@
 
       @php
         $isKomersilPortal = ($current_app_type ?? session('app_type', 'subsidi')) === 'komersil';
-        $userDisplayName = $username ?? 'Admin';
+        $isMarketingDashboard = !empty($marketingScope) && !empty($marketingScope['is_marketing']);
+        $scopedMktId = $isMarketingDashboard ? (int) ($marketingScope['id_marketing'] ?? 0) : null;
+        $userDisplayName = $isMarketingDashboard ? ($marketingScope['nama'] ?? ($username ?? 'Marketing')) : ($username ?? 'Admin');
         $userInitials = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $userDisplayName), 0, 2) ?: 'AD');
         $bookingDetailParams = ['periode' => $summaryMetrics['periode_filter'] ?? 'bulan_ini'];
         if (($summaryMetrics['periode_filter'] ?? '') === 'pilih_bulan') {
@@ -1749,16 +1751,26 @@
           <div style="min-width:0">
             <h1 class="exec-hero-title">Selamat Datang, {{ $userDisplayName }}</h1>
             <p class="exec-hero-sub">
-              Ringkasan penjualan, pipeline &amp; stok unit <strong>{{ $isKomersilPortal ? 'Perumahan Komersil' : 'Perumahan Subsidi' }}</strong> &middot; <strong>{{ $summaryMetrics['label_periode'] ?? 'Bulan Ini' }}</strong>
+              @if($isMarketingDashboard)
+                Dashboard kinerja &amp; konsumen pribadi <strong>{{ $marketingScope['nama'] ?? $userDisplayName }}</strong> ({{ $isKomersilPortal ? 'Portal Komersil' : 'Portal Subsidi' }}) &middot; <strong>{{ $summaryMetrics['label_periode'] ?? 'Bulan Ini' }}</strong>
+              @else
+                Ringkasan penjualan, pipeline &amp; stok unit <strong>{{ $isKomersilPortal ? 'Perumahan Komersil' : 'Perumahan Subsidi' }}</strong> &middot; <strong>{{ $summaryMetrics['label_periode'] ?? 'Bulan Ini' }}</strong>
+              @endif
             </p>
             <div class="exec-hero-pills">
               <span class="hero-status-pill {{ $isKomersilPortal ? 'blue' : 'emerald' }}">
                 <span class="pulse-dot" style="background:{{ $isKomersilPortal ? '#0284c7' : '#10b981' }}"></span>
-                {{ $isKomersilPortal ? 'PORTAL KOMERSIL' : 'PORTAL SUBSIDI' }}
+                {{ $isMarketingDashboard ? 'MARKETING PERSONAL' : ($isKomersilPortal ? 'PORTAL KOMERSIL' : 'PORTAL SUBSIDI') }}
               </span>
-              <span class="hero-status-pill violet">
-                <i class="fa-solid fa-city"></i> {{ $summaryMetrics['jumlah_project'] ?? 0 }} Perumahan Aktif
-              </span>
+              @if($isMarketingDashboard)
+                <span class="hero-status-pill violet">
+                  <i class="fa-solid fa-users"></i> {{ $marketingPerformance['total_konsumen_all'] ?? 0 }} Total Konsumen Saya
+                </span>
+              @else
+                <span class="hero-status-pill violet">
+                  <i class="fa-solid fa-city"></i> {{ $summaryMetrics['jumlah_project'] ?? 0 }} Perumahan Aktif
+                </span>
+              @endif
               <span class="hero-status-pill amber">
                 <i class="fa-regular fa-calendar-days"></i> {{ Carbon\Carbon::now('Asia/Jakarta')->translatedFormat('d F Y') }}
               </span>
@@ -1855,162 +1867,327 @@
         </div>
       </div>
 
-      <!-- 4 RICH COLORFUL KPI CARDS (Ref 2 + Ref 3 Style, Non-Keuangan) -->
-      <section class="rich-kpi-grid">
-        <!-- Card 1: Hero Emerald Card with Sparkline (Realisasi Penjualan 6 Bulan) -->
-        <article class="kpi-rich-card hero-emerald">
-          <div class="kpi-rich-top">
-            <span class="kpi-rich-label"><i class="fa-solid fa-chart-line"></i> Performa Penjualan (6 Bln)</span>
-            <span class="kpi-pill-badge" style="background:rgba(255,255,255,0.16);color:#ecfdf5">
-              {{ $bookingGrowth >= 0 ? '↗ +' : '↘ ' }}{{ $bookingGrowth }}% vs bln lalu
-            </span>
-          </div>
+      @if($isMarketingDashboard)
+        <!-- 4 PERSONAL MARKETING PERFORMANCE KPI CARDS -->
+        <section class="rich-kpi-grid">
+          <!-- Card 1: Total Konsumen Saya (All Time + Sparkline 6 Bln) -->
+          <article class="kpi-rich-card hero-emerald">
+            <div class="kpi-rich-top">
+              <span class="kpi-rich-label"><i class="fa-solid fa-users"></i> Total Konsumen Saya</span>
+              <span class="kpi-pill-badge" style="background:rgba(255,255,255,0.16);color:#ecfdf5">
+                {{ $bookingGrowth >= 0 ? '↗ +' : '↘ ' }}{{ $bookingGrowth }}% vs bln lalu
+              </span>
+            </div>
 
-          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+              <div>
+                <div class="kpi-rich-val">{{ $marketingPerformance['total_konsumen_all'] ?? 0 }} <small style="font-size:13px;font-weight:700;opacity:0.85">Konsumen</small></div>
+                <div class="kpi-sub-meta">Terverifikasi Total: <strong>{{ $marketingPerformance['total_verif_all'] ?? 0 }} Org</strong></div>
+              </div>
+              <div style="width:125px;height:48px;flex:0 0 auto">
+                <canvas id="sparklineBooking"></canvas>
+              </div>
+            </div>
+
             <div>
-              <div class="kpi-rich-val">{{ $bookingVsAkadChart['total_booking'] ?? 0 }} <small style="font-size:13px;font-weight:700;opacity:0.85">Booking</small></div>
-              <div class="kpi-sub-meta">Akad 6 bulan: <strong>{{ $bookingVsAkadChart['total_akad'] ?? 0 }} Unit</strong> (Konversi {{ $bookingVsAkadChart['conversion_pct'] ?? 0 }}%)</div>
+              <div class="kpi-mini-segbar">
+                <div style="width:{{ max(8, $marketingPerformance['pct_akad_all'] ?? 0) }}%;background:#34d399;border-radius:999px" title="Sudah Akad"></div>
+                <div style="width:{{ max(6, $marketingPerformance['pct_proses_all'] ?? 0) }}%;background:#fbbf24;border-radius:999px" title="Sedang Proses"></div>
+                <div style="width:{{ max(4, $marketingPerformance['pct_belum_verif_all'] ?? 0) }}%;background:#f87171;border-radius:999px" title="Belum Verifikasi"></div>
+              </div>
+              <div class="kpi-mini-row" style="margin-top:6px;font-size:10.5px;color:rgba(236,253,245,0.9)">
+                <span><span class="dot-ind" style="background:#34d399"></span>Akad {{ $marketingPerformance['sudah_akad_all'] ?? 0 }}</span>
+                <span><span class="dot-ind" style="background:#fbbf24"></span>Proses {{ $marketingPerformance['sedang_proses_all'] ?? 0 }}</span>
+                <span><span class="dot-ind" style="background:#f87171"></span>Hold {{ $marketingPerformance['belum_verif_all'] ?? 0 }}</span>
+              </div>
             </div>
-            <div style="width:125px;height:48px;flex:0 0 auto">
-              <canvas id="sparklineBooking"></canvas>
-            </div>
-          </div>
+          </article>
 
-          <div>
-            <div class="kpi-mini-segbar">
-              <div style="width:{{ max(8, $pctTerjualTotal) }}%;background:#34d399;border-radius:999px" title="Terjual {{ $pctTerjualTotal }}%"></div>
-              <div style="width:{{ max(6, $pctProsesTotal) }}%;background:#fbbf24;border-radius:999px" title="On Proses {{ $pctProsesTotal }}%"></div>
-              <div style="width:{{ max(6, $pctReadyTotal) }}%;background:#38bdf8;border-radius:999px" title="Ready {{ $pctReadyTotal }}%"></div>
+          <!-- Card 2: Booking Terverifikasi Saya (Periode Filter) -->
+          <a href="{{ route('beranda.detail-booking-terverifikasi', $bookingDetailParams) }}" class="kpi-rich-card accent-amber kpi-clickable" title="Klik untuk melihat data konsumen Anda & download">
+            <div class="kpi-rich-top">
+              <span class="kpi-rich-label"><i class="fa-solid fa-receipt text-warning"></i> Booking Saya</span>
+              <span class="kpi-pill-badge" style="background:#fef3c7;color:#b45309">Sesuai Filter</span>
             </div>
-            <div class="kpi-mini-row" style="margin-top:6px;font-size:10.5px;color:rgba(236,253,245,0.9)">
-              <span><span class="dot-ind" style="background:#34d399"></span>Terjual {{ $summaryMetrics['unit_terjual'] ?? 0 }}</span>
-              <span><span class="dot-ind" style="background:#fbbf24"></span>Proses {{ $unitProgressSummary['proses'] ?? 0 }}</span>
-              <span><span class="dot-ind" style="background:#38bdf8"></span>Ready {{ $summaryMetrics['unit_ready'] ?? 0 }}</span>
+            <div>
+              <div class="kpi-rich-val" style="color:#b45309">{{ $marketingPerformance['total_verif_periode'] ?? 0 }} <small style="font-size:13px;font-weight:700;color:#92400e">Konsumen</small></div>
+              <div class="kpi-sub-meta">{{ $summaryMetrics['label_periode'] ?? 'Bulan Ini' }}</div>
             </div>
-          </div>
-        </article>
+            <div style="margin-top:2px">
+              <div style="height:6px;background:#fef3c7;border-radius:999px;overflow:hidden;margin-bottom:6px">
+                <div style="width:{{ min(100, max(12, ($marketingPerformance['total_verif_periode'] ?? 0) * 6)) }}%;height:100%;background:linear-gradient(90deg,#f59e0b,#f97316);border-radius:999px"></div>
+              </div>
+              <div class="kpi-click-hint" style="margin-top:0">Lihat Detail &amp; Download <i class="fa-solid fa-arrow-right"></i></div>
+            </div>
+          </a>
 
-        <!-- Card 2: Booking Terverifikasi (Clickable Detail + Download) -->
-        <a href="{{ route('beranda.detail-booking-terverifikasi', $bookingDetailParams) }}" class="kpi-rich-card accent-amber kpi-clickable" title="Klik untuk melihat data lengkap & download">
-          <div class="kpi-rich-top">
-            <span class="kpi-rich-label"><i class="fa-solid fa-receipt text-warning"></i> Booking Terverifikasi</span>
-            <span class="kpi-pill-badge" style="background:#fef3c7;color:#b45309">Klik Detail</span>
-          </div>
-          <div>
-            <div class="kpi-rich-val" style="color:#b45309">{{ $summaryMetrics['booking_customer_bulan_ini'] ?? 0 }} <small style="font-size:13px;font-weight:700;color:#92400e">Customer</small></div>
-            <div class="kpi-sub-meta">{{ $summaryMetrics['label_periode'] ?? ($summaryMetrics['nama_bulan_ini'] ?? 'Bulan Ini') }}</div>
-          </div>
-          <div style="margin-top:2px">
-            <div style="height:6px;background:#fef3c7;border-radius:999px;overflow:hidden;margin-bottom:6px">
-              <div style="width:{{ min(100, max(12, ($summaryMetrics['booking_customer_bulan_ini'] ?? 0) * 3)) }}%;height:100%;background:linear-gradient(90deg,#f59e0b,#f97316);border-radius:999px"></div>
+          <!-- Card 3: Sedang On Proses (Personal) -->
+          <article class="kpi-rich-card accent-cyan">
+            <div class="kpi-rich-top">
+              <span class="kpi-rich-label"><i class="fa-solid fa-spinner" style="color:#0891b2"></i> Sedang On Proses</span>
+              <span class="kpi-pill-badge" style="background:#cffafe;color:#0e7490">{{ $marketingPerformance['pct_proses_all'] ?? 0 }}% Aktif</span>
             </div>
-            <div class="kpi-click-hint" style="margin-top:0">Lihat Detail &amp; Download <i class="fa-solid fa-arrow-right"></i></div>
-          </div>
-        </a>
-
-        <!-- Card 3: Unit Terjual & Realisasi -->
-        <article class="kpi-rich-card accent-indigo">
-          <div class="kpi-rich-top">
-            <span class="kpi-rich-label"><i class="fa-solid fa-house-circle-check" style="color:#7c3aed"></i> Unit Terjual</span>
-            <span class="kpi-pill-badge" style="background:#ede9fe;color:#6d28d9">{{ $pctTerjualTotal }}% Terjual</span>
-          </div>
-          <div>
-            <div class="kpi-rich-val" style="color:#4c1d95">{{ $summaryMetrics['unit_terjual'] ?? 0 }} <small style="font-size:13px;font-weight:700;color:#6d28d9">Unit</small></div>
-            <div class="kpi-sub-meta">Dari total <strong>{{ $summaryMetrics['total_unit'] ?? 0 }} unit</strong> kapasitas siteplan</div>
-          </div>
-          <div class="kpi-mini-list">
-            <div style="height:7px;background:#ede9fe;border-radius:999px;overflow:hidden;margin-bottom:3px">
-              <div style="width:{{ $pctTerjualTotal }}%;height:100%;background:linear-gradient(90deg,#7c3aed,#ec4899);border-radius:999px"></div>
+            <div>
+              <div class="kpi-rich-val" style="color:#0e7490">{{ $marketingPerformance['sedang_proses_all'] ?? 0 }} <small style="font-size:13px;font-weight:700;color:#0891b2">Konsumen</small></div>
+              <div class="kpi-sub-meta">Masuk di {{ $summaryMetrics['label_periode'] ?? 'Periode' }}: <strong>{{ $marketingPerformance['sedang_proses_periode'] ?? 0 }} Org</strong></div>
             </div>
-            <div class="kpi-mini-row">
-              <span style="color:#64748b"><span class="dot-ind" style="background:#7c3aed"></span>Akad ({{ $summaryMetrics['label_periode'] ?? 'Periode' }})</span>
-              <strong style="color:#6d28d9">{{ $pipelineCounts['akad'] ?? 0 }} Unit</strong>
-            </div>
-          </div>
-        </article>
-
-        <!-- Card 4: Unit Siap Dijual (Ready Stok per Project) -->
-        <article class="kpi-rich-card accent-cyan">
-          <div class="kpi-rich-top">
-            <span class="kpi-rich-label"><i class="fa-solid fa-cubes" style="color:#0891b2"></i> Siap Dijual (Ready)</span>
-            <span class="kpi-pill-badge" style="background:#cffafe;color:#0e7490">{{ $pctReadyTotal }}% Sisa</span>
-          </div>
-          <div>
-            <div class="kpi-rich-val" style="color:#0e7490">{{ $summaryMetrics['unit_ready'] ?? 0 }} <small style="font-size:13px;font-weight:700;color:#0891b2">Unit</small></div>
-            <div class="kpi-sub-meta">Siap dipasarkan di {{ $summaryMetrics['jumlah_project'] ?? 0 }} lokasi</div>
-          </div>
-          <div class="kpi-mini-list">
-            @foreach(collect($unitProgressSummary['project_stocks'] ?? [])->take(3) as $ps)
+            <div class="kpi-mini-list">
               <div class="kpi-mini-row">
-                <span style="color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $ps['nama'] }}</span>
-                <strong style="color:#0f172a">{{ $ps['ready'] }} unit</strong>
+                <span style="color:#64748b"><span class="dot-ind" style="background:#0284c7"></span>Pemberkasan / Admin</span>
+                <strong style="color:#0f172a">{{ ($pipelineCounts['marketing'] ?? 0) + ($pipelineCounts['sppr'] ?? 0) }} Org</strong>
               </div>
-            @endforeach
-          </div>
-        </article>
-      </section>
-
-      <!-- FULL-WIDTH UNIT & PROGRESS STRIP (Ref 2 Style) -->
-      <section class="unit-progress-strip">
-        <div class="strip-header">
-          <div style="display:flex;align-items:center;gap:8px">
-            <i class="fa-solid fa-layer-group text-success"></i>
-            <strong style="font-size:14.5px;color:#0f172a">Progres Ketersediaan &amp; Realisasi Unit Perumahan</strong>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span class="hero-status-pill" style="background:#ffe4e6;color:#e11d48;border:1px solid #fecdd3">
-              {{ $pipelineCounts['booking'] ?? 0 }} Booking Belum Verif
-            </span>
-            <span class="hero-status-pill amber">
-              {{ $pipelineCounts['acc_bank'] ?? 0 }} SP3K Terbit
-            </span>
-            <span class="hero-status-pill emerald">
-              {{ $summaryMetrics['jumlah_project'] ?? 0 }} Perumahan Aktif
-            </span>
-          </div>
-        </div>
-
-        <div class="strip-grid">
-          <div>
-            <div class="strip-stats-row">
-              <div>
-                <div class="strip-stat-num">{{ $unitProgressSummary['total_unit'] ?? ($summaryMetrics['total_unit'] ?? 0) }}</div>
-                <div class="strip-stat-lbl">Total Unit</div>
-              </div>
-              <div>
-                <div class="strip-stat-num" style="color:#059669">{{ $unitProgressSummary['terjual'] ?? 0 }}</div>
-                <div class="strip-stat-lbl"><span class="dot-ind" style="background:#10b981"></span>Terjual ({{ $pctTerjualTotal }}%)</div>
-              </div>
-              <div>
-                <div class="strip-stat-num" style="color:#d97706">{{ $unitProgressSummary['proses'] ?? 0 }}</div>
-                <div class="strip-stat-lbl"><span class="dot-ind" style="background:#f59e0b"></span>On Proses ({{ $pctProsesTotal }}%)</div>
-              </div>
-              <div>
-                <div class="strip-stat-num" style="color:#0284c7">{{ $unitProgressSummary['ready'] ?? 0 }}</div>
-                <div class="strip-stat-lbl"><span class="dot-ind" style="background:#0ea5e9"></span>Ready Stok ({{ $pctReadyTotal }}%)</div>
+              <div class="kpi-mini-row">
+                <span style="color:#64748b"><span class="dot-ind" style="background:#10b981"></span>Proses Bank / SP3K</span>
+                <strong style="color:#0f172a">{{ ($pipelineCounts['wawancara'] ?? 0) + ($pipelineCounts['acc_bank'] ?? 0) }} Org</strong>
               </div>
             </div>
+          </article>
 
-            <div class="strip-stacked-bar">
-              <div style="width:{{ $pctTerjualTotal }}%;background:linear-gradient(90deg,#10b981,#059669);border-radius:999px" title="Terjual {{ $pctTerjualTotal }}%"></div>
-              <div style="width:{{ $pctProsesTotal }}%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px" title="On Proses {{ $pctProsesTotal }}%"></div>
-              <div style="width:{{ $pctReadyTotal }}%;background:linear-gradient(90deg,#38bdf8,#0284c7);border-radius:999px" title="Ready {{ $pctReadyTotal }}%"></div>
+          <!-- Card 4: Sudah Akad / Closing (Periode & Total) -->
+          <article class="kpi-rich-card accent-indigo">
+            <div class="kpi-rich-top">
+              <span class="kpi-rich-label"><i class="fa-solid fa-house-circle-check" style="color:#7c3aed"></i> Sudah Akad / Closing</span>
+              <span class="kpi-pill-badge" style="background:#ede9fe;color:#6d28d9">{{ $marketingPerformance['pct_akad_all'] ?? 0 }}% Closing</span>
+            </div>
+            <div>
+              <div class="kpi-rich-val" style="color:#4c1d95">{{ $marketingPerformance['sudah_akad_all'] ?? 0 }} <small style="font-size:13px;font-weight:700;color:#6d28d9">Total Akad</small></div>
+              <div class="kpi-sub-meta">Pada {{ $summaryMetrics['label_periode'] ?? 'Periode' }}: <strong style="color:#6d28d9">{{ $marketingPerformance['sudah_akad_periode'] ?? 0 }} Akad</strong></div>
+            </div>
+            <div class="kpi-mini-list">
+              <div style="height:7px;background:#ede9fe;border-radius:999px;overflow:hidden;margin-bottom:3px">
+                <div style="width:{{ $marketingPerformance['pct_akad_all'] ?? 0 }}%;height:100%;background:linear-gradient(90deg,#7c3aed,#ec4899);border-radius:999px"></div>
+              </div>
+              <div class="kpi-mini-row">
+                <span style="color:#64748b"><span class="dot-ind" style="background:#7c3aed"></span>Akad 6 Bln Terakhir</span>
+                <strong style="color:#6d28d9">{{ $bookingVsAkadChart['total_akad'] ?? 0 }} Unit</strong>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- PERSONAL MARKETING PROGRESS STRIP -->
+        <section class="unit-progress-strip">
+          <div class="strip-header">
+            <div style="display:flex;align-items:center;gap:8px">
+              <i class="fa-solid fa-user-check text-success"></i>
+              <strong style="font-size:14.5px;color:#0f172a">Ringkasan Kinerja Konsumen Saya &middot; {{ $marketingScope['nama'] ?? $userDisplayName }}</strong>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="hero-status-pill" style="background:#ffe4e6;color:#e11d48;border:1px solid #fecdd3">
+                {{ $marketingPerformance['belum_verif_all'] ?? 0 }} Belum Verifikasi
+              </span>
+              <span class="hero-status-pill amber">
+                {{ $pipelineCounts['acc_bank'] ?? 0 }} SP3K Siap Akad
+              </span>
+              <span class="hero-status-pill emerald">
+                Konversi Akad: {{ $marketingPerformance['pct_akad_all'] ?? 0 }}%
+              </span>
             </div>
           </div>
 
-          <div class="strip-stock-cards">
-            @foreach(collect($unitProgressSummary['project_stocks'] ?? [])->take(3) as $ps)
-              <div class="strip-proj-row">
-                <span style="min-width:125px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $ps['nama'] }}</span>
-                <div style="flex:1;height:8px;background:#f1f5f9;border-radius:999px;overflow:hidden">
-                  <div style="width:{{ $ps['persentase_terjual'] }}%;height:100%;background:linear-gradient(90deg,#10b981,#06b6d4);border-radius:999px"></div>
+          <div class="strip-grid">
+            <div>
+              <div class="strip-stats-row">
+                <div>
+                  <div class="strip-stat-num">{{ $marketingPerformance['total_konsumen_all'] ?? 0 }}</div>
+                  <div class="strip-stat-lbl">Total Konsumen</div>
                 </div>
-                <span style="min-width:44px;text-align:right;font-weight:800;color:#059669">{{ $ps['persentase_terjual'] }}%</span>
+                <div>
+                  <div class="strip-stat-num" style="color:#059669">{{ $marketingPerformance['sudah_akad_all'] ?? 0 }}</div>
+                  <div class="strip-stat-lbl"><span class="dot-ind" style="background:#10b981"></span>Sudah Akad ({{ $marketingPerformance['pct_akad_all'] ?? 0 }}%)</div>
+                </div>
+                <div>
+                  <div class="strip-stat-num" style="color:#d97706">{{ $marketingPerformance['sedang_proses_all'] ?? 0 }}</div>
+                  <div class="strip-stat-lbl"><span class="dot-ind" style="background:#f59e0b"></span>Sedang Proses ({{ $marketingPerformance['pct_proses_all'] ?? 0 }}%)</div>
+                </div>
+                <div>
+                  <div class="strip-stat-num" style="color:#e11d48">{{ $marketingPerformance['belum_verif_all'] ?? 0 }}</div>
+                  <div class="strip-stat-lbl"><span class="dot-ind" style="background:#f43f5e"></span>Belum Verif ({{ $marketingPerformance['pct_belum_verif_all'] ?? 0 }}%)</div>
+                </div>
               </div>
-            @endforeach
+
+              <div class="strip-stacked-bar">
+                <div style="width:{{ $marketingPerformance['pct_akad_all'] ?? 0 }}%;background:linear-gradient(90deg,#10b981,#059669);border-radius:999px" title="Sudah Akad"></div>
+                <div style="width:{{ $marketingPerformance['pct_proses_all'] ?? 0 }}%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px" title="Sedang Proses"></div>
+                <div style="width:{{ $marketingPerformance['pct_belum_verif_all'] ?? 0 }}%;background:linear-gradient(90deg,#f43f5e,#fb7185);border-radius:999px" title="Belum Verif"></div>
+              </div>
+            </div>
+
+            <div class="strip-stock-cards">
+              @foreach($projectStats as $pStat)
+                <div class="strip-proj-row">
+                  <span style="min-width:125px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $pStat['kode'] ?: $pStat['nama'] }}</span>
+                  <div style="flex:1;height:8px;background:#f1f5f9;border-radius:999px;overflow:hidden">
+                    @php
+                      $mktProjTotal = max(1, ($pStat['terjual'] + $pStat['booking'] + $pStat['marketing'] + $pStat['sppr'] + $pStat['wawancara'] + $pStat['acc_bank'] + $pStat['ppjb']));
+                      $mktProjPct = round(($pStat['terjual'] / $mktProjTotal) * 100);
+                    @endphp
+                    <div style="width:{{ $mktProjPct }}%;height:100%;background:linear-gradient(90deg,#10b981,#06b6d4);border-radius:999px"></div>
+                  </div>
+                  <span style="min-width:70px;text-align:right;font-weight:800;color:#059669">{{ $pStat['terjual'] }} Akad</span>
+                </div>
+              @endforeach
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      @else
+        <!-- 4 RICH COLORFUL KPI CARDS (Ref 2 + Ref 3 Style, Non-Keuangan) -->
+        <section class="rich-kpi-grid">
+          <!-- Card 1: Hero Emerald Card with Sparkline (Realisasi Penjualan 6 Bulan) -->
+          <article class="kpi-rich-card hero-emerald">
+            <div class="kpi-rich-top">
+              <span class="kpi-rich-label"><i class="fa-solid fa-chart-line"></i> Performa Penjualan (6 Bln)</span>
+              <span class="kpi-pill-badge" style="background:rgba(255,255,255,0.16);color:#ecfdf5">
+                {{ $bookingGrowth >= 0 ? '↗ +' : '↘ ' }}{{ $bookingGrowth }}% vs bln lalu
+              </span>
+            </div>
+
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+              <div>
+                <div class="kpi-rich-val">{{ $bookingVsAkadChart['total_booking'] ?? 0 }} <small style="font-size:13px;font-weight:700;opacity:0.85">Booking</small></div>
+                <div class="kpi-sub-meta">Akad 6 bulan: <strong>{{ $bookingVsAkadChart['total_akad'] ?? 0 }} Unit</strong> (Konversi {{ $bookingVsAkadChart['conversion_pct'] ?? 0 }}%)</div>
+              </div>
+              <div style="width:125px;height:48px;flex:0 0 auto">
+                <canvas id="sparklineBooking"></canvas>
+              </div>
+            </div>
+
+            <div>
+              <div class="kpi-mini-segbar">
+                <div style="width:{{ max(8, $pctTerjualTotal) }}%;background:#34d399;border-radius:999px" title="Terjual {{ $pctTerjualTotal }}%"></div>
+                <div style="width:{{ max(6, $pctProsesTotal) }}%;background:#fbbf24;border-radius:999px" title="On Proses {{ $pctProsesTotal }}%"></div>
+                <div style="width:{{ max(6, $pctReadyTotal) }}%;background:#38bdf8;border-radius:999px" title="Ready {{ $pctReadyTotal }}%"></div>
+              </div>
+              <div class="kpi-mini-row" style="margin-top:6px;font-size:10.5px;color:rgba(236,253,245,0.9)">
+                <span><span class="dot-ind" style="background:#34d399"></span>Terjual {{ $summaryMetrics['unit_terjual'] ?? 0 }}</span>
+                <span><span class="dot-ind" style="background:#fbbf24"></span>Proses {{ $unitProgressSummary['proses'] ?? 0 }}</span>
+                <span><span class="dot-ind" style="background:#38bdf8"></span>Ready {{ $summaryMetrics['unit_ready'] ?? 0 }}</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Booking Terverifikasi (Clickable Detail + Download) -->
+          <a href="{{ route('beranda.detail-booking-terverifikasi', $bookingDetailParams) }}" class="kpi-rich-card accent-amber kpi-clickable" title="Klik untuk melihat data lengkap & download">
+            <div class="kpi-rich-top">
+              <span class="kpi-rich-label"><i class="fa-solid fa-receipt text-warning"></i> Booking Terverifikasi</span>
+              <span class="kpi-pill-badge" style="background:#fef3c7;color:#b45309">Klik Detail</span>
+            </div>
+            <div>
+              <div class="kpi-rich-val" style="color:#b45309">{{ $summaryMetrics['booking_customer_bulan_ini'] ?? 0 }} <small style="font-size:13px;font-weight:700;color:#92400e">Customer</small></div>
+              <div class="kpi-sub-meta">{{ $summaryMetrics['label_periode'] ?? ($summaryMetrics['nama_bulan_ini'] ?? 'Bulan Ini') }}</div>
+            </div>
+            <div style="margin-top:2px">
+              <div style="height:6px;background:#fef3c7;border-radius:999px;overflow:hidden;margin-bottom:6px">
+                <div style="width:{{ min(100, max(12, ($summaryMetrics['booking_customer_bulan_ini'] ?? 0) * 3)) }}%;height:100%;background:linear-gradient(90deg,#f59e0b,#f97316);border-radius:999px"></div>
+              </div>
+              <div class="kpi-click-hint" style="margin-top:0">Lihat Detail &amp; Download <i class="fa-solid fa-arrow-right"></i></div>
+            </div>
+          </a>
+
+          <!-- Card 3: Unit Terjual & Realisasi -->
+          <article class="kpi-rich-card accent-indigo">
+            <div class="kpi-rich-top">
+              <span class="kpi-rich-label"><i class="fa-solid fa-house-circle-check" style="color:#7c3aed"></i> Unit Terjual</span>
+              <span class="kpi-pill-badge" style="background:#ede9fe;color:#6d28d9">{{ $pctTerjualTotal }}% Terjual</span>
+            </div>
+            <div>
+              <div class="kpi-rich-val" style="color:#4c1d95">{{ $summaryMetrics['unit_terjual'] ?? 0 }} <small style="font-size:13px;font-weight:700;color:#6d28d9">Unit</small></div>
+              <div class="kpi-sub-meta">Dari total <strong>{{ $summaryMetrics['total_unit'] ?? 0 }} unit</strong> kapasitas siteplan</div>
+            </div>
+            <div class="kpi-mini-list">
+              <div style="height:7px;background:#ede9fe;border-radius:999px;overflow:hidden;margin-bottom:3px">
+                <div style="width:{{ $pctTerjualTotal }}%;height:100%;background:linear-gradient(90deg,#7c3aed,#ec4899);border-radius:999px"></div>
+              </div>
+              <div class="kpi-mini-row">
+                <span style="color:#64748b"><span class="dot-ind" style="background:#7c3aed"></span>Akad ({{ $summaryMetrics['label_periode'] ?? 'Periode' }})</span>
+                <strong style="color:#6d28d9">{{ $pipelineCounts['akad'] ?? 0 }} Unit</strong>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: Unit Siap Dijual (Ready Stok per Project) -->
+          <article class="kpi-rich-card accent-cyan">
+            <div class="kpi-rich-top">
+              <span class="kpi-rich-label"><i class="fa-solid fa-cubes" style="color:#0891b2"></i> Siap Dijual (Ready)</span>
+              <span class="kpi-pill-badge" style="background:#cffafe;color:#0e7490">{{ $pctReadyTotal }}% Sisa</span>
+            </div>
+            <div>
+              <div class="kpi-rich-val" style="color:#0e7490">{{ $summaryMetrics['unit_ready'] ?? 0 }} <small style="font-size:13px;font-weight:700;color:#0891b2">Unit</small></div>
+              <div class="kpi-sub-meta">Siap dipasarkan di {{ $summaryMetrics['jumlah_project'] ?? 0 }} lokasi</div>
+            </div>
+            <div class="kpi-mini-list">
+              @foreach(collect($unitProgressSummary['project_stocks'] ?? [])->take(3) as $ps)
+                <div class="kpi-mini-row">
+                  <span style="color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $ps['nama'] }}</span>
+                  <strong style="color:#0f172a">{{ $ps['ready'] }} unit</strong>
+                </div>
+              @endforeach
+            </div>
+          </article>
+        </section>
+
+        <!-- FULL-WIDTH UNIT & PROGRESS STRIP (Ref 2 Style) -->
+        <section class="unit-progress-strip">
+          <div class="strip-header">
+            <div style="display:flex;align-items:center;gap:8px">
+              <i class="fa-solid fa-layer-group text-success"></i>
+              <strong style="font-size:14.5px;color:#0f172a">Progres Ketersediaan &amp; Realisasi Unit Perumahan</strong>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="hero-status-pill" style="background:#ffe4e6;color:#e11d48;border:1px solid #fecdd3">
+                {{ $pipelineCounts['booking'] ?? 0 }} Booking Belum Verif
+              </span>
+              <span class="hero-status-pill amber">
+                {{ $pipelineCounts['acc_bank'] ?? 0 }} SP3K Terbit
+              </span>
+              <span class="hero-status-pill emerald">
+                {{ $summaryMetrics['jumlah_project'] ?? 0 }} Perumahan Aktif
+              </span>
+            </div>
+          </div>
+
+          <div class="strip-grid">
+            <div>
+              <div class="strip-stats-row">
+                <div>
+                  <div class="strip-stat-num">{{ $unitProgressSummary['total_unit'] ?? ($summaryMetrics['total_unit'] ?? 0) }}</div>
+                  <div class="strip-stat-lbl">Total Unit</div>
+                </div>
+                <div>
+                  <div class="strip-stat-num" style="color:#059669">{{ $unitProgressSummary['terjual'] ?? 0 }}</div>
+                  <div class="strip-stat-lbl"><span class="dot-ind" style="background:#10b981"></span>Terjual ({{ $pctTerjualTotal }}%)</div>
+                </div>
+                <div>
+                  <div class="strip-stat-num" style="color:#d97706">{{ $unitProgressSummary['proses'] ?? 0 }}</div>
+                  <div class="strip-stat-lbl"><span class="dot-ind" style="background:#f59e0b"></span>On Proses ({{ $pctProsesTotal }}%)</div>
+                </div>
+                <div>
+                  <div class="strip-stat-num" style="color:#0284c7">{{ $unitProgressSummary['ready'] ?? 0 }}</div>
+                  <div class="strip-stat-lbl"><span class="dot-ind" style="background:#0ea5e9"></span>Ready Stok ({{ $pctReadyTotal }}%)</div>
+                </div>
+              </div>
+
+              <div class="strip-stacked-bar">
+                <div style="width:{{ $pctTerjualTotal }}%;background:linear-gradient(90deg,#10b981,#059669);border-radius:999px" title="Terjual {{ $pctTerjualTotal }}%"></div>
+                <div style="width:{{ $pctProsesTotal }}%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px" title="On Proses {{ $pctProsesTotal }}%"></div>
+                <div style="width:{{ $pctReadyTotal }}%;background:linear-gradient(90deg,#38bdf8,#0284c7);border-radius:999px" title="Ready {{ $pctReadyTotal }}%"></div>
+              </div>
+            </div>
+
+            <div class="strip-stock-cards">
+              @foreach(collect($unitProgressSummary['project_stocks'] ?? [])->take(3) as $ps)
+                <div class="strip-proj-row">
+                  <span style="min-width:125px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $ps['nama'] }}</span>
+                  <div style="flex:1;height:8px;background:#f1f5f9;border-radius:999px;overflow:hidden">
+                    <div style="width:{{ $ps['persentase_terjual'] }}%;height:100%;background:linear-gradient(90deg,#10b981,#06b6d4);border-radius:999px"></div>
+                  </div>
+                  <span style="min-width:44px;text-align:right;font-weight:800;color:#059669">{{ $ps['persentase_terjual'] }}%</span>
+                </div>
+              @endforeach
+            </div>
+          </div>
+        </section>
+      @endif
 
       <!-- BENTO ROW 1: BOOKING VS AKAD + KOMPOSISI PIPELINE + TINDAK LANJUT (Ref 2 Style) -->
       <section class="bento-3col">
@@ -2110,30 +2287,57 @@
             </div>
 
             <div class="quick-actions-grid">
-              <a href="{{ $isKomersilPortal ? route('booking.komersil') : route('booking.subsidi') }}" target="_blank" class="qa-tile">
-                <div class="qa-tile-icon" style="background:linear-gradient(135deg,#3b82f6,#6366f1)"><i class="fa-solid fa-plus"></i></div>
-                <span>Input Booking</span>
-              </a>
-              <a href="{{ route('siteplan-penjualan.index') }}" class="qa-tile">
-                <div class="qa-tile-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fa-solid fa-map"></i></div>
-                <span>Siteplan Unit</span>
-              </a>
-              <a href="{{ route('proses-admin.index') }}" class="qa-tile">
-                <div class="qa-tile-icon" style="background:linear-gradient(135deg,#06b6d4,#0284c7)"><i class="fa-solid fa-file-signature"></i></div>
-                <span>Proses Admin</span>
-              </a>
-              <a href="{{ route('proses-bank.index') }}" class="qa-tile">
-                <div class="qa-tile-icon" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)"><i class="fa-solid fa-building-columns"></i></div>
-                <span>Proses Bank</span>
-              </a>
-              <a href="{{ route('sp3k.index') }}" class="qa-tile">
-                <div class="qa-tile-icon" style="background:linear-gradient(135deg,#f59e0b,#ea580c)"><i class="fa-solid fa-file-circle-check"></i></div>
-                <span>SP3K Terbit</span>
-              </a>
-              <a href="{{ route('customer.index') }}" class="qa-tile">
-                <div class="qa-tile-icon" style="background:linear-gradient(135deg,#f43f5e,#db2777)"><i class="fa-solid fa-users"></i></div>
-                <span>Data Customer</span>
-              </a>
+              @if($isMarketingDashboard)
+                <a href="{{ $isKomersilPortal ? route('booking.komersil') : route('booking.subsidi') }}" target="_blank" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#3b82f6,#6366f1)"><i class="fa-solid fa-plus"></i></div>
+                  <span>Input Booking</span>
+                </a>
+                <a href="{{ route('siteplan-penjualan.index') }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fa-solid fa-map"></i></div>
+                  <span>Siteplan Unit</span>
+                </a>
+                <a href="{{ route('customer.index', ['id_marketing' => $scopedMktId]) }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#06b6d4,#0284c7)"><i class="fa-solid fa-users"></i></div>
+                  <span>Konsumen Saya</span>
+                </a>
+                <a href="{{ route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 11]) }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#f59e0b,#ea580c)"><i class="fa-solid fa-folder-open"></i></div>
+                  <span>Pemberkasan</span>
+                </a>
+                <a href="{{ route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 3]) }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)"><i class="fa-solid fa-handshake"></i></div>
+                  <span>Sudah Akad</span>
+                </a>
+                <a href="{{ route('beranda.index', ['periode' => 'semua']) }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#f43f5e,#db2777)"><i class="fa-solid fa-layer-group"></i></div>
+                  <span>Total Semua</span>
+                </a>
+              @else
+                <a href="{{ $isKomersilPortal ? route('booking.komersil') : route('booking.subsidi') }}" target="_blank" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#3b82f6,#6366f1)"><i class="fa-solid fa-plus"></i></div>
+                  <span>Input Booking</span>
+                </a>
+                <a href="{{ route('siteplan-penjualan.index') }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fa-solid fa-map"></i></div>
+                  <span>Siteplan Unit</span>
+                </a>
+                <a href="{{ route('proses-admin.index') }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#06b6d4,#0284c7)"><i class="fa-solid fa-file-signature"></i></div>
+                  <span>Proses Admin</span>
+                </a>
+                <a href="{{ route('proses-bank.index') }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)"><i class="fa-solid fa-building-columns"></i></div>
+                  <span>Proses Bank</span>
+                </a>
+                <a href="{{ route('sp3k.index') }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#f59e0b,#ea580c)"><i class="fa-solid fa-file-circle-check"></i></div>
+                  <span>SP3K Terbit</span>
+                </a>
+                <a href="{{ route('customer.index') }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#f43f5e,#db2777)"><i class="fa-solid fa-users"></i></div>
+                  <span>Data Customer</span>
+                </a>
+              @endif
             </div>
           </div>
 
@@ -2175,76 +2379,76 @@
           @endphp
 
           <div class="pipeline-track">
-            <a class="pipeline-node p-booking" href="{{ route('pengajuan-hold.index') }}">
+            <a class="pipeline-node p-booking" href="{{ $isMarketingDashboard ? route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 2]) : route('pengajuan-hold.index') }}">
               <div class="pipeline-node-top">
                 <h3>Booking Belum di Verifikasi</h3>
                 <span class="pipeline-dot"></span>
               </div>
               <div class="count-display">{{ $pipelineCounts['booking'] ?? 0 }}</div>
-              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+              <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <a class="pipeline-node p-marketing" href="{{ route('customer.index', ['id_status_progres' => 11]) }}">
+            <a class="pipeline-node p-marketing" href="{{ route('customer.index', array_filter(['id_status_progres' => 11, 'id_marketing' => $scopedMktId])) }}">
               <div class="pipeline-node-top">
                 <h3>Pemberkasan Marketing</h3>
                 <span class="pipeline-dot"></span>
               </div>
               <div class="count-display">{{ $pipelineCounts['marketing'] ?? 0 }}</div>
-              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+              <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <a class="pipeline-node p-admin" href="{{ route('proses-admin.index') }}">
+            <a class="pipeline-node p-admin" href="{{ $isMarketingDashboard ? route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 10]) : route('proses-admin.index') }}">
               <div class="pipeline-node-top">
                 <h3>Proses Admin</h3>
                 <span class="pipeline-dot"></span>
               </div>
               <div class="count-display">{{ $pipelineCounts['sppr'] ?? 0 }}</div>
-              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+              <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <a class="pipeline-node p-bank" href="{{ route('proses-bank.index') }}">
+            <a class="pipeline-node p-bank" href="{{ $isMarketingDashboard ? route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 7]) : route('proses-bank.index') }}">
               <div class="pipeline-node-top">
                 <h3>Proses Bank</h3>
                 <span class="pipeline-dot"></span>
               </div>
               <div class="count-display">{{ $pipelineCounts['wawancara'] ?? 0 }}</div>
-              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+              <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <a class="pipeline-node p-sp3k" href="{{ route('sp3k.index') }}">
+            <a class="pipeline-node p-sp3k" href="{{ $isMarketingDashboard ? route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 4]) : route('sp3k.index') }}">
               <div class="pipeline-node-top">
                 <h3>SP3K Terbit</h3>
                 <span class="pipeline-dot"></span>
               </div>
               <div class="count-display">{{ $pipelineCounts['acc_bank'] ?? 0 }}</div>
-              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+              <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <a class="pipeline-node p-ppjb" href="{{ route('ppjb.index') }}">
+            <a class="pipeline-node p-ppjb" href="{{ $isMarketingDashboard ? route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 6]) : route('ppjb.index') }}">
               <div class="pipeline-node-top">
                 <h3>PPJB <small style="font-size: 10px; font-weight: 500; color: #94a3b8;">(Opsional)</small></h3>
                 <span class="pipeline-dot"></span>
               </div>
               <div class="count-display">{{ $pipelineCounts['ppjb'] ?? 0 }}</div>
-              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+              <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <a class="pipeline-node p-akad" href="{{ route('akad.index', $akadUrlParams) }}">
+            <a class="pipeline-node p-akad" href="{{ $isMarketingDashboard ? route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 3]) : route('akad.index', $akadUrlParams) }}">
               <div class="pipeline-node-top">
                 <h3>Akad Kredit <small style="font-size: 10px; font-weight: 500; color: #7c3aed;">{{ ($currentPeriodeFilter === 'semua') ? 'Semua' : ($summaryMetrics['label_periode'] ?? 'Periode') }}</small></h3>
                 <span class="pipeline-dot"></span>
               </div>
               <div class="count-display">{{ $pipelineCounts['akad'] ?? 0 }}</div>
-              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+              <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <a class="pipeline-node p-bast" href="{{ route('bast.index') }}">
+            <a class="pipeline-node p-bast" href="{{ $isMarketingDashboard ? route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 5]) : route('bast.index') }}">
               <div class="pipeline-node-top">
                 <h3>BAST</h3>
                 <span class="pipeline-dot"></span>
               </div>
               <div class="count-display">{{ $pipelineCounts['bast'] ?? 0 }}</div>
-              <span class="pipeline-action-link">Buka Menu <i class="fa-solid fa-arrow-right"></i></span>
+              <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
           </div>
         </div>
@@ -2291,15 +2495,15 @@
                         </div>
                       </div>
                     </td>
-                    <td><a href="{{ route('customer.index', ['id_lokasi' => $project['id'], 'id_status_progres' => 2]) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#e11d48">{{ $project['booking'] }}</span></a></td>
-                    <td><a href="{{ route('customer.index', ['id_lokasi' => $project['id'], 'id_status_progres' => 11]) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#0284c7">{{ $project['marketing'] }}</span></a></td>
-                    <td><a href="{{ route('customer.index', ['id_lokasi' => $project['id'], 'id_status_progres' => 10]) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#0891b2">{{ $project['sppr'] }}</span></a></td>
-                    <td><a href="{{ route('customer.index', ['id_lokasi' => $project['id'], 'id_status_progres' => 7]) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#059669">{{ $project['wawancara'] }}</span></a></td>
-                    <td><a href="{{ route('customer.index', ['id_lokasi' => $project['id'], 'id_status_progres' => 4]) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#d97706">{{ $project['acc_bank'] }}</span></a></td>
-                    <td><a href="{{ route('customer.index', ['id_lokasi' => $project['id'], 'id_status_progres' => 6]) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#db2777">{{ $project['ppjb'] }}</span></a></td>
-                    <td><a href="{{ route('customer.index', ['id_lokasi' => $project['id'], 'id_status_progres' => 3]) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#6d28d9">{{ $project['akad'] }}</span></a></td>
-                    <td><a href="{{ route('customer.index', ['id_lokasi' => $project['id'], 'id_status_progres' => 5]) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#1d4ed8">{{ $project['bast'] }}</span></a></td>
-                    <td style="background:#f8fafc"><a href="{{ route('customer.index', ['id_lokasi' => $project['id']]) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#0f172a;font-size:16px">{{ $project['terjual'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 2, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#e11d48">{{ $project['booking'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 11, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#0284c7">{{ $project['marketing'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 10, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#0891b2">{{ $project['sppr'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 7, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#059669">{{ $project['wawancara'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 4, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#d97706">{{ $project['acc_bank'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 6, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#db2777">{{ $project['ppjb'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 3, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#6d28d9">{{ $project['akad'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 5, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#1d4ed8">{{ $project['bast'] }}</span></a></td>
+                    <td style="background:#f8fafc"><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#0f172a;font-size:16px">{{ $project['terjual'] }}</span></a></td>
                   </tr>
                 @empty
                   <tr>
@@ -2325,6 +2529,7 @@
         </div>
       </section>
 
+      @if(!$isMarketingDashboard)
       <!-- RESUME TIAP PROYEK (Executive Project Resume) -->
       <section class="panel">
         <div class="panel-body">
@@ -2436,8 +2641,9 @@
           @endforeach
         </div>
       </section>
+      @endif
 
-      <!-- BOTTOM GRID: GRAFIK PENJUALAN BULANAN & LEADERBOARD MARKETING -->
+      <!-- BOTTOM GRID: GRAFIK PENJUALAN BULANAN & LEADERBOARD / KONSUMEN SAYA -->
       <section class="bottom-grid-2col">
         <!-- Grafik Penjualan Bulanan -->
         <article class="panel" style="margin-bottom:0">
@@ -2473,6 +2679,53 @@
           </div>
         </article>
 
+        @if($isMarketingDashboard)
+          <!-- Daftar Konsumen Saya (Khusus Role Marketing - Tanpa Data Marketing Lain) -->
+          <article class="panel" style="margin-bottom:0">
+            <div class="panel-body">
+              <div class="section-head" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                <div>
+                  <h2 style="margin:0"><i class="fa-solid fa-address-book text-success"></i> Daftar Konsumen Saya</h2>
+                  <span style="font-size:11px;color:#64748b">Periode: <strong>{{ $summaryMetrics['label_periode'] ?? 'Bulan Ini' }}</strong> ({{ count($marketingPerformance['konsumen_list'] ?? []) }} data)</span>
+                </div>
+                <div class="btn-group btn-group-sm" role="group" style="background:#f1f5f9;padding:2px;border-radius:8px">
+                  <button type="button" class="btn btn-sm font-weight-bold btn-primary mkt-cust-tab" data-filter="all" style="border-radius:6px;font-size:11px;padding:4px 9px">Semua</button>
+                  <button type="button" class="btn btn-sm font-weight-bold btn-light mkt-cust-tab" data-filter="proses" style="border-radius:6px;font-size:11px;padding:4px 9px;color:#64748b">Proses</button>
+                  <button type="button" class="btn btn-sm font-weight-bold btn-light mkt-cust-tab" data-filter="akad" style="border-radius:6px;font-size:11px;padding:4px 9px;color:#64748b">Akad</button>
+                  <button type="button" class="btn btn-sm font-weight-bold btn-light mkt-cust-tab" data-filter="belum_verif" style="border-radius:6px;font-size:11px;padding:4px 9px;color:#64748b">Hold</button>
+                </div>
+              </div>
+
+              <div class="marketing-list" id="myMarketingCustomersList" style="max-height:330px">
+                @forelse($marketingPerformance['konsumen_list'] ?? [] as $mc)
+                  <div class="marketing-item my-cust-row" data-group="{{ $mc['status_group'] }}" style="justify-content:space-between">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
+                      <span class="user-avatar-initials" style="width:34px;height:34px;font-size:12px">{{ strtoupper(substr($mc['nama'], 0, 1)) }}</span>
+                      <div style="min-width:0">
+                        <div style="font-size:13px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $mc['nama'] }}</div>
+                        <div style="font-size:11px;color:#64748b">
+                          <strong>{{ $mc['lokasi'] }}</strong> &middot; Blok {{ $mc['blok'] }} &middot; {{ $mc['tanggal'] }}
+                        </div>
+                      </div>
+                    </div>
+                    <div style="text-align:right;flex-shrink:0">
+                      @php
+                        $grp = $mc['status_group'];
+                        $badgeBg = $grp === 'akad' ? '#dcfce7' : ($grp === 'belum_verif' ? '#ffe4e6' : '#dbeafe');
+                        $badgeFg = $grp === 'akad' ? '#15803d' : ($grp === 'belum_verif' ? '#be123c' : '#1d4ed8');
+                      @endphp
+                      <span style="display:inline-block;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:8px;background:{{ $badgeBg }};color:{{ $badgeFg }}">
+                        {{ $mc['status_label'] }}
+                      </span>
+                    </div>
+                  </div>
+                @empty
+                  <div class="text-muted text-center py-4">Belum ada konsumen Anda pada periode {{ $summaryMetrics['label_periode'] ?? 'ini' }}.</div>
+                @endforelse
+              </div>
+            </div>
+          </article>
+        @else
         <!-- Leaderboard Marketing -->
         <article class="panel" style="margin-bottom:0">
           <div class="panel-body">
@@ -2616,8 +2869,10 @@
             </div>
           </div>
         </article>
+        @endif
       </section>
 
+      @if(!$isMarketingDashboard)
       <!-- STATISTIK PENGGUNAAN BANK (Visual Chart + Daftar Bank) -->
       <section class="panel">
         <div class="panel-body">
@@ -2687,6 +2942,7 @@
           </div>
         </div>
       </section>
+      @endif
 
       <!-- REKAP DP & GRAFIK SUMBER PROSPEK (DINAMIS PER TAHUN & PERBANDINGAN YOY) -->
       <section class="panel">
@@ -3284,9 +3540,23 @@
         loadChartData();
         });
 
-        loadAdminPemberkasanChart();
-        $('#filterTahunAdmin, #filterStatusAdmin').on('change', function() {
+        if (document.getElementById('adminPemberkasanChart')) {
             loadAdminPemberkasanChart();
+            $('#filterTahunAdmin, #filterStatusAdmin').on('change', function() {
+                loadAdminPemberkasanChart();
+            });
+        }
+
+        $(document).on('click', '.mkt-cust-tab', function() {
+            const filter = $(this).data('filter');
+            $('.mkt-cust-tab').removeClass('btn-primary').addClass('btn-light').css('color', '#64748b');
+            $(this).removeClass('btn-light').addClass('btn-primary').css('color', '#fff');
+            if (filter === 'all') {
+                $('.my-cust-row').show();
+            } else {
+                $('.my-cust-row').hide();
+                $('.my-cust-row[data-group="' + filter + '"]').show();
+            }
         });
 
         loadSumberProspekChart();

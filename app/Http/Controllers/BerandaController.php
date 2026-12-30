@@ -95,11 +95,53 @@ class BerandaController extends Controller
         );
     }
 
-    private function queryBookingTerverifikasi(bool $isFilteredByDate, ?Carbon $startCarbon, ?Carbon $endCarbon, array $targetLokasiIds)
+    private function resolveMarketingScope(): ?array
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return null;
+        }
+        $roleModel = $user->role;
+        $roleName = strtolower(trim($roleModel ? (string) $roleModel->role : ''));
+        $isMarketing = ((int) ($user->id_role ?? 0) === 2) || ($roleName === 'marketing');
+        if (!$isMarketing) {
+            return null;
+        }
+
+        $mktId = (int) ($user->id_marketing ?? 0);
+        if ($mktId <= 0) {
+            $searchName = trim((string) ($user->surname ?: $user->username ?: ''));
+            if ($searchName !== '') {
+                $matched = MarketingOffline::whereRaw('LOWER(nama_marketing) LIKE ?', ['%' . strtolower($searchName) . '%'])->first();
+                if ($matched) {
+                    $mktId = (int) $matched->id;
+                }
+            }
+        }
+        if ($mktId <= 0) {
+            // Safe guard: never expose other marketings' consumers when profile link is unset
+            $mktId = -1;
+        }
+
+        $profile = $mktId > 0 ? MarketingOffline::find($mktId) : null;
+
+        return [
+            'is_marketing' => true,
+            'id_marketing' => $mktId,
+            'nama' => $profile ? $profile->nama_marketing : ($user->surname ?: $user->username),
+            'kode' => $profile ? ($profile->kode_marketing ?: '-') : '-',
+        ];
+    }
+
+    private function queryBookingTerverifikasi(bool $isFilteredByDate, ?Carbon $startCarbon, ?Carbon $endCarbon, array $targetLokasiIds, ?int $marketingId = null)
     {
         $query = Customer::with(['marketing', 'lokasi', 'kavling', 'progres', 'adminPemberkasan'])
             ->whereIn('id_lokasi', $targetLokasiIds)
             ->where('stt_arsip', 0);
+
+        if ($marketingId !== null) {
+            $query->where('id_marketing', $marketingId);
+        }
 
         if ($isFilteredByDate && $startCarbon && $endCarbon) {
             $query->whereBetween('tanggal_verif', [
@@ -125,7 +167,8 @@ class BerandaController extends Controller
         int $unitTerjual,
         int $unitOnProses,
         int $unitReady,
-        int $bookingCustomerBulanIni
+        int $bookingCustomerBulanIni,
+        ?int $marketingId = null
     ): array {
         Carbon::setLocale('id');
 
@@ -142,9 +185,13 @@ class BerandaController extends Controller
         $rangeEnd6 = $anchorMonth->copy()->endOfMonth();
 
         // Bulk aggregate verified bookings in 6-month window
-        $bookingMonthlyMap = Customer::whereIn('id_lokasi', $targetLokasiIds)
+        $bookingMonthlyQuery = Customer::whereIn('id_lokasi', $targetLokasiIds)
             ->where('stt_arsip', 0)
-            ->whereBetween('tanggal_verif', [$rangeStart6->copy()->startOfDay(), $rangeEnd6->copy()->endOfDay()])
+            ->whereBetween('tanggal_verif', [$rangeStart6->copy()->startOfDay(), $rangeEnd6->copy()->endOfDay()]);
+        if ($marketingId !== null) {
+            $bookingMonthlyQuery->where('id_marketing', $marketingId);
+        }
+        $bookingMonthlyMap = $bookingMonthlyQuery
             ->selectRaw("DATE_FORMAT(tanggal_verif, '%Y-%m') as ym, COUNT(*) as total")
             ->groupBy('ym')
             ->pluck('total', 'ym')
@@ -153,14 +200,18 @@ class BerandaController extends Controller
         // Bulk aggregate Akad Kredit in 6-month window (matches pipeline Akad rules)
         $akadMonthlyMap = [];
         try {
-            $akadMonthlyMap = DB::connection($conn)
+            $akadMonthlyQuery = DB::connection($conn)
                 ->table('detail_akad as da')
                 ->join('akad as a', 'da.id_akad', '=', 'a.id')
                 ->join('customer as c', 'da.id_customer', '=', 'c.id')
                 ->where('da.status', 2)
                 ->where('c.stt_arsip', 0)
                 ->whereIn('c.id_lokasi', $targetLokasiIds)
-                ->whereBetween('a.tgl_akad', [$rangeStart6->toDateString(), $rangeEnd6->toDateString()])
+                ->whereBetween('a.tgl_akad', [$rangeStart6->toDateString(), $rangeEnd6->toDateString()]);
+            if ($marketingId !== null) {
+                $akadMonthlyQuery->where('c.id_marketing', $marketingId);
+            }
+            $akadMonthlyMap = $akadMonthlyQuery
                 ->selectRaw("DATE_FORMAT(a.tgl_akad, '%Y-%m') as ym, COUNT(DISTINCT c.id) as total")
                 ->groupBy('ym')
                 ->pluck('total', 'ym')
@@ -197,9 +248,13 @@ class BerandaController extends Controller
 
         // 2. Multi-Project Glowing Wave Trend Chart (12 months of selected/current year)
         $trendYear = ($isFilteredByDate && $startCarbon) ? (int) $startCarbon->year : (int) $now->year;
-        $projectRows = Customer::whereIn('id_lokasi', $targetLokasiIds)
+        $projectRowsQuery = Customer::whereIn('id_lokasi', $targetLokasiIds)
             ->where('stt_arsip', 0)
-            ->whereYear('tanggal_verif', $trendYear)
+            ->whereYear('tanggal_verif', $trendYear);
+        if ($marketingId !== null) {
+            $projectRowsQuery->where('id_marketing', $marketingId);
+        }
+        $projectRows = $projectRowsQuery
             ->selectRaw('id_lokasi, MONTH(tanggal_verif) as bln, COUNT(*) as total')
             ->groupBy('id_lokasi', 'bln')
             ->get();
@@ -241,14 +296,18 @@ class BerandaController extends Controller
         // Also add Akad Kredit curve on the 12-month trend chart for Booking vs Akad trajectory
         $akadYearMap = [];
         try {
-            $akadYearMap = DB::connection($conn)
+            $akadYearQuery = DB::connection($conn)
                 ->table('detail_akad as da')
                 ->join('akad as a', 'da.id_akad', '=', 'a.id')
                 ->join('customer as c', 'da.id_customer', '=', 'c.id')
                 ->where('da.status', 2)
                 ->where('c.stt_arsip', 0)
                 ->whereIn('c.id_lokasi', $targetLokasiIds)
-                ->whereYear('a.tgl_akad', $trendYear)
+                ->whereYear('a.tgl_akad', $trendYear);
+            if ($marketingId !== null) {
+                $akadYearQuery->where('c.id_marketing', $marketingId);
+            }
+            $akadYearMap = $akadYearQuery
                 ->selectRaw('MONTH(a.tgl_akad) as bln, COUNT(DISTINCT c.id) as total')
                 ->groupBy('bln')
                 ->pluck('total', 'bln')
@@ -308,8 +367,10 @@ class BerandaController extends Controller
                 'count' => (int) ($pipelineCounts['booking'] ?? 0),
                 'badge_color' => 'rose',
                 'icon' => 'fa-clock-rotate-left',
-                'btn' => 'Verifikasi',
-                'url' => route('pengajuan-hold.index'),
+                'btn' => $marketingId !== null ? 'Lihat' : 'Verifikasi',
+                'url' => $marketingId !== null
+                    ? route('customer.index', ['id_marketing' => $marketingId, 'id_status_progres' => 2])
+                    : route('pengajuan-hold.index'),
             ],
             [
                 'title' => 'Pemberkasan Marketing',
@@ -318,7 +379,9 @@ class BerandaController extends Controller
                 'badge_color' => 'blue',
                 'icon' => 'fa-folder-open',
                 'btn' => 'Pantau',
-                'url' => route('customer.index', ['id_status_progres' => 11]),
+                'url' => $marketingId !== null
+                    ? route('customer.index', ['id_marketing' => $marketingId, 'id_status_progres' => 11])
+                    : route('customer.index', ['id_status_progres' => 11]),
             ],
             [
                 'title' => 'Proses Admin (SPPR)',
@@ -326,8 +389,10 @@ class BerandaController extends Controller
                 'count' => (int) ($pipelineCounts['sppr'] ?? 0),
                 'badge_color' => 'cyan',
                 'icon' => 'fa-file-signature',
-                'btn' => 'Proses',
-                'url' => route('proses-admin.index'),
+                'btn' => $marketingId !== null ? 'Lihat' : 'Proses',
+                'url' => $marketingId !== null
+                    ? route('customer.index', ['id_marketing' => $marketingId, 'id_status_progres' => 10])
+                    : route('proses-admin.index'),
             ],
             [
                 'title' => 'Proses Bank / Wawancara',
@@ -335,8 +400,10 @@ class BerandaController extends Controller
                 'count' => (int) ($pipelineCounts['wawancara'] ?? 0),
                 'badge_color' => 'emerald',
                 'icon' => 'fa-building-columns',
-                'btn' => 'Periksa',
-                'url' => route('proses-bank.index'),
+                'btn' => $marketingId !== null ? 'Lihat' : 'Periksa',
+                'url' => $marketingId !== null
+                    ? route('customer.index', ['id_marketing' => $marketingId, 'id_status_progres' => 7])
+                    : route('proses-bank.index'),
             ],
             [
                 'title' => 'SP3K Terbit (Siap Akad)',
@@ -344,8 +411,10 @@ class BerandaController extends Controller
                 'count' => (int) ($pipelineCounts['acc_bank'] ?? 0),
                 'badge_color' => 'amber',
                 'icon' => 'fa-file-circle-check',
-                'btn' => 'Jadwalkan',
-                'url' => route('sp3k.index'),
+                'btn' => $marketingId !== null ? 'Lihat' : 'Jadwalkan',
+                'url' => $marketingId !== null
+                    ? route('customer.index', ['id_marketing' => $marketingId, 'id_status_progres' => 4])
+                    : route('sp3k.index'),
             ],
         ];
 
@@ -399,13 +468,17 @@ class BerandaController extends Controller
         }
         $targetLokasiIds = (clone $lokasiQuery)->pluck('id')->toArray();
 
+        $marketingScope = $this->resolveMarketingScope();
+        $scopedMarketingId = $marketingScope ? (int) $marketingScope['id_marketing'] : null;
+
         // Hitung total customer booking yang SUDAH DIVERIFIKASI (aktif di tabel customer) pada periode terpilih
         // Disinkronkan 1:1 dengan Penjualan Marketing dan Sumber Prospek berdasarkan tanggal_verif
         $bookingCustomerBulanIni = $this->queryBookingTerverifikasi(
             $isFilteredByDate,
             $startCarbon,
             $endCarbon,
-            $targetLokasiIds
+            $targetLokasiIds,
+            $scopedMarketingId
         )->count();
 
         // Auto-reconciliation: Pastikan alur status progres konsumen selalu ngeflow sinkron dengan transaksi riil
@@ -486,6 +559,7 @@ class BerandaController extends Controller
             $startDateStr = $startCarbon->toDateString();
             $endDateStr = $endCarbon->toDateString();
             $akadPipelineCount = Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->when($scopedMarketingId !== null, fn ($q) => $q->where('id_marketing', $scopedMarketingId))
                 ->where('id_status_progres', 3)
                 ->where('stt_arsip', 0)
                 ->whereHas('akadDetail', function ($qd) use ($startDateStr, $endDateStr) {
@@ -498,27 +572,45 @@ class BerandaController extends Controller
         } else {
             // Semua Waktu
             $akadPipelineCount = Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->when($scopedMarketingId !== null, fn ($q) => $q->where('id_marketing', $scopedMarketingId))
                 ->where('id_status_progres', 3)
                 ->where('stt_arsip', 0)
                 ->count();
         }
 
-        $pendingHoldCount = PengajuanHold::whereIn('id_lokasi', $targetLokasiIds)->where('stt_reg', '!=', 2)->count();
+        $pendingHoldCount = PengajuanHold::whereIn('id_lokasi', $targetLokasiIds)
+            ->when($scopedMarketingId !== null, fn ($q) => $q->where('id_marketing', $scopedMarketingId))
+            ->where('stt_reg', '!=', 2)
+            ->count();
 
         $pipelineCounts = [
             'booking' => $pendingHoldCount
-                + Customer::whereIn('id_lokasi', $targetLokasiIds)->where('id_status_progres', 2)->where('stt_arsip', 0)->count(),
-            'marketing' => Customer::whereIn('id_lokasi', $targetLokasiIds)->where('id_status_progres', 11)->where('stt_arsip', 0)->count(),
-            'sppr' => Customer::whereIn('id_lokasi', $targetLokasiIds)->where('id_status_progres', 10)->where('stt_arsip', 0)->count(),
-            'wawancara' => Customer::whereIn('id_lokasi', $targetLokasiIds)->where('id_status_progres', 7)->where('stt_arsip', 0)->count(),
-            'acc_bank' => Customer::whereIn('id_lokasi', $targetLokasiIds)->where('id_status_progres', 4)->where('stt_arsip', 0)->count(),
-            'ppjb' => Customer::whereIn('id_lokasi', $targetLokasiIds)->where('id_status_progres', 6)->where('stt_arsip', 0)->count(),
+                + Customer::whereIn('id_lokasi', $targetLokasiIds)
+                    ->when($scopedMarketingId !== null, fn ($q) => $q->where('id_marketing', $scopedMarketingId))
+                    ->where('id_status_progres', 2)->where('stt_arsip', 0)->count(),
+            'marketing' => Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->when($scopedMarketingId !== null, fn ($q) => $q->where('id_marketing', $scopedMarketingId))
+                ->where('id_status_progres', 11)->where('stt_arsip', 0)->count(),
+            'sppr' => Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->when($scopedMarketingId !== null, fn ($q) => $q->where('id_marketing', $scopedMarketingId))
+                ->where('id_status_progres', 10)->where('stt_arsip', 0)->count(),
+            'wawancara' => Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->when($scopedMarketingId !== null, fn ($q) => $q->where('id_marketing', $scopedMarketingId))
+                ->where('id_status_progres', 7)->where('stt_arsip', 0)->count(),
+            'acc_bank' => Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->when($scopedMarketingId !== null, fn ($q) => $q->where('id_marketing', $scopedMarketingId))
+                ->where('id_status_progres', 4)->where('stt_arsip', 0)->count(),
+            'ppjb' => Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->when($scopedMarketingId !== null, fn ($q) => $q->where('id_marketing', $scopedMarketingId))
+                ->where('id_status_progres', 6)->where('stt_arsip', 0)->count(),
             'akad' => $akadPipelineCount,
-            'bast' => Customer::whereIn('id_lokasi', $targetLokasiIds)->where('id_status_progres', 5)->where('stt_arsip', 0)->count(),
+            'bast' => Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->when($scopedMarketingId !== null, fn ($q) => $q->where('id_marketing', $scopedMarketingId))
+                ->where('id_status_progres', 5)->where('stt_arsip', 0)->count(),
         ];
 
         $lokasisList = (clone $lokasiQuery)->orderBy('urutan')->orderBy('id')->get();
-        $unifiedData = $this->getUnifiedProjectData($lokasisList, $conn, $isKomersil);
+        $unifiedData = $this->getUnifiedProjectData($lokasisList, $conn, $isKomersil, $scopedMarketingId);
 
         $totalUnit = $unifiedData['total_units'];
         $unitTerjual = $unifiedData['total_terjual'];
@@ -565,17 +657,25 @@ class BerandaController extends Controller
 
         $bankStats = BankKPR::orderBy('nama')
             ->get()
-            ->map(function (BankKPR $bank) {
-                $custBankCount = Customer::where('id_bank_kpr', $bank->id)
-                    ->where('stt_arsip', 0)
-                    ->count();
-
-                $wawancaraCount = WawancaraSp3k::where('status', 1)
+            ->map(function (BankKPR $bank) use ($scopedMarketingId, $targetLokasiIds) {
+                $custBankQuery = Customer::whereIn('id_lokasi', $targetLokasiIds)
                     ->where('id_bank_kpr', $bank->id)
-                    ->count()
-                    + Wawancara::where('id_bank_kpr', $bank->id)->count();
+                    ->where('stt_arsip', 0);
+                if ($scopedMarketingId !== null) {
+                    $custBankQuery->where('id_marketing', $scopedMarketingId);
+                }
+                $custBankCount = $custBankQuery->count();
 
-                $jumlah = $custBankCount > 0 ? $custBankCount : $wawancaraCount;
+                if ($scopedMarketingId !== null) {
+                    $jumlah = $custBankCount;
+                } else {
+                    $wawancaraCount = WawancaraSp3k::where('status', 1)
+                        ->where('id_bank_kpr', $bank->id)
+                        ->count()
+                        + Wawancara::where('id_bank_kpr', $bank->id)->count();
+
+                    $jumlah = $custBankCount > 0 ? $custBankCount : $wawancaraCount;
+                }
 
                 return [
                     'id' => $bank->id,
@@ -654,7 +754,7 @@ class BerandaController extends Controller
             ->sortDesc()
             ->values();
 
-        $sumberReport = $this->buildSumberProspekReport($sumberTahun, $sumberCompareTahun);
+        $sumberReport = $this->buildSumberProspekReport($sumberTahun, $sumberCompareTahun, $scopedMarketingId);
         $sumberMatrix = $sumberReport['sumberMatrix'];
         $monthlyTotals = $sumberReport['monthlyTotals'];
         $yoySummary = $sumberReport['yoySummary'];
@@ -673,13 +773,116 @@ class BerandaController extends Controller
             (int) $unitTerjual,
             (int) $unitOnProses,
             (int) $unitReady,
-            (int) $bookingCustomerBulanIni
+            (int) $bookingCustomerBulanIni,
+            $scopedMarketingId
         );
         $bookingVsAkadChart = $execCharts['bookingVsAkadChart'];
         $projectTrendChart = $execCharts['projectTrendChart'];
         $unitProgressSummary = $execCharts['unitProgressSummary'];
         $tindakLanjutItems = $execCharts['tindakLanjutItems'];
         $pipelineDonutChart = $execCharts['pipelineDonutChart'];
+
+        $marketingPerformance = null;
+        if ($marketingScope !== null) {
+            $totalVerifAll = Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->where('stt_arsip', 0)
+                ->where('id_marketing', $scopedMarketingId)
+                ->count();
+            $totalKonsumenAll = $totalVerifAll + $pendingHoldCount;
+
+            $prosesStatuses = [1, 2, 4, 6, 7, 8, 10, 11];
+            $sedangProsesAll = $pendingHoldCount + Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->where('stt_arsip', 0)
+                ->where('id_marketing', $scopedMarketingId)
+                ->whereIn('id_status_progres', $prosesStatuses)
+                ->count();
+
+            $sedangProsesPeriodeQ = Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->where('stt_arsip', 0)
+                ->where('id_marketing', $scopedMarketingId)
+                ->whereIn('id_status_progres', $prosesStatuses);
+            $holdPeriodeQ = PengajuanHold::whereIn('id_lokasi', $targetLokasiIds)
+                ->where('stt_reg', '!=', 2)
+                ->where('id_marketing', $scopedMarketingId);
+            if ($isFilteredByDate && $startCarbon && $endCarbon) {
+                $sedangProsesPeriodeQ->whereBetween('tanggal_verif', [$startCarbon->copy()->startOfDay(), $endCarbon->copy()->endOfDay()]);
+                $holdPeriodeQ->whereBetween('tgl_booking', [$startCarbon->toDateString(), $endCarbon->toDateString()]);
+            }
+            $sedangProsesPeriode = $holdPeriodeQ->count() + $sedangProsesPeriodeQ->count();
+
+            $sudahAkadAll = Customer::whereIn('id_lokasi', $targetLokasiIds)
+                ->where('stt_arsip', 0)
+                ->where('id_marketing', $scopedMarketingId)
+                ->whereIn('id_status_progres', [3, 5])
+                ->count();
+            $sudahAkadPeriode = $akadPipelineCount;
+
+            $belumVerifAll = (int) ($pipelineCounts['booking'] ?? 0);
+            $pctAkadAll = $totalKonsumenAll > 0 ? round(($sudahAkadAll / $totalKonsumenAll) * 100, 1) : 0;
+            $pctProsesAll = $totalKonsumenAll > 0 ? round(($sedangProsesAll / $totalKonsumenAll) * 100, 1) : 0;
+            $pctBelumVerifAll = $totalKonsumenAll > 0 ? max(0, round(100 - $pctAkadAll - $pctProsesAll, 1)) : 0;
+
+            $custListQ = Customer::with(['lokasi', 'kavling', 'progres'])
+                ->whereIn('id_lokasi', $targetLokasiIds)
+                ->where('stt_arsip', 0)
+                ->where('id_marketing', $scopedMarketingId);
+            if ($isFilteredByDate && $startCarbon && $endCarbon) {
+                $custListQ->whereBetween('tanggal_verif', [$startCarbon->copy()->startOfDay(), $endCarbon->copy()->endOfDay()]);
+            }
+            $custRows = $custListQ->orderByDesc('tanggal_verif')->orderByDesc('id')->limit(50)->get()->map(function ($c) {
+                $progId = (int) ($c->id_status_progres ?? 0);
+                $group = in_array($progId, [3, 5]) ? 'akad' : ($progId === 2 ? 'belum_verif' : 'proses');
+                return [
+                    'nama' => $c->nama_lengkap,
+                    'no_telp' => $c->no_telp ?: '-',
+                    'lokasi' => $c->lokasi->nama_singkat ?: ($c->lokasi->nama_kavling ?? '-'),
+                    'blok' => $c->kavling->kode_kavling ?? '-',
+                    'jenis' => strtoupper((string) ($c->jenis_pembelian ?: '-')),
+                    'tanggal' => $c->tanggal_verif ? Carbon::parse($c->tanggal_verif)->translatedFormat('d M Y') : '-',
+                    'status_label' => $c->progres->status_progres ?? 'PROSES',
+                    'status_group' => $group,
+                    'sumber' => $c->sumber_prospek ?: '-',
+                ];
+            });
+
+            $holdRowsQ = PengajuanHold::with(['lokasi', 'kavling'])
+                ->whereIn('id_lokasi', $targetLokasiIds)
+                ->where('stt_reg', '!=', 2)
+                ->where('id_marketing', $scopedMarketingId);
+            if ($isFilteredByDate && $startCarbon && $endCarbon) {
+                $holdRowsQ->whereBetween('tgl_booking', [$startCarbon->toDateString(), $endCarbon->toDateString()]);
+            }
+            $holdRows = $holdRowsQ->orderByDesc('tgl_booking')->orderByDesc('id')->limit(20)->get()->map(function ($h) {
+                return [
+                    'nama' => $h->nama_lengkap ?: ($h->nama_customer ?? '-'),
+                    'no_telp' => $h->no_telp ?: '-',
+                    'lokasi' => $h->lokasi->nama_singkat ?: ($h->lokasi->nama_kavling ?? '-'),
+                    'blok' => $h->kavling->kode_kavling ?? '-',
+                    'jenis' => strtoupper((string) ($h->jenis_pembelian ?: 'KPR')),
+                    'tanggal' => $h->tgl_booking ? Carbon::parse($h->tgl_booking)->translatedFormat('d M Y') : '-',
+                    'status_label' => 'BELUM VERIFIKASI',
+                    'status_group' => 'belum_verif',
+                    'sumber' => $h->sumber_prospek ?: '-',
+                ];
+            });
+
+            $konsumenList = $holdRows->concat($custRows)->values();
+
+            $marketingPerformance = [
+                'total_konsumen_all' => $totalKonsumenAll,
+                'total_verif_all' => $totalVerifAll,
+                'total_verif_periode' => $bookingCustomerBulanIni,
+                'sedang_proses_all' => $sedangProsesAll,
+                'sedang_proses_periode' => $sedangProsesPeriode,
+                'sudah_akad_all' => $sudahAkadAll,
+                'sudah_akad_periode' => $sudahAkadPeriode,
+                'belum_verif_all' => $belumVerifAll,
+                'pct_akad_all' => $pctAkadAll,
+                'pct_proses_all' => $pctProsesAll,
+                'pct_belum_verif_all' => $pctBelumVerifAll,
+                'konsumen_list' => $konsumenList,
+            ];
+        }
 
         return view('admin.beranda.index', compact(
             'username',
@@ -706,7 +909,9 @@ class BerandaController extends Controller
             'projectTrendChart',
             'unitProgressSummary',
             'tindakLanjutItems',
-            'pipelineDonutChart'
+            'pipelineDonutChart',
+            'marketingScope',
+            'marketingPerformance'
         ));
     }
 
@@ -714,16 +919,28 @@ class BerandaController extends Controller
     {
         $tahun = (int) $request->input('tahun', Carbon::now('Asia/Jakarta')->year);
         $status = $request->input('status', 'semua');
+        $marketingScope = $this->resolveMarketingScope();
+        $scopedMarketingId = $marketingScope ? (int) $marketingScope['id_marketing'] : null;
+        $targetLokasiIds = $this->getTargetLokasiIds();
 
-        $months = collect(range(1, 12))->map(function ($month) use ($tahun, $status) {
+        $months = collect(range(1, 12))->map(function ($month) use ($tahun, $status, $scopedMarketingId, $targetLokasiIds) {
             $monthName = Carbon::create($tahun, $month, 1)->translatedFormat('M');
 
             if ($status === 'semua' || $status === 'booking') {
-                // Diambil dari Form Booking (pengajuan_hold) berdasarkan tgl_booking
-                $count = PengajuanHold::where('stt_reg', '!=', 2)
-                    ->whereYear('tgl_booking', $tahun)
-                    ->whereMonth('tgl_booking', $month)
-                    ->count();
+                if ($scopedMarketingId !== null) {
+                    $count = Customer::whereIn('id_lokasi', $targetLokasiIds)
+                        ->where('stt_arsip', 0)
+                        ->where('id_marketing', $scopedMarketingId)
+                        ->whereYear('tanggal_verif', $tahun)
+                        ->whereMonth('tanggal_verif', $month)
+                        ->count();
+                } else {
+                    // Diambil dari Form Booking (pengajuan_hold) berdasarkan tgl_booking
+                    $count = PengajuanHold::where('stt_reg', '!=', 2)
+                        ->whereYear('tgl_booking', $tahun)
+                        ->whereMonth('tgl_booking', $month)
+                        ->count();
+                }
             } else {
                 $statusMap = [
                     'marketing' => 11,
@@ -733,7 +950,9 @@ class BerandaController extends Controller
                     'akad' => 3,
                     'bast' => 5,
                 ];
-                $count = Customer::whereYear('tanggal_verif', $tahun)
+                $count = Customer::whereIn('id_lokasi', $targetLokasiIds)
+                    ->when($scopedMarketingId !== null, fn ($q) => $q->where('id_marketing', $scopedMarketingId))
+                    ->whereYear('tanggal_verif', $tahun)
                     ->whereMonth('tanggal_verif', $month)
                     ->where('stt_arsip', 0)
                     ->where('id_status_progres', $statusMap[$status] ?? 0)
@@ -780,9 +999,12 @@ class BerandaController extends Controller
         $tahun = $request->input('tahun');
         $bulan = $request->input('bulan');
         $status = $request->input('status', 'semua');
+        $marketingScope = $this->resolveMarketingScope();
+        $scopedMarketingId = $marketingScope ? (int) $marketingScope['id_marketing'] : null;
 
         $data = Customer::with(['marketing', 'lokasi', 'kavling', 'progres'])
             ->where('stt_arsip', 0)
+            ->when($scopedMarketingId !== null, fn ($q) => $q->where('id_marketing', $scopedMarketingId))
             ->whereYear('tanggal_verif', $tahun)
             ->whereMonth('tanggal_verif', $bulan);
 
@@ -854,8 +1076,10 @@ class BerandaController extends Controller
             $compareTahun = $tahun - 1;
         }
         $filterBulan = $request->input('bulan', 'semua');
+        $marketingScope = $this->resolveMarketingScope();
+        $scopedMarketingId = $marketingScope ? (int) $marketingScope['id_marketing'] : null;
 
-        $report = $this->buildSumberProspekReport($tahun, $compareTahun);
+        $report = $this->buildSumberProspekReport($tahun, $compareTahun, $scopedMarketingId);
         $sumberMatrix = $report['sumberMatrix'];
 
         $monthNames = [
@@ -918,9 +1142,9 @@ class BerandaController extends Controller
         ]);
     }
 
-    private function buildSumberProspekReport(int $tahun, int $compareTahun): array
+    private function buildSumberProspekReport(int $tahun, int $compareTahun, ?int $marketingId = null): array
     {
-        $sumberMatrix = $this->getSumberProspekMatrix($tahun, $compareTahun);
+        $sumberMatrix = $this->getSumberProspekMatrix($tahun, $compareTahun, $marketingId);
 
         $monthKeys = [
             1 => 'jan', 2 => 'feb', 3 => 'mar', 4 => 'apr',
@@ -967,7 +1191,7 @@ class BerandaController extends Controller
         return compact('tahun', 'compareTahun', 'sumberMatrix', 'monthlyTotals', 'yoySummary');
     }
 
-    private function getSumberProspekMatrix(?int $tahun = null, ?int $compareTahun = null)
+    private function getSumberProspekMatrix(?int $tahun = null, ?int $compareTahun = null, ?int $marketingId = null)
     {
         $tahun = $tahun ?? (int) Carbon::now('Asia/Jakarta')->year;
         $compareTahun = $compareTahun ?? ($tahun - 1);
@@ -1016,6 +1240,7 @@ class BerandaController extends Controller
             // 1. Data Customer Terverifikasi Tahun Utama ($tahun)
             $customersMain = Customer::whereIn('id_lokasi', $targetLokasiIds)
                 ->where('stt_arsip', 0)
+                ->when($marketingId !== null, fn ($q) => $q->where('id_marketing', $marketingId))
                 ->whereYear('tanggal_verif', $tahun)
                 ->get(['sumber_prospek', 'tanggal_verif', 'id']);
 
@@ -1031,6 +1256,7 @@ class BerandaController extends Controller
             // 2. Data Tahun Pembanding ($compareTahun)
             $customersCompare = Customer::whereIn('id_lokasi', $targetLokasiIds)
                 ->where('stt_arsip', 0)
+                ->when($marketingId !== null, fn ($q) => $q->where('id_marketing', $marketingId))
                 ->whereYear('tanggal_verif', $compareTahun)
                 ->get(['sumber_prospek']);
 
@@ -1162,7 +1388,7 @@ class BerandaController extends Controller
         ]);
     }
 
-    private function getUnifiedProjectData($lokasis, $conn, $isKomersil)
+    private function getUnifiedProjectData($lokasis, $conn, $isKomersil, ?int $marketingId = null)
     {
         $resumes = [];
         $stats = collect();
@@ -1190,12 +1416,14 @@ class BerandaController extends Controller
             $akad = DB::connection($conn)->table('customer')
                 ->where('id_lokasi', $lokasiId)
                 ->where('stt_arsip', 0)
+                ->when($marketingId !== null, fn ($q) => $q->where('id_marketing', $marketingId))
                 ->where('id_status_progres', 3)
                 ->count();
 
             $cash = DB::connection($conn)->table('customer')
                 ->where('id_lokasi', $lokasiId)
                 ->where('stt_arsip', 0)
+                ->when($marketingId !== null, fn ($q) => $q->where('id_marketing', $marketingId))
                 ->where('jenis_pembelian', 'Cash')
                 ->where('id_status_progres', '!=', 3)
                 ->count();
@@ -1205,46 +1433,54 @@ class BerandaController extends Controller
             // 2. Alur Proses
             $booking = DB::connection($conn)->table('pengajuan_hold')
                 ->where('id_lokasi', $lokasiId)
+                ->when($marketingId !== null, fn ($q) => $q->where('id_marketing', $marketingId))
                 ->where('stt_reg', '!=', 2)
                 ->count()
                 + DB::connection($conn)->table('customer')
                 ->where('id_lokasi', $lokasiId)
+                ->when($marketingId !== null, fn ($q) => $q->where('id_marketing', $marketingId))
                 ->where('id_status_progres', 2)
                 ->where('stt_arsip', 0)
                 ->count();
 
             $marketing = DB::connection($conn)->table('customer')
                 ->where('id_lokasi', $lokasiId)
+                ->when($marketingId !== null, fn ($q) => $q->where('id_marketing', $marketingId))
                 ->where('id_status_progres', 11)
                 ->where('stt_arsip', 0)
                 ->count();
 
             $sppr = DB::connection($conn)->table('customer')
                 ->where('id_lokasi', $lokasiId)
+                ->when($marketingId !== null, fn ($q) => $q->where('id_marketing', $marketingId))
                 ->where('stt_arsip', 0)
                 ->whereIn('id_status_progres', [1, 10])
                 ->count();
 
             $wawancara = DB::connection($conn)->table('customer')
                 ->where('id_lokasi', $lokasiId)
+                ->when($marketingId !== null, fn ($q) => $q->where('id_marketing', $marketingId))
                 ->where('stt_arsip', 0)
                 ->whereIn('id_status_progres', [7, 8])
                 ->count();
 
             $accBank = DB::connection($conn)->table('customer')
                 ->where('id_lokasi', $lokasiId)
+                ->when($marketingId !== null, fn ($q) => $q->where('id_marketing', $marketingId))
                 ->where('stt_arsip', 0)
                 ->where('id_status_progres', 4)
                 ->count();
 
             $ppjb = DB::connection($conn)->table('customer')
                 ->where('id_lokasi', $lokasiId)
+                ->when($marketingId !== null, fn ($q) => $q->where('id_marketing', $marketingId))
                 ->where('stt_arsip', 0)
                 ->where('id_status_progres', 6)
                 ->count();
 
             $bast = DB::connection($conn)->table('customer')
                 ->where('id_lokasi', $lokasiId)
+                ->when($marketingId !== null, fn ($q) => $q->where('id_marketing', $marketingId))
                 ->where('stt_arsip', 0)
                 ->where('id_status_progres', 5)
                 ->count();
@@ -1609,11 +1845,15 @@ class BerandaController extends Controller
     {
         $resolved = $this->resolvePeriodeFilter($request);
         $targetLokasiIds = $this->getTargetLokasiIds();
+        $marketingScope = $this->resolveMarketingScope();
+        $scopedMarketingId = $marketingScope ? (int) $marketingScope['id_marketing'] : null;
+
         $totalCustomer = $this->queryBookingTerverifikasi(
             $resolved['isFilteredByDate'],
             $resolved['startCarbon'],
             $resolved['endCarbon'],
-            $targetLokasiIds
+            $targetLokasiIds,
+            $scopedMarketingId
         )->count();
 
         $availableYears = Customer::whereNotNull('tanggal_verif')
@@ -1648,12 +1888,15 @@ class BerandaController extends Controller
     {
         $resolved = $this->resolvePeriodeFilter($request);
         $targetLokasiIds = $this->getTargetLokasiIds();
+        $marketingScope = $this->resolveMarketingScope();
+        $scopedMarketingId = $marketingScope ? (int) $marketingScope['id_marketing'] : null;
 
         $data = $this->queryBookingTerverifikasi(
             $resolved['isFilteredByDate'],
             $resolved['startCarbon'],
             $resolved['endCarbon'],
-            $targetLokasiIds
+            $targetLokasiIds,
+            $scopedMarketingId
         );
 
         return DataTables::of($data)
@@ -1711,11 +1954,15 @@ class BerandaController extends Controller
     {
         $resolved = $this->resolvePeriodeFilter($request);
         $targetLokasiIds = $this->getTargetLokasiIds();
+        $marketingScope = $this->resolveMarketingScope();
+        $scopedMarketingId = $marketingScope ? (int) $marketingScope['id_marketing'] : null;
+
         $customers = $this->queryBookingTerverifikasi(
             $resolved['isFilteredByDate'],
             $resolved['startCarbon'],
             $resolved['endCarbon'],
-            $targetLokasiIds
+            $targetLokasiIds,
+            $scopedMarketingId
         )->get();
 
         $portalLabel = session('app_type') === 'komersil' ? 'Perumahan Komersil' : 'Perumahan Subsidi';

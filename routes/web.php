@@ -314,7 +314,7 @@ Route::get('/system/test-beranda/{secret}', function ($secret) {
                 'has_booking_akad' => strpos($html, 'bookingVsAkadChart') !== false,
                 'has_donut' => strpos($html, 'pipelineDonutChart') !== false,
                 'has_bank_chart' => strpos($html, 'bankUsageChart') !== false,
-                'has_pemasukan_text' => strpos($html, 'Arus Kas') !== false,
+                'has_arus_kas' => strpos($html, 'Arus Kas') !== false,
                 'booking_vs_akad' => $data['bookingVsAkadChart'] ?? null,
                 'project_series_count' => count($data['projectTrendChart']['series'] ?? []),
                 'unit_progress' => $data['unitProgressSummary'] ?? null,
@@ -326,6 +326,36 @@ Route::get('/system/test-beranda/{secret}', function ($secret) {
                 'file' => basename($e->getFile()) . ':' . $e->getLine(),
             ];
         }
+    }
+    try {
+        session(['app_type' => 'subsidi', 'current_app_type' => 'subsidi']);
+        \Illuminate\Support\Facades\Config::set('database.default', 'mysql_subsidi');
+        \Illuminate\Support\Facades\DB::purge();
+        $mktUser = \App\Models\User::on('mysql_subsidi')->where('id_role', 2)->first();
+        if ($mktUser) {
+            \Illuminate\Support\Facades\Auth::setUser($mktUser);
+            $ctrl = app(\App\Http\Controllers\BerandaController::class);
+            $viewBulan = $ctrl->index(\Illuminate\Http\Request::create('/admin/beranda?periode=bulan_ini', 'GET'));
+            $viewSemua = $ctrl->index(\Illuminate\Http\Request::create('/admin/beranda?periode=semua', 'GET'));
+            $htmlMkt = $viewBulan->render();
+            $dBulan = $viewBulan->getData();
+            $dSemua = $viewSemua->getData();
+            $report['marketing_role_test'] = [
+                'status' => 'ok',
+                'scoped_id' => $dBulan['marketingScope']['id_marketing'] ?? null,
+                'has_other_mkt_leaderboard' => strpos($htmlMkt, 'Penjualan Marketing') !== false,
+                'has_admin_chart' => strpos($htmlMkt, 'adminPemberkasanChart') !== false,
+                'has_daftar_konsumen_saya' => strpos($htmlMkt, 'Daftar Konsumen Saya') !== false,
+                'bulan_ini_verif' => $dBulan['marketingPerformance']['total_verif_periode'] ?? null,
+                'semua_verif' => $dSemua['marketingPerformance']['total_verif_periode'] ?? null,
+                'total_konsumen_all' => $dBulan['marketingPerformance']['total_konsumen_all'] ?? null,
+                'sedang_proses_all' => $dBulan['marketingPerformance']['sedang_proses_all'] ?? null,
+                'sudah_akad_all' => $dBulan['marketingPerformance']['sudah_akad_all'] ?? null,
+                'sudah_akad_bulan' => $dBulan['marketingPerformance']['sudah_akad_periode'] ?? null,
+            ];
+        }
+    } catch (\Throwable $e) {
+        $report['marketing_role_test'] = ['status' => 'error', 'message' => $e->getMessage(), 'file' => basename($e->getFile()) . ':' . $e->getLine()];
     }
     return response()->json($report);
 });
