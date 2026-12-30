@@ -291,6 +291,10 @@ Route::get('/system/test-beranda/{secret}', function ($secret) {
             session(['app_type' => $portal, 'current_app_type' => $portal]);
             \Illuminate\Support\Facades\Config::set('database.default', $portal === 'komersil' ? 'mysql_komersil' : 'mysql_subsidi');
             \Illuminate\Support\Facades\DB::purge();
+            $u = \App\Models\User::on($portal === 'komersil' ? 'mysql_komersil' : 'mysql_subsidi')->first();
+            if ($u) {
+                \Illuminate\Support\Facades\Auth::setUser($u);
+            }
             $req = \Illuminate\Http\Request::create('/admin/beranda', 'GET');
             $ctrl = app(\App\Http\Controllers\BerandaController::class);
             $view = $ctrl->index($req);
