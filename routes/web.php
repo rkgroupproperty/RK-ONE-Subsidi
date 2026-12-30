@@ -1760,3 +1760,17 @@ Route::get('/system/fix-beranda-akad-2026/{secret}', function ($secret) {
         'nov_2026_akad_count_after' => $novCount,
     ]);
 });
+
+Route::get('/system/inspect-roles-menus/{secret}', function ($secret) {
+    if ($secret !== 'rk_inspect_2026') abort(403);
+    $sub = \Illuminate\Support\Facades\DB::connection('mysql_subsidi');
+    $kom = \Illuminate\Support\Facades\DB::connection('mysql_komersil');
+    return response()->json([
+        'sub_roles' => $sub->table('role')->get(),
+        'kom_roles' => $kom->table('role')->get(),
+        'sub_menus' => $sub->table('menu')->orderBy('id_parent')->orderBy('urutan')->get(['id', 'id_parent', 'title', 'route_name', 'stt_aktif', 'lihat', 'tambah', 'edit', 'hapus']),
+        'sub_role_user_admin' => $sub->table('role_user')->where('id_role', 1)->get(),
+        'sub_role_user_legal' => $sub->table('role_user')->where('id_role', 6)->where('lihat', 1)->pluck('id_menu'),
+        'sub_role_user_kpr' => $sub->table('role_user')->where('id_role', 7)->where('lihat', 1)->pluck('id_menu'),
+    ]);
+});
