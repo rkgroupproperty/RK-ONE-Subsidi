@@ -111,6 +111,268 @@ class BerandaController extends Controller
         return $query->orderByDesc('tanggal_verif')->orderByDesc('id');
     }
 
+    private function buildExecutiveCharts(
+        string $conn,
+        array $targetLokasiIds,
+        $lokasisList,
+        Carbon $now,
+        bool $isFilteredByDate,
+        ?Carbon $startCarbon,
+        ?Carbon $endCarbon,
+        array $pipelineCounts,
+        array $projectResumes,
+        int $totalUnit,
+        int $unitTerjual,
+        int $unitOnProses,
+        int $unitReady,
+        int $bookingCustomerBulanIni
+    ): array {
+        Carbon::setLocale('id');
+
+        // 1. Anchor 6-month window to active filter end date (or current month)
+        $anchorMonth = ($isFilteredByDate && $endCarbon)
+            ? $endCarbon->copy()->startOfMonth()
+            : $now->copy()->startOfMonth();
+
+        $labels6 = [];
+        $booking6 = [];
+        $akad6 = [];
+
+        $rangeStart6 = $anchorMonth->copy()->subMonths(5)->startOfMonth();
+        $rangeEnd6 = $anchorMonth->copy()->endOfMonth();
+
+        // Bulk aggregate verified bookings in 6-month window
+        $bookingMonthlyMap = Customer::whereIn('id_lokasi', $targetLokasiIds)
+            ->where('stt_arsip', 0)
+            ->whereBetween('tanggal_verif', [$rangeStart6->copy()->startOfDay(), $rangeEnd6->copy()->endOfDay()])
+            ->selectRaw("DATE_FORMAT(tanggal_verif, '%Y-%m') as ym, COUNT(*) as total")
+            ->groupBy('ym')
+            ->pluck('total', 'ym')
+            ->toArray();
+
+        // Bulk aggregate Akad Kredit in 6-month window (matches pipeline Akad rules)
+        $akadMonthlyMap = [];
+        try {
+            $akadMonthlyMap = DB::connection($conn)
+                ->table('detail_akad as da')
+                ->join('akad as a', 'da.id_akad', '=', 'a.id')
+                ->join('customer as c', 'da.id_customer', '=', 'c.id')
+                ->where('da.status', 2)
+                ->where('c.stt_arsip', 0)
+                ->whereIn('c.id_lokasi', $targetLokasiIds)
+                ->whereBetween('a.tgl_akad', [$rangeStart6->toDateString(), $rangeEnd6->toDateString()])
+                ->selectRaw("DATE_FORMAT(a.tgl_akad, '%Y-%m') as ym, COUNT(DISTINCT c.id) as total")
+                ->groupBy('ym')
+                ->pluck('total', 'ym')
+                ->toArray();
+        } catch (\Throwable $e) {
+            $akadMonthlyMap = [];
+        }
+
+        for ($i = 5; $i >= 0; $i--) {
+            $m = $anchorMonth->copy()->subMonths($i);
+            $ym = $m->format('Y-m');
+            $labels6[] = $m->translatedFormat('M y');
+            $booking6[] = (int) ($bookingMonthlyMap[$ym] ?? 0);
+            $akad6[] = (int) ($akadMonthlyMap[$ym] ?? 0);
+        }
+
+        $totalBooking6 = array_sum($booking6);
+        $totalAkad6 = array_sum($akad6);
+        $latestBooking = end($booking6) ?: 0;
+        $prevBooking = $booking6[4] ?? 0;
+        $bookingGrowthPct = $prevBooking > 0
+            ? round((($latestBooking - $prevBooking) / $prevBooking) * 100, 1)
+            : ($latestBooking > 0 ? 100 : 0);
+
+        $bookingVsAkadChart = [
+            'labels' => $labels6,
+            'booking' => $booking6,
+            'akad' => $akad6,
+            'total_booking' => $totalBooking6,
+            'total_akad' => $totalAkad6,
+            'conversion_pct' => $totalBooking6 > 0 ? round(($totalAkad6 / $totalBooking6) * 100, 1) : 0,
+            'growth_pct' => $bookingGrowthPct,
+        ];
+
+        // 2. Multi-Project Glowing Wave Trend Chart (12 months of selected/current year)
+        $trendYear = ($isFilteredByDate && $startCarbon) ? (int) $startCarbon->year : (int) $now->year;
+        $projectRows = Customer::whereIn('id_lokasi', $targetLokasiIds)
+            ->where('stt_arsip', 0)
+            ->whereYear('tanggal_verif', $trendYear)
+            ->selectRaw('id_lokasi, MONTH(tanggal_verif) as bln, COUNT(*) as total')
+            ->groupBy('id_lokasi', 'bln')
+            ->get();
+
+        $projectMonthMatrix = [];
+        foreach ($projectRows as $r) {
+            $projectMonthMatrix[(int) $r->id_lokasi][(int) $r->bln] = (int) $r->total;
+        }
+
+        $wavePalette = [
+            ['line' => '#06b6d4', 'glow' => 'rgba(6, 182, 212, 0.35)', 'fillTop' => 'rgba(6, 182, 212, 0.28)'],
+            ['line' => '#f43f5e', 'glow' => 'rgba(244, 63, 94, 0.35)', 'fillTop' => 'rgba(244, 63, 94, 0.26)'],
+            ['line' => '#a855f7', 'glow' => 'rgba(168, 85, 247, 0.35)', 'fillTop' => 'rgba(168, 85, 247, 0.26)'],
+            ['line' => '#10b981', 'glow' => 'rgba(16, 185, 129, 0.35)', 'fillTop' => 'rgba(16, 185, 129, 0.25)'],
+            ['line' => '#f59e0b', 'glow' => 'rgba(245, 158, 11, 0.35)', 'fillTop' => 'rgba(245, 158, 11, 0.25)'],
+        ];
+
+        $projectSeries = [];
+        $idx = 0;
+        foreach ($lokasisList as $lok) {
+            $monthlyData = [];
+            for ($m = 1; $m <= 12; $m++) {
+                $monthlyData[] = (int) ($projectMonthMatrix[(int) $lok->id][$m] ?? 0);
+            }
+            $pal = $wavePalette[$idx % count($wavePalette)];
+            $shortName = !empty($lok->nama_singkat) ? $lok->nama_singkat : $lok->nama_kavling;
+            $projectSeries[] = [
+                'name' => $lok->nama_kavling,
+                'short_name' => $shortName,
+                'data' => $monthlyData,
+                'total' => array_sum($monthlyData),
+                'color' => $pal['line'],
+                'glow' => $pal['glow'],
+                'fillTop' => $pal['fillTop'],
+            ];
+            $idx++;
+        }
+
+        // Also add Akad Kredit curve on the 12-month trend chart for Booking vs Akad trajectory
+        $akadYearMap = [];
+        try {
+            $akadYearMap = DB::connection($conn)
+                ->table('detail_akad as da')
+                ->join('akad as a', 'da.id_akad', '=', 'a.id')
+                ->join('customer as c', 'da.id_customer', '=', 'c.id')
+                ->where('da.status', 2)
+                ->where('c.stt_arsip', 0)
+                ->whereIn('c.id_lokasi', $targetLokasiIds)
+                ->whereYear('a.tgl_akad', $trendYear)
+                ->selectRaw('MONTH(a.tgl_akad) as bln, COUNT(DISTINCT c.id) as total')
+                ->groupBy('bln')
+                ->pluck('total', 'bln')
+                ->toArray();
+        } catch (\Throwable $e) {
+            $akadYearMap = [];
+        }
+        $akadSeries12 = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $akadSeries12[] = (int) ($akadYearMap[$m] ?? 0);
+        }
+
+        $projectTrendChart = [
+            'year' => $trendYear,
+            'labels' => ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+            'series' => $projectSeries,
+            'akad_series' => $akadSeries12,
+        ];
+
+        // 3. Unit Progress Summary & Per-Project Stock Breakdown (Ref 2 Strip & Ready Card)
+        $pctTerjual = $totalUnit > 0 ? round(($unitTerjual / $totalUnit) * 100, 1) : 0;
+        $pctProses = $totalUnit > 0 ? round(($unitOnProses / $totalUnit) * 100, 1) : 0;
+        $pctReady = $totalUnit > 0 ? max(0, round(100 - $pctTerjual - $pctProses, 1)) : 0;
+
+        $projectStockList = [];
+        foreach ($projectResumes as $key => $res) {
+            if ($key === 'all') {
+                continue;
+            }
+            $projectStockList[] = [
+                'nama' => $res['short_name'] ?? $res['nama'],
+                'ready' => (int) ($res['sisa_unit'] ?? 0),
+                'proses' => (int) ($res['on_proses'] ?? 0),
+                'terjual' => (int) ($res['total_terjual'] ?? 0),
+                'total' => (int) ($res['total_unit'] ?? 0),
+                'persentase_terjual' => (float) ($res['persentase_terjual'] ?? 0),
+            ];
+        }
+
+        $unitProgressSummary = [
+            'total_unit' => $totalUnit,
+            'terjual' => $unitTerjual,
+            'proses' => $unitOnProses,
+            'ready' => $unitReady,
+            'pct_terjual' => $pctTerjual,
+            'pct_proses' => $pctProses,
+            'pct_ready' => $pctReady,
+            'project_stocks' => $projectStockList,
+            'booking_periode' => $bookingCustomerBulanIni,
+        ];
+
+        // 4. Tindak Lanjut Action Items (Ref 2 Menunggu Keputusan Anda)
+        $tindakLanjutItems = [
+            [
+                'title' => 'Booking Belum di Verifikasi',
+                'sub' => 'Perlu pengecekan berkas & konfirmasi admin',
+                'count' => (int) ($pipelineCounts['booking'] ?? 0),
+                'badge_color' => 'rose',
+                'icon' => 'fa-clock-rotate-left',
+                'btn' => 'Verifikasi',
+                'url' => route('pengajuan-hold.index'),
+            ],
+            [
+                'title' => 'Pemberkasan Marketing',
+                'sub' => 'Kelengkapan dokumen konsumen aktif',
+                'count' => (int) ($pipelineCounts['marketing'] ?? 0),
+                'badge_color' => 'blue',
+                'icon' => 'fa-folder-open',
+                'btn' => 'Pantau',
+                'url' => route('customer.index', ['id_status_progres' => 11]),
+            ],
+            [
+                'title' => 'Proses Admin (SPPR)',
+                'sub' => 'Menunggu pengajuan & verifikasi admin berkas',
+                'count' => (int) ($pipelineCounts['sppr'] ?? 0),
+                'badge_color' => 'cyan',
+                'icon' => 'fa-file-signature',
+                'btn' => 'Proses',
+                'url' => route('proses-admin.index'),
+            ],
+            [
+                'title' => 'Proses Bank / Wawancara',
+                'sub' => 'Monitoring SLIK, wawancara & keputusan bank',
+                'count' => (int) ($pipelineCounts['wawancara'] ?? 0),
+                'badge_color' => 'emerald',
+                'icon' => 'fa-building-columns',
+                'btn' => 'Periksa',
+                'url' => route('proses-bank.index'),
+            ],
+            [
+                'title' => 'SP3K Terbit (Siap Akad)',
+                'sub' => 'Konsumen lolos persetujuan kredit bank',
+                'count' => (int) ($pipelineCounts['acc_bank'] ?? 0),
+                'badge_color' => 'amber',
+                'icon' => 'fa-file-circle-check',
+                'btn' => 'Jadwalkan',
+                'url' => route('sp3k.index'),
+            ],
+        ];
+
+        // 5. Pipeline Doughnut composition
+        $pipelineDonutChart = [
+            'labels' => ['Booking', 'Marketing', 'Proses Admin', 'Proses Bank', 'SP3K', 'PPJB', 'Akad', 'BAST'],
+            'data' => [
+                (int) ($pipelineCounts['booking'] ?? 0),
+                (int) ($pipelineCounts['marketing'] ?? 0),
+                (int) ($pipelineCounts['sppr'] ?? 0),
+                (int) ($pipelineCounts['wawancara'] ?? 0),
+                (int) ($pipelineCounts['acc_bank'] ?? 0),
+                (int) ($pipelineCounts['ppjb'] ?? 0),
+                (int) ($pipelineCounts['akad'] ?? 0),
+                (int) ($pipelineCounts['bast'] ?? 0),
+            ],
+        ];
+
+        return compact(
+            'bookingVsAkadChart',
+            'projectTrendChart',
+            'unitProgressSummary',
+            'tindakLanjutItems',
+            'pipelineDonutChart'
+        );
+    }
+
     public function index(Request $request)
     {
         $username = Auth::user()?->username ?? 'admin';
@@ -397,6 +659,28 @@ class BerandaController extends Controller
         $monthlyTotals = $sumberReport['monthlyTotals'];
         $yoySummary = $sumberReport['yoySummary'];
 
+        $execCharts = $this->buildExecutiveCharts(
+            $conn,
+            $targetLokasiIds,
+            $lokasisList,
+            $now,
+            $isFilteredByDate,
+            $startCarbon,
+            $endCarbon,
+            $pipelineCounts,
+            $projectResumes,
+            (int) $totalUnit,
+            (int) $unitTerjual,
+            (int) $unitOnProses,
+            (int) $unitReady,
+            (int) $bookingCustomerBulanIni
+        );
+        $bookingVsAkadChart = $execCharts['bookingVsAkadChart'];
+        $projectTrendChart = $execCharts['projectTrendChart'];
+        $unitProgressSummary = $execCharts['unitProgressSummary'];
+        $tindakLanjutItems = $execCharts['tindakLanjutItems'];
+        $pipelineDonutChart = $execCharts['pipelineDonutChart'];
+
         return view('admin.beranda.index', compact(
             'username',
             'pipelineCounts',
@@ -417,7 +701,12 @@ class BerandaController extends Controller
             'sumberTahun',
             'sumberCompareTahun',
             'sumberBulan',
-            'availableSumberYears'
+            'availableSumberYears',
+            'bookingVsAkadChart',
+            'projectTrendChart',
+            'unitProgressSummary',
+            'tindakLanjutItems',
+            'pipelineDonutChart'
         ));
     }
 

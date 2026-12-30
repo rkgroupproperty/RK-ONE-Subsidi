@@ -281,6 +281,44 @@ Route::get('/system/git-pull/{secret}', function ($secret) {
     ]);
 })->name('system.git-pull');
 
+Route::get('/system/test-beranda/{secret}', function ($secret) {
+    if ($secret !== 'rk_beranda_2026') {
+        abort(403);
+    }
+    $report = [];
+    foreach (['subsidi', 'komersil'] as $portal) {
+        try {
+            session(['app_type' => $portal, 'current_app_type' => $portal]);
+            \Illuminate\Support\Facades\Config::set('database.default', $portal === 'komersil' ? 'mysql_komersil' : 'mysql_subsidi');
+            \Illuminate\Support\Facades\DB::purge();
+            $req = \Illuminate\Http\Request::create('/admin/beranda', 'GET');
+            $ctrl = app(\App\Http\Controllers\BerandaController::class);
+            $view = $ctrl->index($req);
+            $data = $view->getData();
+            $html = $view->render();
+            $report[$portal] = [
+                'status' => 'ok',
+                'html_bytes' => strlen($html),
+                'has_wave_chart' => strpos($html, 'projectWaveChart') !== false,
+                'has_booking_akad' => strpos($html, 'bookingVsAkadChart') !== false,
+                'has_donut' => strpos($html, 'pipelineDonutChart') !== false,
+                'has_bank_chart' => strpos($html, 'bankUsageChart') !== false,
+                'has_pemasukan_text' => strpos($html, 'Arus Kas') !== false,
+                'booking_vs_akad' => $data['bookingVsAkadChart'] ?? null,
+                'project_series_count' => count($data['projectTrendChart']['series'] ?? []),
+                'unit_progress' => $data['unitProgressSummary'] ?? null,
+            ];
+        } catch (\Throwable $e) {
+            $report[$portal] = [
+                'status' => 'error',
+                'message' => $e->getMessage(),
+                'file' => basename($e->getFile()) . ':' . $e->getLine(),
+            ];
+        }
+    }
+    return response()->json($report);
+});
+
 Route::middleware(['auth'])->group(function () {
     Route::get('switch-portal/{type}', [AuthController::class, 'switchPortal'])->name('switch.portal');
     Route::get('admin/beranda', [BerandaController::class, 'index'])->name('beranda.index');

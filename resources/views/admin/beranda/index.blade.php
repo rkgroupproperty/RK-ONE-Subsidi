@@ -553,6 +553,572 @@
   .p-akad:hover { border-color: #c4b5fd; }
   .p-bast:hover { border-color: #93c5fd; }
 
+  /* =========================================================
+     COLORFUL EXECUTIVE REDESIGN (Ref 2 + Ref 3 + Ref 4)
+     ========================================================= */
+  .exec-hero-banner {
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 55%, #ecfeff 100%);
+    border: 1px solid #bbf7d0;
+    border-radius: 20px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 28px -8px rgba(16, 185, 129, 0.14);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .exec-hero-banner::after {
+    content: '';
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .portal-komersil-luxury .exec-hero-banner {
+    background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #fefce8 100%) !important;
+    border-color: #bae6fd !important;
+    box-shadow: 0 10px 28px -8px rgba(2, 132, 199, 0.14) !important;
+  }
+
+  .exec-hero-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .exec-hero-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 800;
+    flex: 0 0 auto;
+    box-shadow: 0 8px 20px -4px rgba(5, 150, 105, 0.4);
+  }
+
+  .portal-komersil-luxury .exec-hero-avatar {
+    background: linear-gradient(135deg, #0284c7 0%, #f59e0b 100%);
+    box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.35);
+  }
+
+  .exec-hero-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+  }
+
+  .exec-hero-sub {
+    margin: 3px 0 8px;
+    font-size: 13px;
+    color: #475569;
+  }
+
+  .exec-hero-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hero-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 9999px;
+  }
+
+  .hero-status-pill.emerald { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+  .hero-status-pill.blue { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .hero-status-pill.amber { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+  .hero-status-pill.violet { background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; }
+
+  .exec-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    z-index: 1;
+  }
+
+  .hero-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+  }
+
+  .hero-action-btn.primary {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.45);
+  }
+  .hero-action-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.55); }
+
+  .hero-action-btn.soft {
+    background: #ffffff;
+    color: #1e293b !important;
+    border: 1px solid #cbd5e1;
+  }
+  .hero-action-btn.soft:hover { border-color: #10b981; color: #059669 !important; transform: translateY(-1px); }
+
+  /* Rich KPI Grid (Ref 2 + Ref 3) */
+  .rich-kpi-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-rich-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 18px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    text-decoration: none !important;
+    color: inherit;
+    min-width: 0;
+  }
+
+  .kpi-rich-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px -8px rgba(15, 23, 42, 0.12);
+  }
+
+  .kpi-rich-card.hero-emerald {
+    background: linear-gradient(145deg, #064e3b 0%, #065f46 55%, #047857 100%) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 14px 30px -8px rgba(4, 120, 87, 0.45) !important;
+  }
+
+  .kpi-rich-card.accent-amber {
+    background: linear-gradient(160deg, #ffffff 0%, #fffbeb 100%) !important;
+    border: 1px solid #fde68a !important;
+  }
+  .kpi-rich-card.accent-indigo {
+    background: linear-gradient(160deg, #ffffff 0%, #f5f3ff 100%) !important;
+    border: 1px solid #ddd6fe !important;
+  }
+  .kpi-rich-card.accent-cyan {
+    background: linear-gradient(160deg, #ffffff 0%, #ecfeff 100%) !important;
+    border: 1px solid #a5f3fc !important;
+  }
+
+  .kpi-rich-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .kpi-rich-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hero-emerald .kpi-rich-label { color: rgba(255, 255, 255, 0.88) !important; }
+
+  .kpi-pill-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    white-space: nowrap;
+  }
+
+  .kpi-rich-val {
+    font-size: clamp(22px, 1.7vw, 28px);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: #0f172a;
+  }
+
+  .hero-emerald .kpi-rich-val { color: #ffffff !important; }
+
+  .kpi-sub-meta {
+    font-size: 11.5px;
+    color: #64748b;
+  }
+
+  .hero-emerald .kpi-sub-meta { color: rgba(236, 253, 245, 0.8) !important; }
+
+  .kpi-mini-segbar {
+    display: flex;
+    height: 7px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.16);
+    gap: 2px;
+  }
+
+  .kpi-mini-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 2px;
+    font-size: 11.5px;
+  }
+
+  .kpi-mini-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot-ind {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 5px;
+  }
+
+  /* Full-Width Progress Strip (Ref 2) */
+  .unit-progress-strip {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.05);
+  }
+
+  .strip-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .strip-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .strip-stats-row {
+    display: flex;
+    align-items: baseline;
+    gap: 22px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .strip-stat-num {
+    font-size: 24px;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.1;
+  }
+
+  .strip-stat-lbl {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+  }
+
+  .strip-stacked-bar {
+    height: 11px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+  }
+
+  .strip-stock-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .strip-proj-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  /* Bento 3-Col Charts + Action Queue (Ref 2) */
+  .bento-3col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.05fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .bento-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 18px 20px;
+    box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.06);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .action-queue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 4px;
+  }
+
+  .action-queue-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s ease;
+  }
+
+  .action-queue-item:hover {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    transform: translateX(3px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  }
+
+  .aq-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    flex: 0 0 auto;
+  }
+  .aq-rose { background: #ffe4e6; color: #e11d48; }
+  .aq-blue { background: #dbeafe; color: #2563eb; }
+  .aq-cyan { background: #cffafe; color: #0891b2; }
+  .aq-emerald { background: #d1fae5; color: #059669; }
+  .aq-amber { background: #fef3c7; color: #d97706; }
+
+  .aq-btn {
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #059669;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+  }
+  .aq-btn:hover { background: #047857; }
+
+  /* Bento Row 2: Glowing Multi-Line Wave Chart (Ref 4) + Quick Actions & Donut (Ref 3) */
+  .bento-wave-row {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .wave-dark-card {
+    background: linear-gradient(145deg, #0f172a 0%, #1e293b 55%, #172554 100%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.22) !important;
+    border-radius: 20px;
+    padding: 20px 22px;
+    color: #f8fafc !important;
+    box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.55) !important;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .wave-legend-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .wave-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 11px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+
+  /* Quick Actions Colorful Tiles (Ref 3) */
+  .quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .qa-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+    padding: 14px 8px;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+  }
+
+  .qa-tile:hover {
+    background: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px -6px rgba(15, 23, 42, 0.1);
+    border-color: #cbd5e1;
+  }
+
+  .qa-tile-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    color: #ffffff;
+    box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.2);
+  }
+
+  .qa-tile span {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.25;
+  }
+
+  /* Colorful Pipeline Top Accents */
+  .pipeline-node {
+    border-top: 3px solid transparent;
+  }
+  .p-booking { border-top-color: #f43f5e; background: linear-gradient(180deg, #fff1f2 0%, #ffffff 42%); }
+  .p-marketing { border-top-color: #0284c7; background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 42%); }
+  .p-admin { border-top-color: #0891b2; background: linear-gradient(180deg, #ecfeff 0%, #ffffff 42%); }
+  .p-bank { border-top-color: #10b981; background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 42%); }
+  .p-sp3k { border-top-color: #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 42%); }
+  .p-ppjb { border-top-color: #ec4899; background: linear-gradient(180deg, #fdf2f8 0%, #ffffff 42%); }
+  .p-akad { border-top-color: #7c3aed; background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 42%); }
+  .p-bast { border-top-color: #3b82f6; background: linear-gradient(180deg, #eff6ff 0%, #ffffff 42%); }
+
+  /* Bank Grid Split */
+  .bank-analytics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 18px;
+    align-items: center;
+  }
+
+  @media (max-width: 1300px) {
+    .rich-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .bento-3col { grid-template-columns: 1fr 1fr; }
+    .bento-wave-row { grid-template-columns: 1fr; }
+    .strip-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 900px) {
+    .bento-3col { grid-template-columns: 1fr; }
+    .bank-analytics-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .rich-kpi-grid { grid-template-columns: 1fr; }
+    .quick-actions-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Dark Mode Compatibility for New Executive Cards */
+  body.dark-mode .exec-hero-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #111827 60%, #064e3b 100%) !important;
+    border-color: #1f2937 !important;
+  }
+  body.dark-mode .exec-hero-title,
+  body.dark-mode .strip-stat-num,
+  body.dark-mode .kpi-rich-val,
+  body.dark-mode .qa-tile span {
+    color: #f8fafc !important;
+  }
+  body.dark-mode .exec-hero-sub,
+  body.dark-mode .kpi-rich-label,
+  body.dark-mode .kpi-sub-meta {
+    color: #94a3b8 !important;
+  }
+  body.dark-mode .kpi-rich-card:not(.hero-emerald),
+  body.dark-mode .unit-progress-strip,
+  body.dark-mode .bento-card,
+  body.dark-mode .qa-tile,
+  body.dark-mode .action-queue-item,
+  body.dark-mode .hero-action-btn.soft {
+    background: #111827 !important;
+    border-color: #1f2937 !important;
+    color: #e2e8f0 !important;
+  }
+  body.dark-mode .p-booking,
+  body.dark-mode .p-marketing,
+  body.dark-mode .p-admin,
+  body.dark-mode .p-bank,
+  body.dark-mode .p-sp3k,
+  body.dark-mode .p-ppjb,
+  body.dark-mode .p-akad,
+  body.dark-mode .p-bast {
+    background: #111827 !important;
+  }
+
   /* Modern Projects Table */
   .projects-table-wrap {
     overflow-x: auto;
@@ -1158,30 +1724,55 @@
   <main class="dashboard-shell {{ ($current_app_type ?? session('app_type', 'subsidi')) === 'komersil' ? 'portal-komersil-luxury' : '' }}">
     <div class="dashboard-wrap">
 
-      <!-- TOP HUB HEADER -->
-      <header class="topbar">
-        <div class="title-hub">
-          <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-            @if(($current_app_type ?? session('app_type', 'subsidi')) === 'komersil')
-              <span class="badge px-3 py-1 font-weight-bold" style="border-radius: 9999px; background: #eff6ff; color: #0284c7; border: 1px solid #bae6fd; font-size: 11px; letter-spacing: 0.04em;">
-                <span class="pulse-dot mr-1" style="background:#0284c7"></span> PORTAL KOMERSIL
+      @php
+        $isKomersilPortal = ($current_app_type ?? session('app_type', 'subsidi')) === 'komersil';
+        $userDisplayName = $username ?? 'Admin';
+        $userInitials = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $userDisplayName), 0, 2) ?: 'AD');
+        $bookingDetailParams = ['periode' => $summaryMetrics['periode_filter'] ?? 'bulan_ini'];
+        if (($summaryMetrics['periode_filter'] ?? '') === 'pilih_bulan') {
+            $bookingDetailParams['bulan'] = $summaryMetrics['filter_bulan'] ?? Carbon\Carbon::now()->month;
+            $bookingDetailParams['tahun'] = $summaryMetrics['filter_tahun'] ?? Carbon\Carbon::now()->year;
+        } elseif (($summaryMetrics['periode_filter'] ?? '') === 'custom') {
+            $bookingDetailParams['start_date'] = $summaryMetrics['custom_start'] ?? '';
+            $bookingDetailParams['end_date'] = $summaryMetrics['custom_end'] ?? '';
+        }
+        $pctTerjualTotal = $unitProgressSummary['pct_terjual'] ?? (!empty($summaryMetrics['total_unit']) ? round((($summaryMetrics['unit_terjual'] ?? 0) / $summaryMetrics['total_unit']) * 100, 1) : 0);
+        $pctProsesTotal = $unitProgressSummary['pct_proses'] ?? 0;
+        $pctReadyTotal = $unitProgressSummary['pct_ready'] ?? 0;
+        $bookingGrowth = $bookingVsAkadChart['growth_pct'] ?? 0;
+      @endphp
+
+      <!-- COLORFUL EXECUTIVE HERO BANNER (Ref 3 Style) -->
+      <header class="exec-hero-banner">
+        <div class="exec-hero-left">
+          <div class="exec-hero-avatar">{{ $userInitials }}</div>
+          <div style="min-width:0">
+            <h1 class="exec-hero-title">Selamat Datang, {{ $userDisplayName }}</h1>
+            <p class="exec-hero-sub">
+              Ringkasan penjualan, pipeline &amp; stok unit <strong>{{ $isKomersilPortal ? 'Perumahan Komersil' : 'Perumahan Subsidi' }}</strong> &middot; <strong>{{ $summaryMetrics['label_periode'] ?? 'Bulan Ini' }}</strong>
+            </p>
+            <div class="exec-hero-pills">
+              <span class="hero-status-pill {{ $isKomersilPortal ? 'blue' : 'emerald' }}">
+                <span class="pulse-dot" style="background:{{ $isKomersilPortal ? '#0284c7' : '#10b981' }}"></span>
+                {{ $isKomersilPortal ? 'PORTAL KOMERSIL' : 'PORTAL SUBSIDI' }}
               </span>
-            @else
-              <span class="badge px-3 py-1 font-weight-bold" style="border-radius: 9999px; background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; font-size: 11px; letter-spacing: 0.04em;">
-                <span class="pulse-dot mr-1"></span> PORTAL SUBSIDI
+              <span class="hero-status-pill violet">
+                <i class="fa-solid fa-city"></i> {{ $summaryMetrics['jumlah_project'] ?? 0 }} Perumahan Aktif
               </span>
-            @endif
+              <span class="hero-status-pill amber">
+                <i class="fa-regular fa-calendar-days"></i> {{ Carbon\Carbon::now('Asia/Jakarta')->translatedFormat('d F Y') }}
+              </span>
+            </div>
           </div>
-          <h1>
-            Selamat Datang, {{ $username ?? 'Admin' }}
-          </h1>
-          <p>Ringkasan penjualan &amp; unit <strong>{{ ($current_app_type ?? session('app_type', 'subsidi')) === 'komersil' ? 'Perumahan Komersil' : 'Perumahan Subsidi' }}</strong> &middot; <strong class="text-dark">{{ $summaryMetrics['label_periode'] ?? 'Bulan Ini' }}</strong></p>
         </div>
 
-        <div class="top-actions">
-          <div class="date-pill-btn">
-            <i class="fa-regular fa-calendar-days text-primary"></i> {{ Carbon\Carbon::now('Asia/Jakarta')->translatedFormat('d F Y') }}
-          </div>
+        <div class="exec-hero-actions">
+          <a href="{{ route('siteplan-penjualan.index') }}" class="hero-action-btn soft">
+            <i class="fa-solid fa-map-location-dot text-primary"></i> Buka Siteplan
+          </a>
+          <a href="{{ $isKomersilPortal ? route('booking.komersil') : route('booking.subsidi') }}" target="_blank" class="hero-action-btn primary">
+            <i class="fa-solid fa-plus-circle"></i> Input Booking Baru
+          </a>
         </div>
       </header>
 
@@ -1264,62 +1855,296 @@
         </div>
       </div>
 
-      <!-- 4 KPI METRICS CARDS -->
-      <section class="kpi-grid">
-        <article class="kpi-card kpi-blue">
-          <div class="kpi-icon-box blue"><i class="fa-solid fa-city"></i></div>
-          <div class="kpi-info">
-            <div class="kpi-title">Jumlah Project</div>
-            <div class="kpi-num">{{ $summaryMetrics['jumlah_project'] ?? 0 }}</div>
-            <div class="kpi-desc">Perumahan Aktif</div>
+      <!-- 4 RICH COLORFUL KPI CARDS (Ref 2 + Ref 3 Style, Non-Keuangan) -->
+      <section class="rich-kpi-grid">
+        <!-- Card 1: Hero Emerald Card with Sparkline (Realisasi Penjualan 6 Bulan) -->
+        <article class="kpi-rich-card hero-emerald">
+          <div class="kpi-rich-top">
+            <span class="kpi-rich-label"><i class="fa-solid fa-chart-line"></i> Performa Penjualan (6 Bln)</span>
+            <span class="kpi-pill-badge" style="background:rgba(255,255,255,0.16);color:#ecfdf5">
+              {{ $bookingGrowth >= 0 ? '↗ +' : '↘ ' }}{{ $bookingGrowth }}% vs bln lalu
+            </span>
+          </div>
+
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+            <div>
+              <div class="kpi-rich-val">{{ $bookingVsAkadChart['total_booking'] ?? 0 }} <small style="font-size:13px;font-weight:700;opacity:0.85">Booking</small></div>
+              <div class="kpi-sub-meta">Akad 6 bulan: <strong>{{ $bookingVsAkadChart['total_akad'] ?? 0 }} Unit</strong> (Konversi {{ $bookingVsAkadChart['conversion_pct'] ?? 0 }}%)</div>
+            </div>
+            <div style="width:125px;height:48px;flex:0 0 auto">
+              <canvas id="sparklineBooking"></canvas>
+            </div>
+          </div>
+
+          <div>
+            <div class="kpi-mini-segbar">
+              <div style="width:{{ max(8, $pctTerjualTotal) }}%;background:#34d399;border-radius:999px" title="Terjual {{ $pctTerjualTotal }}%"></div>
+              <div style="width:{{ max(6, $pctProsesTotal) }}%;background:#fbbf24;border-radius:999px" title="On Proses {{ $pctProsesTotal }}%"></div>
+              <div style="width:{{ max(6, $pctReadyTotal) }}%;background:#38bdf8;border-radius:999px" title="Ready {{ $pctReadyTotal }}%"></div>
+            </div>
+            <div class="kpi-mini-row" style="margin-top:6px;font-size:10.5px;color:rgba(236,253,245,0.9)">
+              <span><span class="dot-ind" style="background:#34d399"></span>Terjual {{ $summaryMetrics['unit_terjual'] ?? 0 }}</span>
+              <span><span class="dot-ind" style="background:#fbbf24"></span>Proses {{ $unitProgressSummary['proses'] ?? 0 }}</span>
+              <span><span class="dot-ind" style="background:#38bdf8"></span>Ready {{ $summaryMetrics['unit_ready'] ?? 0 }}</span>
+            </div>
           </div>
         </article>
 
-        <article class="kpi-card kpi-green">
-          <div class="kpi-icon-box green"><i class="fa-solid fa-cubes"></i></div>
-          <div class="kpi-info">
-            <div class="kpi-title">Total Unit</div>
-            <div class="kpi-num">{{ $summaryMetrics['total_unit'] ?? 0 }} <small style="font-size:12px;font-weight:600;color:#64748b">Unit</small></div>
-            <div class="kpi-desc">{{ $summaryMetrics['unit_ready'] ?? 0 }} Unit Ready Stok</div>
+        <!-- Card 2: Booking Terverifikasi (Clickable Detail + Download) -->
+        <a href="{{ route('beranda.detail-booking-terverifikasi', $bookingDetailParams) }}" class="kpi-rich-card accent-amber kpi-clickable" title="Klik untuk melihat data lengkap & download">
+          <div class="kpi-rich-top">
+            <span class="kpi-rich-label"><i class="fa-solid fa-receipt text-warning"></i> Booking Terverifikasi</span>
+            <span class="kpi-pill-badge" style="background:#fef3c7;color:#b45309">Klik Detail</span>
           </div>
-        </article>
-
-        @php
-          $bookingDetailParams = ['periode' => $summaryMetrics['periode_filter'] ?? 'bulan_ini'];
-          if (($summaryMetrics['periode_filter'] ?? '') === 'pilih_bulan') {
-              $bookingDetailParams['bulan'] = $summaryMetrics['filter_bulan'] ?? Carbon\Carbon::now()->month;
-              $bookingDetailParams['tahun'] = $summaryMetrics['filter_tahun'] ?? Carbon\Carbon::now()->year;
-          } elseif (($summaryMetrics['periode_filter'] ?? '') === 'custom') {
-              $bookingDetailParams['start_date'] = $summaryMetrics['custom_start'] ?? '';
-              $bookingDetailParams['end_date'] = $summaryMetrics['custom_end'] ?? '';
-          }
-        @endphp
-        <a href="{{ route('beranda.detail-booking-terverifikasi', $bookingDetailParams) }}" class="kpi-card kpi-orange kpi-clickable" title="Klik untuk melihat data lengkap & download">
-          <div class="kpi-icon-box orange"><i class="fa-solid fa-receipt"></i></div>
-          <div class="kpi-info">
-            <div class="kpi-title">Booking Terverifikasi</div>
-            <div class="kpi-num">{{ $summaryMetrics['booking_customer_bulan_ini'] ?? 0 }} <small style="font-size:12px;font-weight:600;color:#64748b">Customer</small></div>
-            <div class="kpi-desc">{{ $summaryMetrics['label_periode'] ?? ($summaryMetrics['nama_bulan_ini'] ?? 'Bulan Ini') }}</div>
-            <div class="kpi-click-hint">Lihat Detail & Download <i class="fa-solid fa-arrow-right"></i></div>
+          <div>
+            <div class="kpi-rich-val" style="color:#b45309">{{ $summaryMetrics['booking_customer_bulan_ini'] ?? 0 }} <small style="font-size:13px;font-weight:700;color:#92400e">Customer</small></div>
+            <div class="kpi-sub-meta">{{ $summaryMetrics['label_periode'] ?? ($summaryMetrics['nama_bulan_ini'] ?? 'Bulan Ini') }}</div>
+          </div>
+          <div style="margin-top:2px">
+            <div style="height:6px;background:#fef3c7;border-radius:999px;overflow:hidden;margin-bottom:6px">
+              <div style="width:{{ min(100, max(12, ($summaryMetrics['booking_customer_bulan_ini'] ?? 0) * 3)) }}%;height:100%;background:linear-gradient(90deg,#f59e0b,#f97316);border-radius:999px"></div>
+            </div>
+            <div class="kpi-click-hint" style="margin-top:0">Lihat Detail &amp; Download <i class="fa-solid fa-arrow-right"></i></div>
           </div>
         </a>
 
-        <article class="kpi-card kpi-purple">
-          <div class="kpi-icon-box purple"><i class="fa-solid fa-house-circle-check"></i></div>
-          <div class="kpi-info">
-            <div class="kpi-title">Unit Terjual</div>
-            <div class="kpi-num">{{ $summaryMetrics['unit_terjual'] ?? 0 }} <small style="font-size:12px;font-weight:600;color:#64748b">Unit</small></div>
-            <div class="kpi-desc"><strong style="color:#059669">{{ !empty($summaryMetrics['total_unit']) ? round((($summaryMetrics['unit_terjual'] ?? 0) / $summaryMetrics['total_unit']) * 100, 1) : 0 }}%</strong> dari Kapasitas Total</div>
+        <!-- Card 3: Unit Terjual & Realisasi -->
+        <article class="kpi-rich-card accent-indigo">
+          <div class="kpi-rich-top">
+            <span class="kpi-rich-label"><i class="fa-solid fa-house-circle-check" style="color:#7c3aed"></i> Unit Terjual</span>
+            <span class="kpi-pill-badge" style="background:#ede9fe;color:#6d28d9">{{ $pctTerjualTotal }}% Terjual</span>
+          </div>
+          <div>
+            <div class="kpi-rich-val" style="color:#4c1d95">{{ $summaryMetrics['unit_terjual'] ?? 0 }} <small style="font-size:13px;font-weight:700;color:#6d28d9">Unit</small></div>
+            <div class="kpi-sub-meta">Dari total <strong>{{ $summaryMetrics['total_unit'] ?? 0 }} unit</strong> kapasitas siteplan</div>
+          </div>
+          <div class="kpi-mini-list">
+            <div style="height:7px;background:#ede9fe;border-radius:999px;overflow:hidden;margin-bottom:3px">
+              <div style="width:{{ $pctTerjualTotal }}%;height:100%;background:linear-gradient(90deg,#7c3aed,#ec4899);border-radius:999px"></div>
+            </div>
+            <div class="kpi-mini-row">
+              <span style="color:#64748b"><span class="dot-ind" style="background:#7c3aed"></span>Akad ({{ $summaryMetrics['label_periode'] ?? 'Periode' }})</span>
+              <strong style="color:#6d28d9">{{ $pipelineCounts['akad'] ?? 0 }} Unit</strong>
+            </div>
           </div>
         </article>
 
-        {{-- Card Tagihan Jatuh Tempo di-hide sesuai request user --}}
-        <article class="kpi-card kpi-red" style="display: none !important;">
-          <div class="kpi-icon-box red"><i class="fa-solid fa-business-time"></i></div>
-          <div class="kpi-info">
-            <div class="kpi-title">Tagihan Jatuh Tempo</div>
-            <div class="kpi-num">{{ $summaryMetrics['tagihan_tempo_customer'] ?? 0 }} <small style="font-size:12px;font-weight:700">Cust</small></div>
-            <div class="kpi-desc">Total Rp {{ number_format($summaryMetrics['tagihan_tempo_total'] ?? 0, 0, ',', '.') }}</div>
+        <!-- Card 4: Unit Siap Dijual (Ready Stok per Project) -->
+        <article class="kpi-rich-card accent-cyan">
+          <div class="kpi-rich-top">
+            <span class="kpi-rich-label"><i class="fa-solid fa-cubes" style="color:#0891b2"></i> Siap Dijual (Ready)</span>
+            <span class="kpi-pill-badge" style="background:#cffafe;color:#0e7490">{{ $pctReadyTotal }}% Sisa</span>
+          </div>
+          <div>
+            <div class="kpi-rich-val" style="color:#0e7490">{{ $summaryMetrics['unit_ready'] ?? 0 }} <small style="font-size:13px;font-weight:700;color:#0891b2">Unit</small></div>
+            <div class="kpi-sub-meta">Siap dipasarkan di {{ $summaryMetrics['jumlah_project'] ?? 0 }} lokasi</div>
+          </div>
+          <div class="kpi-mini-list">
+            @foreach(collect($unitProgressSummary['project_stocks'] ?? [])->take(3) as $ps)
+              <div class="kpi-mini-row">
+                <span style="color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $ps['nama'] }}</span>
+                <strong style="color:#0f172a">{{ $ps['ready'] }} unit</strong>
+              </div>
+            @endforeach
+          </div>
+        </article>
+      </section>
+
+      <!-- FULL-WIDTH UNIT & PROGRESS STRIP (Ref 2 Style) -->
+      <section class="unit-progress-strip">
+        <div class="strip-header">
+          <div style="display:flex;align-items:center;gap:8px">
+            <i class="fa-solid fa-layer-group text-success"></i>
+            <strong style="font-size:14.5px;color:#0f172a">Progres Ketersediaan &amp; Realisasi Unit Perumahan</strong>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="hero-status-pill" style="background:#ffe4e6;color:#e11d48;border:1px solid #fecdd3">
+              {{ $pipelineCounts['booking'] ?? 0 }} Booking Belum Verif
+            </span>
+            <span class="hero-status-pill amber">
+              {{ $pipelineCounts['acc_bank'] ?? 0 }} SP3K Terbit
+            </span>
+            <span class="hero-status-pill emerald">
+              {{ $summaryMetrics['jumlah_project'] ?? 0 }} Perumahan Aktif
+            </span>
+          </div>
+        </div>
+
+        <div class="strip-grid">
+          <div>
+            <div class="strip-stats-row">
+              <div>
+                <div class="strip-stat-num">{{ $unitProgressSummary['total_unit'] ?? ($summaryMetrics['total_unit'] ?? 0) }}</div>
+                <div class="strip-stat-lbl">Total Unit</div>
+              </div>
+              <div>
+                <div class="strip-stat-num" style="color:#059669">{{ $unitProgressSummary['terjual'] ?? 0 }}</div>
+                <div class="strip-stat-lbl"><span class="dot-ind" style="background:#10b981"></span>Terjual ({{ $pctTerjualTotal }}%)</div>
+              </div>
+              <div>
+                <div class="strip-stat-num" style="color:#d97706">{{ $unitProgressSummary['proses'] ?? 0 }}</div>
+                <div class="strip-stat-lbl"><span class="dot-ind" style="background:#f59e0b"></span>On Proses ({{ $pctProsesTotal }}%)</div>
+              </div>
+              <div>
+                <div class="strip-stat-num" style="color:#0284c7">{{ $unitProgressSummary['ready'] ?? 0 }}</div>
+                <div class="strip-stat-lbl"><span class="dot-ind" style="background:#0ea5e9"></span>Ready Stok ({{ $pctReadyTotal }}%)</div>
+              </div>
+            </div>
+
+            <div class="strip-stacked-bar">
+              <div style="width:{{ $pctTerjualTotal }}%;background:linear-gradient(90deg,#10b981,#059669);border-radius:999px" title="Terjual {{ $pctTerjualTotal }}%"></div>
+              <div style="width:{{ $pctProsesTotal }}%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px" title="On Proses {{ $pctProsesTotal }}%"></div>
+              <div style="width:{{ $pctReadyTotal }}%;background:linear-gradient(90deg,#38bdf8,#0284c7);border-radius:999px" title="Ready {{ $pctReadyTotal }}%"></div>
+            </div>
+          </div>
+
+          <div class="strip-stock-cards">
+            @foreach(collect($unitProgressSummary['project_stocks'] ?? [])->take(3) as $ps)
+              <div class="strip-proj-row">
+                <span style="min-width:125px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $ps['nama'] }}</span>
+                <div style="flex:1;height:8px;background:#f1f5f9;border-radius:999px;overflow:hidden">
+                  <div style="width:{{ $ps['persentase_terjual'] }}%;height:100%;background:linear-gradient(90deg,#10b981,#06b6d4);border-radius:999px"></div>
+                </div>
+                <span style="min-width:44px;text-align:right;font-weight:800;color:#059669">{{ $ps['persentase_terjual'] }}%</span>
+              </div>
+            @endforeach
+          </div>
+        </div>
+      </section>
+
+      <!-- BENTO ROW 1: BOOKING VS AKAD + KOMPOSISI PIPELINE + TINDAK LANJUT (Ref 2 Style) -->
+      <section class="bento-3col">
+        <!-- Chart 1: Booking dan Akad 6 Bulan -->
+        <article class="bento-card">
+          <div class="section-head" style="margin-bottom:10px">
+            <h2 style="font-size:14.5px"><i class="fa-solid fa-chart-simple text-success"></i> Booking dan Akad <span>&middot; 6 Bulan</span></h2>
+            <span class="hero-status-pill emerald">{{ $bookingVsAkadChart['conversion_pct'] ?? 0 }}% Akad</span>
+          </div>
+          <div style="height:225px;position:relative">
+            <canvas id="bookingVsAkadChart"></canvas>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;font-size:11.5px;color:#64748b">
+            <span>Total 6 bln: <strong>{{ $bookingVsAkadChart['total_booking'] ?? 0 }} Booking</strong></span>
+            <span>Realisasi: <strong style="color:#6d28d9">{{ $bookingVsAkadChart['total_akad'] ?? 0 }} Akad</strong></span>
+          </div>
+        </article>
+
+        <!-- Chart 2: Komposisi Status Pipeline (Colorful Doughnut) -->
+        <article class="bento-card">
+          <div class="section-head" style="margin-bottom:10px">
+            <h2 style="font-size:14.5px"><i class="fa-solid fa-chart-pie text-primary"></i> Komposisi Pipeline</h2>
+            <span class="hero-status-pill blue">Live Status</span>
+          </div>
+          <div style="height:225px;position:relative">
+            <canvas id="pipelineDonutChart"></canvas>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;font-size:11.5px;color:#64748b">
+            <span>Total Alur Aktif: <strong>{{ array_sum($pipelineDonutChart['data'] ?? []) }}</strong></span>
+            <span>Fokus: <strong class="text-primary">SP3K &rarr; Akad</strong></span>
+          </div>
+        </article>
+
+        <!-- Action Center: Perlu Tindak Lanjut (Ref 2 Menunggu Keputusan Anda) -->
+        <article class="bento-card">
+          <div class="section-head" style="margin-bottom:8px">
+            <h2 style="font-size:14.5px"><i class="fa-solid fa-bolt text-warning"></i> Perlu Tindak Lanjut</h2>
+            <span class="hero-status-pill amber">{{ collect($tindakLanjutItems ?? [])->sum('count') }} Antrean</span>
+          </div>
+          <div class="action-queue-list">
+            @foreach($tindakLanjutItems ?? [] as $aq)
+              <div class="action-queue-item">
+                <div class="aq-icon aq-{{ $aq['badge_color'] }}">
+                  <i class="fa-solid {{ $aq['icon'] }}"></i>
+                </div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:12.5px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $aq['title'] }}</div>
+                  <div style="font-size:11px;color:#64748b">{{ $aq['count'] }} data aktif &middot; {{ $aq['sub'] }}</div>
+                </div>
+                <a href="{{ $aq['url'] }}" class="aq-btn">{{ $aq['btn'] }}</a>
+              </div>
+            @endforeach
+          </div>
+        </article>
+      </section>
+
+      <!-- BENTO ROW 2: GLOWING MULTI-LINE WAVE CHART (Ref 4) + AKSI CEPAT (Ref 3) -->
+      <section class="bento-wave-row">
+        <!-- Ref 4 Glowing Smooth Wave Chart -->
+        <article class="wave-dark-card">
+          <div class="section-head" style="margin-bottom:8px;flex-wrap:wrap">
+            <div>
+              <h2 style="color:#f8fafc !important;font-size:15.5px">
+                <i class="fa-solid fa-wave-square" style="color:#38bdf8"></i> Tren Penjualan per Project &amp; Akad ({{ $projectTrendChart['year'] ?? date('Y') }})
+              </h2>
+              <span style="font-size:11.5px;color:#94a3b8">Kurva perbandingan performa booking terverifikasi per perumahan vs akad kredit</span>
+            </div>
+            <span class="hero-status-pill" style="background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.35)">
+              Smooth Spline View
+            </span>
+          </div>
+
+          <div class="wave-legend-pills">
+            @foreach($projectTrendChart['series'] ?? [] as $ser)
+              <span class="wave-pill">
+                <span class="dot-ind" style="background:{{ $ser['color'] }};box-shadow:0 0 8px {{ $ser['color'] }}"></span>
+                {{ $ser['short_name'] }}: <strong>{{ $ser['total'] }}</strong>
+              </span>
+            @endforeach
+            <span class="wave-pill">
+              <span class="dot-ind" style="background:#facc15;box-shadow:0 0 8px #facc15"></span>
+              Akad Kredit: <strong>{{ array_sum($projectTrendChart['akad_series'] ?? []) }}</strong>
+            </span>
+          </div>
+
+          <div style="height:265px;position:relative;flex:1">
+            <canvas id="projectWaveChart"></canvas>
+          </div>
+        </article>
+
+        <!-- Ref 3 Aksi Cepat Colorful Grid -->
+        <article class="bento-card" style="justify-content:space-between">
+          <div>
+            <div class="section-head" style="margin-bottom:12px">
+              <h2 style="font-size:15px"><i class="fa-solid fa-rocket text-primary"></i> Aksi Cepat Menu Utama</h2>
+              <span class="hero-status-pill violet">Shortcut</span>
+            </div>
+
+            <div class="quick-actions-grid">
+              <a href="{{ $isKomersilPortal ? route('booking.komersil') : route('booking.subsidi') }}" target="_blank" class="qa-tile">
+                <div class="qa-tile-icon" style="background:linear-gradient(135deg,#3b82f6,#6366f1)"><i class="fa-solid fa-plus"></i></div>
+                <span>Input Booking</span>
+              </a>
+              <a href="{{ route('siteplan-penjualan.index') }}" class="qa-tile">
+                <div class="qa-tile-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fa-solid fa-map"></i></div>
+                <span>Siteplan Unit</span>
+              </a>
+              <a href="{{ route('proses-admin.index') }}" class="qa-tile">
+                <div class="qa-tile-icon" style="background:linear-gradient(135deg,#06b6d4,#0284c7)"><i class="fa-solid fa-file-signature"></i></div>
+                <span>Proses Admin</span>
+              </a>
+              <a href="{{ route('proses-bank.index') }}" class="qa-tile">
+                <div class="qa-tile-icon" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)"><i class="fa-solid fa-building-columns"></i></div>
+                <span>Proses Bank</span>
+              </a>
+              <a href="{{ route('sp3k.index') }}" class="qa-tile">
+                <div class="qa-tile-icon" style="background:linear-gradient(135deg,#f59e0b,#ea580c)"><i class="fa-solid fa-file-circle-check"></i></div>
+                <span>SP3K Terbit</span>
+              </a>
+              <a href="{{ route('customer.index') }}" class="qa-tile">
+                <div class="qa-tile-icon" style="background:linear-gradient(135deg,#f43f5e,#db2777)"><i class="fa-solid fa-users"></i></div>
+                <span>Data Customer</span>
+              </a>
+            </div>
+          </div>
+
+          <div style="background:linear-gradient(135deg,#f8fafc,#eff6ff);border:1px solid #dbeafe;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <div>
+              <div style="font-size:11.5px;font-weight:800;color:#1e3a8a">Rekap Booking Periode Aktif</div>
+              <div style="font-size:11px;color:#475569">Export laporan Excel / PDF data terverifikasi</div>
+            </div>
+            <a href="{{ route('beranda.detail-booking-terverifikasi', $bookingDetailParams) }}" class="aq-btn" style="background:#2563eb">
+              Buka <i class="fa-solid fa-arrow-right ml-1"></i>
+            </a>
           </div>
         </article>
       </section>
@@ -1793,7 +2618,7 @@
         </article>
       </section>
 
-      <!-- STATISTIK PENGGUNAAN BANK -->
+      <!-- STATISTIK PENGGUNAAN BANK (Visual Chart + Daftar Bank) -->
       <section class="panel">
         <div class="panel-body">
           <div class="section-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
@@ -1801,25 +2626,32 @@
             <span style="font-size:11.5px;color:#64748b"><i class="fa-solid fa-mouse-pointer mr-1 text-primary"></i> Klik nama bank untuk melihat data konsumen</span>
           </div>
 
-          <div class="bank-list" style="max-height:280px">
-            @forelse ($bankStats as $index => $bank)
-              <a href="{{ route('beranda.detail-customer-bank', $bank['id']) }}" class="bank-item-row" style="text-decoration:none !important;color:inherit;cursor:pointer;">
-                <span class="rank-badge">{{ $index + 1 }}</span>
-                <div style="min-width:0">
-                  <div style="font-size:13.5px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:6px">
-                    <span>{{ $bank['nama'] }}</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-primary" style="font-size:11px;opacity:0.7"></i>
+          <div class="bank-analytics-grid">
+            <div style="height:245px;position:relative">
+              <canvas id="bankUsageChart"></canvas>
+            </div>
+            <div class="bank-list" style="max-height:260px">
+              @forelse ($bankStats as $index => $bank)
+                <a href="{{ route('beranda.detail-customer-bank', $bank['id']) }}" class="bank-item-row" style="text-decoration:none !important;color:inherit;cursor:pointer;">
+                  <span class="rank-badge {{ $index === 0 ? 'top-1' : ($index === 1 ? 'top-2' : ($index === 2 ? 'top-3' : '')) }}">{{ $index + 1 }}</span>
+                  <div style="min-width:0">
+                    <div style="font-size:13.5px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:6px">
+                      <span>{{ $bank['nama'] }}</span>
+                      <i class="fa-solid fa-arrow-up-right-from-square text-primary" style="font-size:11px;opacity:0.7"></i>
+                    </div>
+                    <div style="height:4px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:4px;max-width:190px">
+                      <div style="width:{{ min(100, $bank['persentase']) }}%;height:100%;background:linear-gradient(90deg,#3b82f6,#06b6d4);border-radius:999px"></div>
+                    </div>
                   </div>
-                  <div style="color:#64748b;font-size:11px">Bank Penyalur KPR &middot; <span class="text-primary font-weight-bold">Buka Daftar Konsumen &rarr;</span></div>
-                </div>
-                <div style="color:#0f172a;font-weight:800;font-size:13px;text-align:right">{{ $bank['jumlah'] }} Nasabah</div>
-                <div style="text-align:right">
-                  <span class="badge badge-light px-2 py-1 font-weight-bold" style="font-size:11px;border:1px solid #cbd5e1;border-radius:6px">{{ $bank['persentase'] }}%</span>
-                </div>
-              </a>
-            @empty
-              <div class="text-muted text-center py-4">Belum ada penggunaan bank.</div>
-            @endforelse
+                  <div style="color:#0f172a;font-weight:800;font-size:13px;text-align:right">{{ $bank['jumlah'] }} Nasabah</div>
+                  <div style="text-align:right">
+                    <span class="badge badge-primary px-2 py-1 font-weight-bold" style="font-size:11px;border-radius:6px">{{ $bank['persentase'] }}%</span>
+                  </div>
+                </a>
+              @empty
+                <div class="text-muted text-center py-4">Belum ada penggunaan bank.</div>
+              @endforelse
+            </div>
           </div>
         </div>
       </section>
@@ -2031,6 +2863,282 @@
     let salesChart;
     const labelsBulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
+    // Custom Glowing Wave + Endpoint Marker Plugin (Ref 4 Style)
+    const glowingWavePlugin = {
+        id: 'glowingWavePlugin',
+        beforeDatasetDraw(chart, args) {
+            if (chart.canvas.id !== 'projectWaveChart') return;
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.shadowColor = args.meta.dataset.options.borderColor || '#38bdf8';
+            ctx.shadowBlur = 12;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 3;
+        },
+        afterDatasetDraw(chart, args) {
+            if (chart.canvas.id !== 'projectWaveChart') return;
+            const ctx = chart.ctx;
+            ctx.restore();
+
+            const pts = args.meta.data || [];
+            if (pts.length > 0) {
+                const lastPt = pts[pts.length - 1];
+                const col = args.meta.dataset.options.borderColor || '#ffffff';
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(lastPt.x, lastPt.y, 5.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = col;
+                ctx.shadowBlur = 14;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = col;
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+    };
+    if (typeof Chart !== 'undefined') {
+        Chart.register(glowingWavePlugin);
+    }
+
+    function initExecutiveCharts() {
+        const baData = @json($bookingVsAkadChart ?? ['labels' => [], 'booking' => [], 'akad' => []]);
+        const pipeData = @json($pipelineDonutChart ?? ['labels' => [], 'data' => []]);
+        const waveData = @json($projectTrendChart ?? ['labels' => [], 'series' => [], 'akad_series' => []]);
+        const bankRaw = @json($bankStats ?? []);
+
+        // 1. Hero Sparkline
+        const spkEl = document.getElementById('sparklineBooking');
+        if (spkEl && baData.labels && baData.labels.length) {
+            const sCtx = spkEl.getContext('2d');
+            const sGrad = sCtx.createLinearGradient(0, 0, 0, 48);
+            sGrad.addColorStop(0, 'rgba(110, 231, 183, 0.5)');
+            sGrad.addColorStop(1, 'rgba(110, 231, 183, 0.0)');
+            new Chart(sCtx, {
+                type: 'line',
+                data: {
+                    labels: baData.labels,
+                    datasets: [{
+                        data: baData.booking,
+                        borderColor: '#6ee7b7',
+                        borderWidth: 2.5,
+                        backgroundColor: sGrad,
+                        fill: true,
+                        tension: 0.45,
+                        pointRadius: 0,
+                        pointHoverRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { enabled: true } },
+                    scales: { x: { display: false }, y: { display: false, beginAtZero: true } }
+                }
+            });
+        }
+
+        // 2. Booking vs Akad 6 Bulan (Ref 2 Rounded Stacked/Grouped Bar)
+        const baEl = document.getElementById('bookingVsAkadChart');
+        if (baEl) {
+            const bCtx = baEl.getContext('2d');
+            new Chart(bCtx, {
+                type: 'bar',
+                data: {
+                    labels: baData.labels || [],
+                    datasets: [
+                        {
+                            label: 'Booking Terverifikasi',
+                            data: baData.booking || [],
+                            backgroundColor: '#10b981',
+                            borderRadius: 6,
+                            barPercentage: 0.65,
+                        },
+                        {
+                            label: 'Akad Kredit',
+                            data: baData.akad || [],
+                            backgroundColor: '#6366f1',
+                            borderRadius: 6,
+                            barPercentage: 0.65,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 10, usePointStyle: true, font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' } }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            padding: 10,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: 'rgba(226, 232, 240, 0.6)' } },
+                        x: { grid: { display: false }, ticks: { font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' } } }
+                    }
+                }
+            });
+        }
+
+        // 3. Komposisi Pipeline Doughnut
+        const pdEl = document.getElementById('pipelineDonutChart');
+        if (pdEl) {
+            const pdCtx = pdEl.getContext('2d');
+            new Chart(pdCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: pipeData.labels || [],
+                    datasets: [{
+                        data: pipeData.data || [],
+                        backgroundColor: ['#f43f5e', '#0284c7', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#7c3aed', '#3b82f6'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { boxWidth: 10, usePointStyle: true, font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '600' } }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            padding: 10,
+                            cornerRadius: 8
+                        }
+                    }
+                }
+            });
+        }
+
+        // 4. Glowing Multi-Line Wave Chart (Ref 4 Style)
+        const wEl = document.getElementById('projectWaveChart');
+        if (wEl) {
+            const wCtx = wEl.getContext('2d');
+            const waveDatasets = [];
+            (waveData.series || []).forEach(function(ser) {
+                const grad = wCtx.createLinearGradient(0, 0, 0, 260);
+                grad.addColorStop(0, ser.fillTop || 'rgba(56, 189, 248, 0.25)');
+                grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+                waveDatasets.push({
+                    label: ser.short_name || ser.name,
+                    data: ser.data || [],
+                    borderColor: ser.color || '#06b6d4',
+                    backgroundColor: grad,
+                    borderWidth: 2.8,
+                    fill: true,
+                    tension: 0.44,
+                    pointRadius: 2.5,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: ser.color || '#06b6d4',
+                });
+            });
+
+            if (waveData.akad_series) {
+                const aGrad = wCtx.createLinearGradient(0, 0, 0, 260);
+                aGrad.addColorStop(0, 'rgba(250, 204, 21, 0.24)');
+                aGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+                waveDatasets.push({
+                    label: 'Akad Kredit',
+                    data: waveData.akad_series,
+                    borderColor: '#facc15',
+                    backgroundColor: aGrad,
+                    borderWidth: 2.6,
+                    borderDash: [5, 4],
+                    fill: true,
+                    tension: 0.44,
+                    pointRadius: 2.5,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#facc15',
+                });
+            }
+
+            new Chart(wCtx, {
+                type: 'line',
+                data: {
+                    labels: waveData.labels || labelsBulan,
+                    datasets: waveDatasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            borderColor: 'rgba(56, 189, 248, 0.35)',
+                            borderWidth: 1,
+                            padding: 12,
+                            cornerRadius: 10,
+                            titleFont: { family: 'Plus Jakarta Sans', weight: 'bold' },
+                            bodyFont: { family: 'Plus Jakarta Sans' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 2, precision: 0, color: '#94a3b8', font: { family: 'Plus Jakarta Sans', size: 11 } },
+                            grid: { color: 'rgba(148, 163, 184, 0.14)' }
+                        },
+                        x: {
+                            ticks: { color: '#cbd5e1', font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' } },
+                            grid: { color: 'rgba(148, 163, 184, 0.08)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 5. Statistik Penggunaan Bank Visual Chart
+        const bkEl = document.getElementById('bankUsageChart');
+        if (bkEl && bankRaw && bankRaw.length) {
+            const bkCtx = bkEl.getContext('2d');
+            new Chart(bkCtx, {
+                type: 'polarArea',
+                data: {
+                    labels: bankRaw.map(b => b.nama),
+                    datasets: [{
+                        data: bankRaw.map(b => b.jumlah),
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.78)',
+                            'rgba(16, 185, 129, 0.78)',
+                            'rgba(245, 158, 11, 0.78)',
+                            'rgba(139, 92, 246, 0.78)',
+                            'rgba(244, 63, 94, 0.78)',
+                            'rgba(6, 182, 212, 0.78)'
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 10, usePointStyle: true, font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' } }
+                        }
+                    },
+                    scales: {
+                        r: { ticks: { display: false }, grid: { color: 'rgba(148, 163, 184, 0.2)' } }
+                    }
+                }
+            });
+        }
+    }
+
     function initChart(data) {
         const ctx = document.getElementById('salesChart').getContext('2d');
         if (salesChart) salesChart.destroy();
@@ -2168,10 +3276,12 @@
             $('#wrapperTableSumber').fadeIn(200);
         });
 
+        initExecutiveCharts();
         loadChartData();
 
         $('#filterTahun, #filterStatus').on('change', function() {
-            loadChartData();
+            initExecutiveCharts();
+        loadChartData();
         });
 
         loadAdminPemberkasanChart();
