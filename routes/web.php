@@ -1760,25 +1760,3 @@ Route::get('/system/fix-beranda-akad-2026/{secret}', function ($secret) {
         'nov_2026_akad_count_after' => $novCount,
     ]);
 });
-
-Route::get('/system/inspect-roles-menus/{secret}', function ($secret) {
-    if ($secret !== 'rk_inspect_2026') abort(403);
-    \App\Http\Controllers\Pengaturan\RoleUserController::ensureDefaultRolesAndMenus('mysql_subsidi');
-    \App\Http\Controllers\Pengaturan\RoleUserController::ensureDefaultRolesAndMenus('mysql_komersil');
-
-    $sub = \Illuminate\Support\Facades\DB::connection('mysql_subsidi');
-    $kom = \Illuminate\Support\Facades\DB::connection('mysql_komersil');
-
-    $subAdminBerkasId = $sub->table('role')->where('role', 'Admin Berkas')->value('id');
-    $subAdminBerkasMenus = $sub->table('role_user as ru')
-        ->join('menu as m', 'ru.id_menu', '=', 'm.id')
-        ->where('ru.id_role', $subAdminBerkasId)
-        ->where('ru.lihat', 1)
-        ->get(['m.id', 'm.title', 'm.route_name', 'ru.lihat', 'ru.tambah', 'ru.edit', 'ru.hapus']);
-
-    return response()->json([
-        'sub_roles' => $sub->table('role')->orderBy('id')->get(),
-        'kom_roles' => $kom->table('role')->orderBy('id')->get(),
-        'admin_berkas_menus' => $subAdminBerkasMenus,
-    ]);
-});
