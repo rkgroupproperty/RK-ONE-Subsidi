@@ -1768,7 +1768,7 @@ Route::get('/system/inspect-roles-menus/{secret}', function ($secret) {
     return response()->json([
         'sub_roles' => $sub->table('role')->get(),
         'kom_roles' => $kom->table('role')->get(),
-        'sub_menus' => $sub->table('menu')->orderBy('id_parent')->orderBy('urutan')->get(['id', 'id_parent', 'title', 'route_name', 'stt_aktif', 'lihat', 'tambah', 'edit', 'hapus']),
+        'sub_menus' => $sub->table('menu')->orderBy('id_parent')->orderBy('urutan')->get(),
         'sub_role_user_admin' => $sub->table('role_user')->where('id_role', 1)->get(),
         'sub_role_user_legal' => $sub->table('role_user')->where('id_role', 6)->where('lihat', 1)->pluck('id_menu'),
         'sub_role_user_kpr' => $sub->table('role_user')->where('id_role', 7)->where('lihat', 1)->pluck('id_menu'),
