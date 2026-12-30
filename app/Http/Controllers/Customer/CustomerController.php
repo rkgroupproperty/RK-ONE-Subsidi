@@ -52,24 +52,16 @@ class CustomerController extends Controller
             if ($request->filled('id_lokasi')) {
                 $data->where('id_lokasi', $request->id_lokasi);
             }
-            $authUser = Auth::user();
-            $roleName = strtolower(trim($authUser && $authUser->role ? (string) $authUser->role->role : ''));
-            $isMarketingRole = $authUser && (((int) ($authUser->id_role ?? 0) === 2) || ($roleName === 'marketing'));
-
-            if ($isMarketingRole) {
-                $scopedMktId = (int) ($authUser->id_marketing ?? 0);
-                if ($scopedMktId <= 0) {
-                    $searchName = trim((string) ($authUser->surname ?: $authUser->username ?: ''));
-                    if ($searchName !== '') {
-                        $matchedMkt = MarketingOffline::whereRaw('LOWER(nama_marketing) LIKE ?', ['%' . strtolower($searchName) . '%'])->first();
-                        if ($matchedMkt) {
-                            $scopedMktId = (int) $matchedMkt->id;
-                        }
-                    }
+            $authScope = \App\Http\Controllers\BerandaController::resolveAuthScope();
+            if ($authScope !== null) {
+                $data->where($authScope['column'], (int) $authScope['id']);
+            } else {
+                if ($request->filled('id_marketing')) {
+                    $data->where('id_marketing', $request->id_marketing);
                 }
-                $data->where('id_marketing', $scopedMktId > 0 ? $scopedMktId : -1);
-            } elseif ($request->filled('id_marketing')) {
-                $data->where('id_marketing', $request->id_marketing);
+                if ($request->filled('id_admin_pemberkasan')) {
+                    $data->where('id_admin_pemberkasan', $request->id_admin_pemberkasan);
+                }
             }
             if ($request->filled('id_bank_kpr')) {
                 $data->where('id_bank_kpr', $request->id_bank_kpr);

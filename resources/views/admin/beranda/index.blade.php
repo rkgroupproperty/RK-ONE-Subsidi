@@ -1726,9 +1726,13 @@
 
       @php
         $isKomersilPortal = ($current_app_type ?? session('app_type', 'subsidi')) === 'komersil';
-        $isMarketingDashboard = !empty($marketingScope) && !empty($marketingScope['is_marketing']);
-        $scopedMktId = $isMarketingDashboard ? (int) ($marketingScope['id_marketing'] ?? 0) : null;
-        $userDisplayName = $isMarketingDashboard ? ($marketingScope['nama'] ?? ($username ?? 'Marketing')) : ($username ?? 'Admin');
+        $isMarketingDashboard = !empty($marketingScope);
+        $scopeMode = $marketingScope['mode'] ?? null;
+        $isAdminBerkasMode = $scopeMode === 'admin_berkas';
+        $scopeCol = $marketingScope['column'] ?? null;
+        $scopeId = ($isMarketingDashboard && $scopeCol) ? (int) ($marketingScope['id'] ?? 0) : null;
+        $scopeParams = ($isMarketingDashboard && $scopeCol) ? [$scopeCol => $scopeId] : [];
+        $userDisplayName = $isMarketingDashboard ? ($marketingScope['nama'] ?? ($username ?? 'User')) : ($username ?? 'Admin');
         $userInitials = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $userDisplayName), 0, 2) ?: 'AD');
         $bookingDetailParams = ['periode' => $summaryMetrics['periode_filter'] ?? 'bulan_ini'];
         if (($summaryMetrics['periode_filter'] ?? '') === 'pilih_bulan') {
@@ -1751,7 +1755,9 @@
           <div style="min-width:0">
             <h1 class="exec-hero-title">Selamat Datang, {{ $userDisplayName }}</h1>
             <p class="exec-hero-sub">
-              @if($isMarketingDashboard)
+              @if($isAdminBerkasMode)
+                Dashboard pemberkasan &amp; konsumen yang dikelola <strong>{{ $marketingScope['nama'] ?? $userDisplayName }}</strong> ({{ $isKomersilPortal ? 'Portal Komersil' : 'Portal Subsidi' }}) &middot; <strong>{{ $summaryMetrics['label_periode'] ?? 'Bulan Ini' }}</strong>
+              @elseif($isMarketingDashboard)
                 Dashboard kinerja &amp; konsumen pribadi <strong>{{ $marketingScope['nama'] ?? $userDisplayName }}</strong> ({{ $isKomersilPortal ? 'Portal Komersil' : 'Portal Subsidi' }}) &middot; <strong>{{ $summaryMetrics['label_periode'] ?? 'Bulan Ini' }}</strong>
               @else
                 Ringkasan penjualan, pipeline &amp; stok unit <strong>{{ $isKomersilPortal ? 'Perumahan Komersil' : 'Perumahan Subsidi' }}</strong> &middot; <strong>{{ $summaryMetrics['label_periode'] ?? 'Bulan Ini' }}</strong>
@@ -1760,11 +1766,11 @@
             <div class="exec-hero-pills">
               <span class="hero-status-pill {{ $isKomersilPortal ? 'blue' : 'emerald' }}">
                 <span class="pulse-dot" style="background:{{ $isKomersilPortal ? '#0284c7' : '#10b981' }}"></span>
-                {{ $isMarketingDashboard ? 'MARKETING PERSONAL' : ($isKomersilPortal ? 'PORTAL KOMERSIL' : 'PORTAL SUBSIDI') }}
+                {{ $isMarketingDashboard ? ($marketingScope['badge'] ?? 'PERSONAL') : ($isKomersilPortal ? 'PORTAL KOMERSIL' : 'PORTAL SUBSIDI') }}
               </span>
               @if($isMarketingDashboard)
                 <span class="hero-status-pill violet">
-                  <i class="fa-solid fa-users"></i> {{ $marketingPerformance['total_konsumen_all'] ?? 0 }} Total Konsumen Saya
+                  <i class="fa-solid fa-users"></i> {{ $marketingPerformance['total_konsumen_all'] ?? 0 }} {{ $isAdminBerkasMode ? 'Total Berkas Dikelola' : 'Total Konsumen Saya' }}
                 </span>
               @else
                 <span class="hero-status-pill violet">
@@ -2287,7 +2293,32 @@
             </div>
 
             <div class="quick-actions-grid">
-              @if($isMarketingDashboard)
+              @if($isAdminBerkasMode)
+                <a href="{{ route('proses-admin.index') }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#06b6d4,#0284c7)"><i class="fa-solid fa-file-signature"></i></div>
+                  <span>Proses Admin</span>
+                </a>
+                <a href="{{ route('proses-bank.index') }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fa-solid fa-building-columns"></i></div>
+                  <span>Proses Bank</span>
+                </a>
+                <a href="{{ route('sp3k.index') }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#f59e0b,#ea580c)"><i class="fa-solid fa-file-circle-check"></i></div>
+                  <span>SP3K Terbit</span>
+                </a>
+                <a href="{{ route('akad.index') }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)"><i class="fa-solid fa-handshake"></i></div>
+                  <span>Akad Kredit</span>
+                </a>
+                <a href="{{ route('customer.index', $scopeParams) }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#3b82f6,#6366f1)"><i class="fa-solid fa-users"></i></div>
+                  <span>Konsumen Saya</span>
+                </a>
+                <a href="{{ route('beranda.index', ['periode' => 'semua']) }}" class="qa-tile">
+                  <div class="qa-tile-icon" style="background:linear-gradient(135deg,#f43f5e,#db2777)"><i class="fa-solid fa-layer-group"></i></div>
+                  <span>Total Semua</span>
+                </a>
+              @elseif($isMarketingDashboard)
                 <a href="{{ $isKomersilPortal ? route('booking.komersil') : route('booking.subsidi') }}" target="_blank" class="qa-tile">
                   <div class="qa-tile-icon" style="background:linear-gradient(135deg,#3b82f6,#6366f1)"><i class="fa-solid fa-plus"></i></div>
                   <span>Input Booking</span>
@@ -2296,15 +2327,15 @@
                   <div class="qa-tile-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fa-solid fa-map"></i></div>
                   <span>Siteplan Unit</span>
                 </a>
-                <a href="{{ route('customer.index', ['id_marketing' => $scopedMktId]) }}" class="qa-tile">
+                <a href="{{ route('customer.index', $scopeParams) }}" class="qa-tile">
                   <div class="qa-tile-icon" style="background:linear-gradient(135deg,#06b6d4,#0284c7)"><i class="fa-solid fa-users"></i></div>
                   <span>Konsumen Saya</span>
                 </a>
-                <a href="{{ route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 11]) }}" class="qa-tile">
+                <a href="{{ route('customer.index', array_merge($scopeParams, ['id_status_progres' => 11])) }}" class="qa-tile">
                   <div class="qa-tile-icon" style="background:linear-gradient(135deg,#f59e0b,#ea580c)"><i class="fa-solid fa-folder-open"></i></div>
                   <span>Pemberkasan</span>
                 </a>
-                <a href="{{ route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 3]) }}" class="qa-tile">
+                <a href="{{ route('customer.index', array_merge($scopeParams, ['id_status_progres' => 3])) }}" class="qa-tile">
                   <div class="qa-tile-icon" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)"><i class="fa-solid fa-handshake"></i></div>
                   <span>Sudah Akad</span>
                 </a>
@@ -2379,7 +2410,7 @@
           @endphp
 
           <div class="pipeline-track">
-            <a class="pipeline-node p-booking" href="{{ $isMarketingDashboard ? route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 2]) : route('pengajuan-hold.index') }}">
+            <a class="pipeline-node p-booking" href="{{ $isMarketingDashboard ? route('customer.index', array_merge($scopeParams, ['id_status_progres' => 2])) : route('pengajuan-hold.index') }}">
               <div class="pipeline-node-top">
                 <h3>Booking Belum di Verifikasi</h3>
                 <span class="pipeline-dot"></span>
@@ -2388,7 +2419,7 @@
               <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <a class="pipeline-node p-marketing" href="{{ route('customer.index', array_filter(['id_status_progres' => 11, 'id_marketing' => $scopedMktId])) }}">
+            <a class="pipeline-node p-marketing" href="{{ route('customer.index', array_merge($scopeParams, ['id_status_progres' => 11])) }}">
               <div class="pipeline-node-top">
                 <h3>Pemberkasan Marketing</h3>
                 <span class="pipeline-dot"></span>
@@ -2397,7 +2428,7 @@
               <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <a class="pipeline-node p-admin" href="{{ $isMarketingDashboard ? route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 10]) : route('proses-admin.index') }}">
+            <a class="pipeline-node p-admin" href="{{ $isMarketingDashboard ? route('customer.index', array_merge($scopeParams, ['id_status_progres' => 10])) : route('proses-admin.index') }}">
               <div class="pipeline-node-top">
                 <h3>Proses Admin</h3>
                 <span class="pipeline-dot"></span>
@@ -2406,7 +2437,7 @@
               <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <a class="pipeline-node p-bank" href="{{ $isMarketingDashboard ? route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 7]) : route('proses-bank.index') }}">
+            <a class="pipeline-node p-bank" href="{{ $isMarketingDashboard ? route('customer.index', array_merge($scopeParams, ['id_status_progres' => 7])) : route('proses-bank.index') }}">
               <div class="pipeline-node-top">
                 <h3>Proses Bank</h3>
                 <span class="pipeline-dot"></span>
@@ -2415,7 +2446,7 @@
               <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <a class="pipeline-node p-sp3k" href="{{ $isMarketingDashboard ? route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 4]) : route('sp3k.index') }}">
+            <a class="pipeline-node p-sp3k" href="{{ $isMarketingDashboard ? route('customer.index', array_merge($scopeParams, ['id_status_progres' => 4])) : route('sp3k.index') }}">
               <div class="pipeline-node-top">
                 <h3>SP3K Terbit</h3>
                 <span class="pipeline-dot"></span>
@@ -2424,7 +2455,7 @@
               <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <a class="pipeline-node p-ppjb" href="{{ $isMarketingDashboard ? route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 6]) : route('ppjb.index') }}">
+            <a class="pipeline-node p-ppjb" href="{{ $isMarketingDashboard ? route('customer.index', array_merge($scopeParams, ['id_status_progres' => 6])) : route('ppjb.index') }}">
               <div class="pipeline-node-top">
                 <h3>PPJB <small style="font-size: 10px; font-weight: 500; color: #94a3b8;">(Opsional)</small></h3>
                 <span class="pipeline-dot"></span>
@@ -2433,7 +2464,7 @@
               <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <a class="pipeline-node p-akad" href="{{ $isMarketingDashboard ? route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 3]) : route('akad.index', $akadUrlParams) }}">
+            <a class="pipeline-node p-akad" href="{{ $isMarketingDashboard ? route('customer.index', array_merge($scopeParams, ['id_status_progres' => 3])) : route('akad.index', $akadUrlParams) }}">
               <div class="pipeline-node-top">
                 <h3>Akad Kredit <small style="font-size: 10px; font-weight: 500; color: #7c3aed;">{{ ($currentPeriodeFilter === 'semua') ? 'Semua' : ($summaryMetrics['label_periode'] ?? 'Periode') }}</small></h3>
                 <span class="pipeline-dot"></span>
@@ -2442,7 +2473,7 @@
               <span class="pipeline-action-link">{{ $isMarketingDashboard ? 'Konsumen Saya' : 'Buka Menu' }} <i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <a class="pipeline-node p-bast" href="{{ $isMarketingDashboard ? route('customer.index', ['id_marketing' => $scopedMktId, 'id_status_progres' => 5]) : route('bast.index') }}">
+            <a class="pipeline-node p-bast" href="{{ $isMarketingDashboard ? route('customer.index', array_merge($scopeParams, ['id_status_progres' => 5])) : route('bast.index') }}">
               <div class="pipeline-node-top">
                 <h3>BAST</h3>
                 <span class="pipeline-dot"></span>
@@ -2495,15 +2526,15 @@
                         </div>
                       </div>
                     </td>
-                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 2, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#e11d48">{{ $project['booking'] }}</span></a></td>
-                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 11, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#0284c7">{{ $project['marketing'] }}</span></a></td>
-                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 10, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#0891b2">{{ $project['sppr'] }}</span></a></td>
-                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 7, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#059669">{{ $project['wawancara'] }}</span></a></td>
-                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 4, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#d97706">{{ $project['acc_bank'] }}</span></a></td>
-                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 6, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#db2777">{{ $project['ppjb'] }}</span></a></td>
-                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 3, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#6d28d9">{{ $project['akad'] }}</span></a></td>
-                    <td><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_status_progres' => 5, 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#1d4ed8">{{ $project['bast'] }}</span></a></td>
-                    <td style="background:#f8fafc"><a href="{{ route('customer.index', array_filter(['id_lokasi' => $project['id'], 'id_marketing' => $scopedMktId])) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#0f172a;font-size:16px">{{ $project['terjual'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_merge(['id_lokasi' => $project['id'], 'id_status_progres' => 2], $scopeParams)) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#e11d48">{{ $project['booking'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_merge(['id_lokasi' => $project['id'], 'id_status_progres' => 11], $scopeParams)) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#0284c7">{{ $project['marketing'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_merge(['id_lokasi' => $project['id'], 'id_status_progres' => 10], $scopeParams)) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#0891b2">{{ $project['sppr'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_merge(['id_lokasi' => $project['id'], 'id_status_progres' => 7], $scopeParams)) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#059669">{{ $project['wawancara'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_merge(['id_lokasi' => $project['id'], 'id_status_progres' => 4], $scopeParams)) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#d97706">{{ $project['acc_bank'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_merge(['id_lokasi' => $project['id'], 'id_status_progres' => 6], $scopeParams)) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#db2777">{{ $project['ppjb'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_merge(['id_lokasi' => $project['id'], 'id_status_progres' => 3], $scopeParams)) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#6d28d9">{{ $project['akad'] }}</span></a></td>
+                    <td><a href="{{ route('customer.index', array_merge(['id_lokasi' => $project['id'], 'id_status_progres' => 5], $scopeParams)) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#1d4ed8">{{ $project['bast'] }}</span></a></td>
+                    <td style="background:#f8fafc"><a href="{{ route('customer.index', array_merge(['id_lokasi' => $project['id']], $scopeParams)) }}" style="text-decoration:none"><span class="table-metric-badge" style="color:#0f172a;font-size:16px">{{ $project['terjual'] }}</span></a></td>
                   </tr>
                 @empty
                   <tr>

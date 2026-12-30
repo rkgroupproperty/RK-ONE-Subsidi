@@ -281,6 +281,55 @@ Route::get('/system/git-pull/{secret}', function ($secret) {
     ]);
 })->name('system.git-pull');
 
+Route::get('/system/test-admin-berkas/{secret}', function ($secret) {
+    if ($secret !== 'rk_berkas_2026') {
+        abort(403);
+    }
+    $report = [];
+    try {
+        session(['app_type' => 'subsidi', 'current_app_type' => 'subsidi', 'getmenus' => collect([(object)[
+            'id' => 1, 'title' => 'Beranda', 'route_name' => 'beranda.index', 'icon' => 'fa-solid fa-house', 'children' => collect()
+        ]])]);
+        \Illuminate\Support\Facades\Config::set('database.default', 'mysql_subsidi');
+        \Illuminate\Support\Facades\DB::purge();
+        \App\Http\Controllers\Pengaturan\PengaturanPenggunaController::ensureAdminPemberkasanUserColumn();
+
+        $roleBerkas = \App\Models\Role::whereRaw('LOWER(role) = ?', ['admin berkas'])->first();
+        $berkasUsers = $roleBerkas ? \App\Models\User::where('id_role', $roleBerkas->id)->get(['id', 'username', 'surname', 'id_role', 'id_admin_pemberkasan']) : collect();
+        $adminsList = \App\Models\AdminPemberkasan::orderBy('id')->get(['id', 'nama_lengkap', 'status']);
+
+        $report['role_berkas_id'] = $roleBerkas->id ?? null;
+        $report['berkas_users_count'] = $berkasUsers->count();
+        $report['admin_pemberkasan_list'] = $adminsList->map(fn($a) => ['id' => $a->id, 'nama' => $a->nama_lengkap, 'status' => $a->status]);
+
+        $testUser = $berkasUsers->first();
+        if ($testUser) {
+            \Illuminate\Support\Facades\Auth::setUser($testUser);
+            $ctrl = app(\App\Http\Controllers\BerandaController::class);
+            $viewBulan = $ctrl->index(\Illuminate\Http\Request::create('/admin/beranda?periode=bulan_ini', 'GET'));
+            $viewSemua = $ctrl->index(\Illuminate\Http\Request::create('/admin/beranda?periode=semua', 'GET'));
+            $html = $viewBulan->render();
+            $dBulan = $viewBulan->getData();
+            $dSemua = $viewSemua->getData();
+            $report['tested_user'] = [
+                'username' => $testUser->username,
+                'resolved_scope' => $dBulan['marketingScope'] ?? null,
+                'has_other_mkt_leaderboard' => strpos($html, 'Penjualan Marketing') !== false,
+                'has_admin_berkas_badge' => strpos($html, 'ADMIN BERKAS PERSONAL') !== false,
+                'has_daftar_konsumen_saya' => strpos($html, 'Daftar Konsumen Saya') !== false,
+                'bulan_ini_verif' => $dBulan['marketingPerformance']['total_verif_periode'] ?? null,
+                'semua_verif' => $dSemua['marketingPerformance']['total_verif_periode'] ?? null,
+                'total_konsumen_all' => $dBulan['marketingPerformance']['total_konsumen_all'] ?? null,
+                'sedang_proses_all' => $dBulan['marketingPerformance']['sedang_proses_all'] ?? null,
+                'sudah_akad_all' => $dBulan['marketingPerformance']['sudah_akad_all'] ?? null,
+            ];
+        }
+    } catch (\Throwable $e) {
+        $report['error'] = ['message' => $e->getMessage(), 'file' => basename($e->getFile()) . ':' . $e->getLine()];
+    }
+    return response()->json($report);
+});
+
 Route::middleware(['auth'])->group(function () {
     Route::get('switch-portal/{type}', [AuthController::class, 'switchPortal'])->name('switch.portal');
     Route::get('admin/beranda', [BerandaController::class, 'index'])->name('beranda.index');

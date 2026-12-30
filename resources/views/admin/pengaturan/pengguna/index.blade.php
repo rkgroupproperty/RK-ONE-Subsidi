@@ -174,6 +174,18 @@
                                     </select>
                                 </div>
                             </div>
+
+                            <div class="form-group row mb-3" id="admin-berkas-group" style="display: none;">
+                                <label for="id_admin_pemberkasan" class="col-sm-3 col-form-label">Admin Berkas</label>
+                                <div class="col-sm-4">
+                                    <select name="id_admin_pemberkasan" id="id_admin_pemberkasan" class="form-select select-admin-berkas">
+                                        <option value=""></option>
+                                        @foreach ($adminPemberkasan ?? [] as $adm)
+                                            <option value="{{ $adm->id }}">{{ $adm->nama_lengkap }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="modal-footer">
@@ -199,11 +211,18 @@
         $(document).ready(function() {
             $('#role').on('change', function() {
                 const selectedRole = $(this).val();
-                if (selectedRole === '2') {
+                const selectedText = ($(this).find('option:selected').text() || '').trim().toLowerCase();
+                if (selectedRole === '2' || selectedText === 'marketing') {
                     $('#marketing-group').show();
                 } else {
                     $('#marketing-group').hide();
-                    $('#id_marketing').val('');
+                    $('#id_marketing').val('').trigger('change');
+                }
+                if (selectedText === 'admin berkas') {
+                    $('#admin-berkas-group').show();
+                } else {
+                    $('#admin-berkas-group').hide();
+                    $('#id_admin_pemberkasan').val('').trigger('change');
                 }
             });
         });
@@ -225,6 +244,11 @@
                 theme: 'bootstrap4',
                 width: '100%',
                 placeholder: 'Pilih Marketing',
+            });
+            $('.select-admin-berkas').select2({
+                theme: 'bootstrap4',
+                width: '100%',
+                placeholder: 'Pilih Admin Berkas',
             });
         });
 
@@ -297,6 +321,7 @@
                     $('#username').val(response.data.username);
                     $('#role').val(response.data.id_role).trigger('change');
                     $('#id_marketing').val(response.data.id_marketing).trigger('change');
+                    $('#id_admin_pemberkasan').val(response.data.id_admin_pemberkasan || '').trigger('change');
                     $('#password').val(response.data.password);
                     $('#email').val(response.data.email);
                     $('#status').val(response.data.status).trigger('change');
@@ -311,6 +336,7 @@
             $('#status').val('').trigger('change');
             $('#role').val('').trigger('change');
             $('#id_marketing').val('').trigger('change');
+            $('#id_admin_pemberkasan').val('').trigger('change');
             $('.is-invalid').removeClass('is-invalid');
             $('.invalid-feedback').remove();
 

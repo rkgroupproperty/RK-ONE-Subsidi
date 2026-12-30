@@ -3,6 +3,7 @@ namespace App\Http\Controllers\Pengaturan;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Pengaturan\HakAksesController;
+use App\Models\AdminPemberkasan;
 use App\Models\HakAkses;
 use App\Models\MarketingOffline;
 use App\Models\PengaturanPengguna;
@@ -14,13 +15,27 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Yajra\DataTables\Facades\DataTables;
 
 class PengaturanPenggunaController extends Controller
 {
     use LogAktivitasTrait;
+
+    public static function ensureAdminPemberkasanUserColumn(): void
+    {
+        try {
+            if (!Schema::hasColumn('users', 'id_admin_pemberkasan')) {
+                DB::statement("ALTER TABLE `users` ADD COLUMN `id_admin_pemberkasan` INT UNSIGNED NULL DEFAULT 0 AFTER `id_marketing`");
+            }
+        } catch (\Throwable $e) {
+            // Abaikan bila kolom sudah ada / izin terbatas
+        }
+    }
+
     public function index(Request $request)
     {
+        self::ensureAdminPemberkasanUserColumn();
         $permissions = HakAksesController::getUserPermissions();
 
         if ($request->ajax()) {
@@ -84,10 +99,11 @@ class PengaturanPenggunaController extends Controller
         RoleUserController::ensureDefaultRolesAndMenus();
         $roles     = Role::select('id', 'role')->orderBy('id')->get();
         $marketing = MarketingOffline::select('id', 'nama_marketing')->get();
+        $adminPemberkasan = AdminPemberkasan::where('status', 1)->select('id', 'nama_lengkap')->orderBy('nama_lengkap')->get();
 
         $auth = Auth::user();
 
-        return view('admin.pengaturan.pengguna.index', compact('roles', 'permissions', 'auth', 'marketing'));
+        return view('admin.pengaturan.pengguna.index', compact('roles', 'permissions', 'auth', 'marketing', 'adminPemberkasan'));
     }
 
     public function edit($id)
@@ -127,14 +143,16 @@ class PengaturanPenggunaController extends Controller
 
         DB::beginTransaction();
         try {
+            self::ensureAdminPemberkasanUserColumn();
             $db = [
-                'surname'      => $request->surname,
-                'username'     => $request->username,
-                'email'        => $request->email,
-                'password'     => Hash::make($request->password),
-                'status'       => $request->status,
-                'id_role'      => $request->role,
-                'id_marketing' => $request->id_marketing ?? 0,
+                'surname'              => $request->surname,
+                'username'             => $request->username,
+                'email'                => $request->email,
+                'password'             => Hash::make($request->password),
+                'status'               => $request->status,
+                'id_role'              => $request->role,
+                'id_marketing'         => $request->id_marketing ?? 0,
+                'id_admin_pemberkasan' => $request->id_admin_pemberkasan ?? 0,
             ];
 
             $user = PengaturanPengguna::create($db);
@@ -196,13 +214,15 @@ class PengaturanPenggunaController extends Controller
 
         DB::beginTransaction();
         try {
+            self::ensureAdminPemberkasanUserColumn();
             $db = [
-                'surname'      => $request->surname,
-                'username'     => $request->username,
-                'email'        => $request->email,
-                'status'       => $request->status,
-                'id_role'      => $request->role,
-                'id_marketing' => $request->id_marketing ?? 0,
+                'surname'              => $request->surname,
+                'username'             => $request->username,
+                'email'                => $request->email,
+                'status'               => $request->status,
+                'id_role'              => $request->role,
+                'id_marketing'         => $request->id_marketing ?? 0,
+                'id_admin_pemberkasan' => $request->id_admin_pemberkasan ?? 0,
             ];
 
             if ($request->filled('password')) {

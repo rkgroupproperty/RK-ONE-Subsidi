@@ -18,6 +18,7 @@ class PengaturanPengguna extends Model
         'status',
         'id_role',
         'id_marketing',
+        'id_admin_pemberkasan',
     ];
 
     public $timestamps = false;
