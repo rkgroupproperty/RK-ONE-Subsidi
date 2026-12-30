@@ -290,7 +290,7 @@ Route::get('/system/test-beranda/{secret}', function ($secret) {
         try {
             $dummyMenus = collect([(object) [
                 'id' => 1,
-                'nama_menu' => 'Beranda',
+                'title' => 'Beranda',
                 'route_name' => 'beranda.index',
                 'icon' => 'fa-solid fa-house',
                 'children' => collect(),
