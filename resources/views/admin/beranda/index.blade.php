@@ -2039,22 +2039,22 @@
       @else
         <!-- 4 RICH COLORFUL KPI CARDS (Ref 2 + Ref 3 Style, Non-Keuangan) -->
         <section class="rich-kpi-grid">
-          <!-- Card 1: Hero Emerald Card with Sparkline (Realisasi Penjualan 6 Bulan) -->
+          <!-- Card 1: Hero Emerald Card - Total Kapasitas & Proyek Aktif -->
           <article class="kpi-rich-card hero-emerald">
             <div class="kpi-rich-top">
-              <span class="kpi-rich-label"><i class="fa-solid fa-chart-line"></i> Performa Penjualan (6 Bln)</span>
+              <span class="kpi-rich-label"><i class="fa-solid fa-city"></i> Total Kapasitas &amp; Proyek</span>
               <span class="kpi-pill-badge" style="background:rgba(255,255,255,0.16);color:#ecfdf5">
-                {{ $bookingGrowth >= 0 ? '↗ +' : '↘ ' }}{{ $bookingGrowth }}% vs bln lalu
+                {{ $summaryMetrics['jumlah_project'] ?? 0 }} Perumahan Aktif
               </span>
             </div>
 
             <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
               <div>
-                <div class="kpi-rich-val">{{ $bookingVsAkadChart['total_booking'] ?? 0 }} <small style="font-size:13px;font-weight:700;opacity:0.85">Booking</small></div>
-                <div class="kpi-sub-meta">Akad 6 bulan: <strong>{{ $bookingVsAkadChart['total_akad'] ?? 0 }} Unit</strong> (Konversi {{ $bookingVsAkadChart['conversion_pct'] ?? 0 }}%)</div>
+                <div class="kpi-rich-val">{{ $summaryMetrics['total_unit'] ?? 0 }} <small style="font-size:13px;font-weight:700;opacity:0.85">Unit</small></div>
+                <div class="kpi-sub-meta">Sedang On Proses: <strong>{{ $unitProgressSummary['proses'] ?? 0 }} Unit</strong> ({{ $pctProsesTotal }}%)</div>
               </div>
               <div style="width:125px;height:48px;flex:0 0 auto">
-                <canvas id="sparklineBooking"></canvas>
+                <canvas id="sparklineUnitStatus"></canvas>
               </div>
             </div>
 
@@ -3195,7 +3195,7 @@
         const waveData = @json($projectTrendChart ?? ['labels' => [], 'series' => [], 'akad_series' => []]);
         const bankRaw = @json($bankStats ?? []);
 
-        // 1. Hero Sparkline
+        // 1. Hero Sparkline (Personal Role) & Unit Status Mini Bar (Admin / Manager)
         const spkEl = document.getElementById('sparklineBooking');
         if (spkEl && baData.labels && baData.labels.length) {
             const sCtx = spkEl.getContext('2d');
@@ -3216,6 +3216,38 @@
                         pointRadius: 0,
                         pointHoverRadius: 4
                     }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { enabled: true } },
+                    scales: { x: { display: false }, y: { display: false, beginAtZero: true } }
+                }
+            });
+        }
+
+        const spkUnitEl = document.getElementById('sparklineUnitStatus');
+        if (spkUnitEl) {
+            const uCtx = spkUnitEl.getContext('2d');
+            const uStocks = @json($unitProgressSummary['project_stocks'] ?? []);
+            new Chart(uCtx, {
+                type: 'bar',
+                data: {
+                    labels: uStocks.length ? uStocks.map(p => p.nama) : ['Terjual', 'Proses', 'Ready'],
+                    datasets: [
+                        {
+                            label: 'Terjual',
+                            data: uStocks.length ? uStocks.map(p => p.terjual) : [{{ $summaryMetrics['unit_terjual'] ?? 0 }}],
+                            backgroundColor: '#34d399',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Ready',
+                            data: uStocks.length ? uStocks.map(p => p.ready) : [{{ $summaryMetrics['unit_ready'] ?? 0 }}],
+                            backgroundColor: '#38bdf8',
+                            borderRadius: 4
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
@@ -3567,8 +3599,7 @@
         loadChartData();
 
         $('#filterTahun, #filterStatus').on('change', function() {
-            initExecutiveCharts();
-        loadChartData();
+            loadChartData();
         });
 
         if (document.getElementById('adminPemberkasanChart')) {
