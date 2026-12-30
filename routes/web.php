@@ -288,7 +288,7 @@ Route::get('/system/test-beranda/{secret}', function ($secret) {
     $report = [];
     foreach (['subsidi', 'komersil'] as $portal) {
         try {
-            session(['app_type' => $portal, 'current_app_type' => $portal]);
+            session(['app_type' => $portal, 'current_app_type' => $portal, 'getmenus' => collect()]);
             \Illuminate\Support\Facades\Config::set('database.default', $portal === 'komersil' ? 'mysql_komersil' : 'mysql_subsidi');
             \Illuminate\Support\Facades\DB::purge();
             $u = \App\Models\User::on($portal === 'komersil' ? 'mysql_komersil' : 'mysql_subsidi')->first();
