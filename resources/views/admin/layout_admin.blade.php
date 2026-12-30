@@ -63,190 +63,117 @@
             overflow-y: auto;
         }
 
-        /* ===== MODERN ULTRA-PREMIUM SIDEBAR STYLING ===== */
+        /* ===== EXECUTIVE NAVY & GOLD SIDEBAR (MATERIAL CONTROL REFERENCE STYLE) ===== */
         .main-sidebar {
-            background: linear-gradient(180deg, #090d16 0%, #0f172a 45%, #090d16 100%) !important;
+            background: #0f2036 !important;
             border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-            box-shadow: 4px 0 28px rgba(0, 0, 0, 0.35) !important;
-            transition: all 0.3s ease-in-out;
+            box-shadow: 4px 0 24px rgba(2, 6, 23, 0.38) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            height: 100vh !important;
+            overflow: hidden !important;
+            transition: all 0.28s ease-in-out;
         }
 
         .modern-brand-header {
-            background: rgba(255, 255, 255, 0.02) !important;
+            background: #0f2036 !important;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-            padding: 16px 14px !important;
-            transition: all 0.3s ease;
+            padding: 16px 16px !important;
+            flex-shrink: 0;
+            transition: all 0.28s ease;
         }
 
-        /* Styling rapi saat sidebar dalam mode Collapse (sidebar-mini) */
-        body.sidebar-collapse .modern-brand-header {
-            padding: 12px 4px !important;
-            text-align: center !important;
-        }
-
-        body.sidebar-collapse .modern-brand-header a {
-            width: 100% !important;
-            align-items: center !important;
-            justify-content: center !important;
-        }
-
-        body.sidebar-collapse .brand-company-name,
-        body.sidebar-collapse .portal-badge-pill {
-            display: none !important;
-            opacity: 0 !important;
-            visibility: hidden !important;
-            height: 0 !important;
-            margin: 0 !important;
-            padding: 0 !important;
-        }
-
-        body.sidebar-collapse .brand-logo-box {
-            max-width: 40px !important;
-            max-height: 40px !important;
-            margin-bottom: 0 !important;
+        .brand-row-link {
             display: flex !important;
             align-items: center !important;
-            justify-content: center !important;
-        }
-
-        body.sidebar-collapse .brand-img {
-            max-height: 36px !important;
-            max-width: 36px !important;
-        }
-
-        body.sidebar-collapse .user-panel-custom {
-            padding: 8px 4px !important;
-            justify-content: center !important;
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-        }
-
-        body.sidebar-collapse .user-avatar-custom {
-            margin-right: 0 !important;
-        }
-
-        body.sidebar-collapse .user-info-custom {
-            display: none !important;
-        }
-
-        /* Menu Panduan Aplikasi di-hidden sesuai permintaan */
-        .sidebar-fixed-bottom,
-        body.sidebar-collapse .sidebar-fixed-bottom {
-            display: none !important;
+            gap: 12px;
+            text-decoration: none !important;
+            width: 100%;
         }
 
         .brand-logo-box {
-            display: inline-flex;
+            width: 46px;
+            height: 46px;
+            min-width: 46px;
+            border-radius: 11px;
+            background: #ffffff;
+            display: flex;
             align-items: center;
             justify-content: center;
-            max-width: 180px;
-            max-height: 50px;
+            padding: 4px;
             overflow: hidden;
-            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
         }
 
         .brand-img {
-            max-height: 46px;
+            max-height: 100%;
             max-width: 100%;
             object-fit: contain;
-            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
         }
 
         .brand-fallback-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #4f46e5, #7c3aed);
-            color: #fff;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: #0f2036;
+            color: #e0a94d;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 18px;
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+            font-size: 17px;
         }
 
-        .brand-company-name {
-            font-size: 13px;
-            letter-spacing: 0.05em;
-            color: #f8fafc;
-            line-height: 1.3;
+        .brand-text-stack {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            text-align: left;
+        }
+
+        .brand-app-title {
+            font-size: 14.5px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            color: #ffffff;
+            line-height: 1.15;
             text-transform: uppercase;
         }
 
-        .portal-badge-pill {
-            font-size: 10px;
+        .brand-company-sub {
+            font-size: 9.5px;
             font-weight: 700;
-            padding: 3px 10px;
-            border-radius: 20px;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.09em;
+            color: #d4a459;
+            margin-top: 3px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-portal-sub {
             display: inline-flex;
             align-items: center;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            gap: 4px;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            margin-top: 3px;
+            text-transform: uppercase;
         }
+        .brand-portal-sub.is-subsidi { color: #34d399; }
+        .brand-portal-sub.is-komersil { color: #eab308; }
 
-        .portal-subsidi-badge {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.3));
-            border: 1px solid rgba(16, 185, 129, 0.4);
-            color: #34d399;
-        }
-
-        .portal-komersil-badge {
-            background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(2, 132, 199, 0.3));
-            border: 1px solid rgba(14, 165, 233, 0.4);
-            color: #38bdf8;
-        }
-
-        /* User mini panel */
-        .user-panel-custom {
-            background: rgba(255, 255, 255, 0.035);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 12px;
-            backdrop-filter: blur(8px);
-        }
-
-        .user-avatar-custom {
+        /* Scrollable Sidebar Body */
+        .sidebar.modern-sidebar-content,
+        body.layout-fixed .main-sidebar .sidebar.modern-sidebar-content {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow-y: auto !important;
+            padding: 8px 10px 18px !important;
             position: relative;
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(168, 85, 247, 0.25));
-            border: 1px solid rgba(129, 140, 248, 0.3);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #a5b4fc;
-            font-size: 16px;
-            flex-shrink: 0;
-        }
-
-        .status-indicator-dot {
-            position: absolute;
-            bottom: -2px;
-            right: -2px;
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            background: #10b981;
-            border: 2px solid #0f172a;
-        }
-
-        .user-name-text {
-            font-size: 13px;
-            line-height: 1.2;
-        }
-
-        .user-role-badge {
-            font-size: 11px;
-            color: #94a3b8;
-            margin-top: 2px;
-            display: flex;
-            align-items: center;
-        }
-
-        /* Modern Nav Links */
-        .sidebar {
-            position: relative;
-            padding-bottom: 75px;
         }
 
         .sidebar::-webkit-scrollbar {
@@ -258,77 +185,111 @@
         }
 
         .sidebar::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(148, 163, 184, 0.35);
             border-radius: 10px;
         }
 
         .sidebar::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.25);
+            background: rgba(148, 163, 184, 0.55);
         }
 
         .sidebar .nav-sidebar {
-            padding-bottom: 75px;
+            padding-bottom: 12px;
         }
 
+        /* Section Group Labels (UTAMA, OPERASIONAL, KEUANGAN, dll) */
+        .sidebar-section-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+            color: #7c90a8;
+            padding: 14px 12px 6px;
+            margin-top: 2px;
+            user-select: none;
+        }
+
+        .sidebar-section-label:first-child {
+            padding-top: 6px;
+        }
+
+        /* Nav Links - Clean Minimalist Reference Style */
         .modern-nav-link {
-            border-radius: 10px !important;
-            margin: 3px 6px !important;
+            position: relative;
+            border-radius: 11px !important;
+            margin: 2px 2px !important;
             padding: 9px 12px !important;
-            color: #94a3b8 !important;
+            color: #d6e0ec !important;
             font-size: 13.5px;
             font-weight: 500;
             display: flex !important;
             align-items: center !important;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-            border: 1px solid transparent;
+            transition: background-color 0.18s ease, color 0.18s ease !important;
+            border: none !important;
         }
 
         .modern-nav-link:hover {
             background: rgba(255, 255, 255, 0.06) !important;
-            color: #f8fafc !important;
-            transform: translateX(3px);
-            border-color: rgba(255, 255, 255, 0.05);
+            color: #ffffff !important;
         }
 
+        /* Active Item: Navy Pill + Warm Gold Left Accent + Gold Icon */
         .modern-nav-link.active-gradient {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+            background: #233a56 !important;
             color: #ffffff !important;
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4) !important;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            font-weight: 600;
+            font-weight: 700 !important;
+            box-shadow: 0 2px 10px rgba(4, 10, 22, 0.25) !important;
+        }
+
+        .modern-nav-link.active-gradient::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 5px;
+            bottom: 5px;
+            width: 3.5px;
+            border-radius: 4px;
+            background: #e0a94d;
         }
 
         .modern-nav-link.active-parent {
-            background: rgba(99, 102, 241, 0.15) !important;
-            color: #c7d2fe !important;
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            font-weight: 600;
+            background: rgba(35, 58, 86, 0.72) !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+        }
+
+        .modern-nav-link.active-parent::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 6px;
+            bottom: 6px;
+            width: 3px;
+            border-radius: 4px;
+            background: #e0a94d;
         }
 
         .nav-icon-box {
-            width: 30px;
-            height: 30px;
-            min-width: 30px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.04);
+            width: 22px;
+            min-width: 22px;
+            height: 22px;
+            background: transparent !important;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            margin-right: 11px;
-            font-size: 13px;
-            color: #818cf8;
-            transition: all 0.2s ease;
+            margin-right: 12px;
+            font-size: 15px;
+            color: #cbd5e1;
+            transition: color 0.18s ease;
         }
 
         .modern-nav-link:hover .nav-icon-box {
-            background: rgba(255, 255, 255, 0.12);
-            color: #c7d2fe;
-            transform: scale(1.05);
+            color: #ffffff;
         }
 
-        .modern-nav-link.active-gradient .nav-icon-box {
-            background: rgba(255, 255, 255, 0.22);
-            color: #ffffff;
+        .modern-nav-link.active-gradient .nav-icon-box,
+        .modern-nav-link.active-parent .nav-icon-box {
+            color: #e0a94d !important;
         }
 
         .menu-title-text {
@@ -337,106 +298,203 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .angle-arrow {
             font-size: 11px;
-            transition: transform 0.25s ease;
-            opacity: 0.7;
+            transition: transform 0.22s ease;
+            opacity: 0.65;
         }
 
         /* Treeview Submenu */
         .modern-treeview {
-            margin-left: 20px !important;
-            padding-left: 8px !important;
-            border-left: 2px solid rgba(99, 102, 241, 0.25) !important;
-            margin-top: 4px;
+            margin-left: 19px !important;
+            padding-left: 10px !important;
+            border-left: 1.5px solid rgba(255, 255, 255, 0.12) !important;
+            margin-top: 2px;
             margin-bottom: 6px;
         }
 
         .modern-sublink {
-            border-radius: 8px !important;
-            padding: 7px 12px !important;
-            margin: 2px 4px !important;
-            color: #94a3b8 !important;
+            position: relative;
+            border-radius: 9px !important;
+            padding: 7px 11px !important;
+            margin: 2px 0 !important;
+            color: #9eb0c6 !important;
             font-size: 13px;
             font-weight: 500;
             display: flex !important;
             align-items: center !important;
-            transition: all 0.2s ease !important;
+            transition: background-color 0.18s ease, color 0.18s ease !important;
         }
 
         .modern-sublink:hover {
             background: rgba(255, 255, 255, 0.05) !important;
-            color: #f1f5f9 !important;
-            transform: translateX(3px);
+            color: #ffffff !important;
         }
 
         .modern-sublink.active-sublink {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(124, 58, 237, 0.25)) !important;
-            color: #a5b4fc !important;
+            background: #233a56 !important;
+            color: #f8fafc !important;
             font-weight: 600;
-            border-left: 3px solid #6366f1;
+        }
+
+        .modern-sublink.active-sublink::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 5px;
+            bottom: 5px;
+            width: 3px;
+            border-radius: 3px;
+            background: #e0a94d;
         }
 
         .sublink-dot {
-            width: 6px;
-            height: 6px;
+            width: 5px;
+            height: 5px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.3);
+            background: rgba(203, 213, 225, 0.45);
             margin-right: 10px;
-            transition: all 0.2s ease;
+            flex-shrink: 0;
+            transition: all 0.18s ease;
         }
 
         .modern-sublink:hover .sublink-dot {
-            background: #818cf8;
-            box-shadow: 0 0 6px rgba(129, 140, 248, 0.8);
+            background: #e0a94d;
         }
 
         .sublink-dot-active {
-            background: #6366f1 !important;
-            box-shadow: 0 0 8px #6366f1 !important;
-            transform: scale(1.3);
+            background: #e0a94d !important;
+            transform: scale(1.25);
         }
 
         .sublink-title {
             margin: 0 !important;
         }
 
-        /* Fixed Bottom */
-        .sidebar-fixed-bottom {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 250px;
-            background: rgba(9, 13, 22, 0.95) !important;
-            backdrop-filter: blur(12px) !important;
-            border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-            padding: 8px 12px;
-            z-index: 1030;
+        /* Pinned User Footer Card (Like Bottom Reference) */
+        .sidebar-user-footer {
+            flex-shrink: 0;
+            background: #0d1b2f;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
 
-        .modern-panduan-link {
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: #94a3b8 !important;
-            padding: 8px 14px;
+        .sidebar-user-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .user-initials-circle {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #0f2036;
+            font-size: 13.5px;
+            font-weight: 800;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none !important;
-            transition: all 0.2s ease;
+            letter-spacing: 0.03em;
         }
 
-        .modern-panduan-link:hover {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(124, 58, 237, 0.2));
-            border-color: rgba(99, 102, 241, 0.4);
-            color: #e2e8f0 !important;
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+        .sidebar-user-meta {
+            min-width: 0;
+        }
+
+        .sidebar-user-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #f8fafc;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-user-role {
+            font-size: 11.5px;
+            color: #8ea1b8;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-sidebar-logout {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #cbd5e1 !important;
+            background: transparent;
+            text-decoration: none !important;
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+
+        .btn-sidebar-logout:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e0a94d !important;
+        }
+
+        /* Sidebar Collapse (sidebar-mini) Behavior */
+        body.sidebar-collapse .modern-brand-header {
+            padding: 12px 6px !important;
+        }
+
+        body.sidebar-collapse .brand-row-link {
+            justify-content: center !important;
+        }
+
+        body.sidebar-collapse .brand-text-stack,
+        body.sidebar-collapse .sidebar-section-label,
+        body.sidebar-collapse .sidebar-user-meta,
+        body.sidebar-collapse .btn-sidebar-logout {
+            display: none !important;
+        }
+
+        body.sidebar-collapse .brand-logo-box {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+        }
+
+        body.sidebar-collapse .sidebar-user-footer {
+            justify-content: center;
+            padding: 10px 6px;
+        }
+
+        body.sidebar-collapse .sidebar.modern-sidebar-content {
+            padding: 8px 6px !important;
+        }
+
+        body.sidebar-collapse .modern-nav-link {
+            justify-content: center !important;
+            padding: 9px 6px !important;
+        }
+
+        body.sidebar-collapse .nav-icon-box {
+            margin-right: 0 !important;
+        }
+
+        .sidebar-fixed-bottom,
+        body.sidebar-collapse .sidebar-fixed-bottom {
+            display: none !important;
         }
 
         .theme-switch {
@@ -613,16 +671,16 @@
 
         </nav>
         <aside class="main-sidebar sidebar-dark-primary elevation-4">
-            <!-- Brand Logo Header -->
+            <!-- Brand Logo Header (Reference Horizontal Layout) -->
             @php
                 $logo = \App\Models\PengaturanMedia::where('jenis_data', 'Logo Aplikasi')->where('stt_aktif', 1)->first();
                 $konfigurasi = \App\Models\PengaturanProfil::first();
                 $activeAppType = $current_app_type ?? session('app_type', 'subsidi');
             @endphp
 
-            <div class="brand-link modern-brand-header text-center py-3">
-                <a href="{{ route('beranda.index') }}" class="d-inline-flex flex-column align-items-center text-decoration-none">
-                    <div class="brand-logo-box mb-2">
+            <div class="brand-link modern-brand-header">
+                <a href="{{ route('beranda.index') }}" class="brand-row-link">
+                    <div class="brand-logo-box">
                         @if($logo && !empty($logo->nama_file))
                             <img src="{{ asset('config_media/' . $logo->nama_file) }}" alt="Logo" class="brand-img"
                                 onerror="this.onerror=null; this.src='https://subsidi.rkgroupproperti.com/config_media/{{ $logo->nama_file }}';">
@@ -632,34 +690,25 @@
                             </div>
                         @endif
                     </div>
-                    <span class="brand-company-name font-weight-bold text-white tracking-wide">
-                        {{ $konfigurasi->nama_perusahaan ?? 'RK GROUP PROPERTY' }}
-                    </span>
-                    <span class="portal-badge-pill mt-2 {{ $activeAppType === 'komersil' ? 'portal-komersil-badge' : 'portal-subsidi-badge' }}">
-                        <i class="fas {{ $activeAppType === 'komersil' ? 'fa-city' : 'fa-home' }} mr-1"></i>
-                        {{ $activeAppType === 'komersil' ? 'PORTAL KOMERSIL' : 'PORTAL SUBSIDI' }}
-                    </span>
+                    <div class="brand-text-stack">
+                        <span class="brand-app-title">
+                            {{ $activeAppType === 'komersil' ? 'PORTAL KOMERSIL' : 'PORTAL SUBSIDI' }}
+                        </span>
+                        <span class="brand-company-sub">
+                            {{ $konfigurasi->nama_perusahaan ?? 'RK GROUP PROPERTY' }}
+                        </span>
+                        <span class="brand-portal-sub {{ $activeAppType === 'komersil' ? 'is-komersil' : 'is-subsidi' }}">
+                            <i class="fas fa-circle" style="font-size: 6px;"></i>
+                            {{ $activeAppType === 'komersil' ? 'Mode Komersil Aktif' : 'Mode Subsidi Aktif' }}
+                        </span>
+                    </div>
                 </a>
             </div>
 
             <!-- Sidebar -->
-            <div class="sidebar modern-sidebar-content px-2">
-                <!-- User mini-widget -->
-                @if(Auth::check())
-                <div class="user-panel-custom mt-3 mb-2 d-flex align-items-center p-2">
-                    <div class="user-avatar-custom mr-3">
-                        <i class="fas fa-user-shield"></i>
-                        <span class="status-indicator-dot" title="Online"></span>
-                    </div>
-                    <div class="user-info-custom text-truncate">
-                        <div class="user-name-text text-white font-weight-bold text-truncate">{{ Auth::user()->surname ?? Auth::user()->username }}</div>
-                        <div class="user-role-badge"><i class="fas fa-circle text-success mr-1" style="font-size: 7px;"></i> {{ Auth::user()->role->role ?? 'Administrator' }}</div>
-                    </div>
-                </div>
-                @endif
-
+            <div class="sidebar modern-sidebar-content">
                 <!-- Sidebar Menu -->
-                <nav class="mt-2">
+                <nav class="mt-1">
                     <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu"
                         data-accordion="false">
 
@@ -684,6 +733,7 @@
                             $currentRoute = request()->route();
                             $currentRouteName = $currentRoute ? (string) $currentRoute->getName() : '';
                             $currentPrefix = $currentRouteName !== '' ? Str::before($currentRouteName, '.') : '';
+                            $lastSidebarSection = null;
                         @endphp
 
                         @foreach ($menus as $menu)
@@ -708,6 +758,17 @@
                                     continue;
                                 }
 
+                                $menuTitleLower = strtolower(trim($menu->title ?? ''));
+                                if (in_array($menuTitleLower, ['beranda', 'siteplan'])) {
+                                    $sectionName = 'UTAMA';
+                                } elseif (in_array($menuTitleLower, ['transaksi', 'mutasi transaksi', 'customer', 'legal'])) {
+                                    $sectionName = 'OPERASIONAL';
+                                } elseif (str_contains($menuTitleLower, 'keuangan')) {
+                                    $sectionName = 'KEUANGAN';
+                                } else {
+                                    $sectionName = 'PENGATURAN & DATA';
+                                }
+
                                 $isActiveParent = false;
                                 foreach ($children as $child) {
                                     $childPrefix = !empty($child->route_name) ? Str::before($child->route_name, '.') : '';
@@ -722,6 +783,11 @@
                                     }
                                 }
                             @endphp
+
+                            @if ($sectionName !== $lastSidebarSection)
+                                <li class="nav-header sidebar-section-label">{{ $sectionName }}</li>
+                                @php $lastSidebarSection = $sectionName; @endphp
+                            @endif
 
                             @if ($children->isEmpty())
                                 @php
@@ -780,17 +846,33 @@
                         </form>
                     </ul>
                 </nav>
-                <!-- Fitur menu Panduan Aplikasi di-hidden sesuai permintaan -->
-                {{-- <div class="sidebar-fixed-bottom" style="display: none !important;">
-                    <a href="{{ route('panduan-aplikasi.index') }}" target="_blank" class="modern-panduan-link">
-                        <i class="fas fa-book-reader mr-1 text-primary"></i>
-                        <span>Panduan Aplikasi</span>
-                    </a>
-                </div> --}}
-
-                <!-- /.sidebar-menu -->
             </div>
             <!-- /.sidebar -->
+
+            <!-- Pinned Bottom User Profile Card -->
+            @if(Auth::check())
+                @php
+                    $fullUserName = trim((string) (Auth::user()->surname ?: Auth::user()->username));
+                    $nameParts = preg_split('/\s+/', $fullUserName);
+                    $initials = count($nameParts) >= 2
+                        ? strtoupper(mb_substr($nameParts[0], 0, 1) . mb_substr($nameParts[1], 0, 1))
+                        : strtoupper(mb_substr($fullUserName, 0, 2));
+                @endphp
+                <div class="sidebar-user-footer">
+                    <div class="sidebar-user-left">
+                        <div class="user-initials-circle" title="{{ $fullUserName }}">
+                            {{ $initials }}
+                        </div>
+                        <div class="sidebar-user-meta">
+                            <div class="sidebar-user-name">{{ $fullUserName }}</div>
+                            <div class="sidebar-user-role">{{ Auth::user()->role->role ?? 'Administrator' }}</div>
+                        </div>
+                    </div>
+                    <a href="#" onclick="logoutConfirm(event)" class="btn-sidebar-logout" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            @endif
         </aside>
 
         @yield('content')
