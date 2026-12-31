@@ -182,9 +182,7 @@
     }
 
     body.theme-komersil .bg-grid-pattern {
-      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-      background-size: 32px 32px;
-      opacity: 0.4;
+      display: none;
     }
 
     .bg-ambient-photo {
@@ -258,29 +256,26 @@
       opacity: 0.6;
     }
 
-    /* ---- TEMA 2: KOMERSIL (NEUMORPHIC MONOCHROMATIC SOFT 3D SLATE) ---- */
+    /* ---- TEMA 2: KOMERSIL (DARK OBSIDIAN + EMERALD NOTCHED SHOWCASE — GAMBAR 2 STYLE) ---- */
     body.theme-komersil {
-      background: #222730;
-      color: #dce2ec;
+      background: #060a08;
+      color: #f8fafc;
     }
     body.theme-komersil .bg-ambient-layer {
       background:
-        radial-gradient(circle at 20% 20%, rgba(46, 53, 65, 0.45) 0%, transparent 55%),
-        radial-gradient(circle at 80% 80%, rgba(18, 21, 27, 0.6) 0%, transparent 55%),
-        #222730;
+        radial-gradient(circle at 52% 48%, rgba(45, 138, 94, 0.34) 0%, rgba(16, 56, 38, 0.18) 38%, transparent 72%),
+        #060a08;
     }
     body.theme-komersil .bg-ambient-photo {
-      background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop');
-      filter: blur(36px) grayscale(100%) brightness(0.28);
-      opacity: 0.12;
+      opacity: 0;
     }
     body.theme-komersil .ambient-orb-1 {
-      background: #2e3541;
-      opacity: 0.25;
+      background: rgba(52, 168, 114, 0.22);
+      opacity: 0.35;
     }
     body.theme-komersil .ambient-orb-2 {
-      background: #14181f;
-      opacity: 0.35;
+      background: rgba(16, 86, 56, 0.25);
+      opacity: 0.3;
     }
 
     /* ========================================================
@@ -353,13 +348,14 @@
     }
 
     body.theme-komersil .login-container-card {
-      background: #222730;
-      border-radius: 30px;
+      background: radial-gradient(circle at 50% 45%, rgba(28, 72, 52, 0.28) 0%, rgba(9, 13, 11, 0.96) 65%), #080c0a;
+      border-radius: 26px;
+      padding: 18px;
+      gap: 18px;
       box-shadow:
-        18px 18px 40px #14171d,
-        -18px -18px 40px #303743,
-        inset 1px 1px 0 rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.04);
+        0 35px 90px -20px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     /* Accent Ribbon Stripe di sisi atas card */
@@ -379,8 +375,7 @@
       opacity: 0.85;
     }
     body.theme-komersil .login-container-card::before {
-      height: 3px;
-      background: linear-gradient(90deg, transparent, rgba(220, 226, 236, 0.14), transparent);
+      display: none;
     }
 
     /* ========================================================
@@ -403,9 +398,248 @@
     }
 
     body.theme-komersil .visual-panel {
-      background: #1e232b;
-      border-right: 1px solid rgba(255, 255, 255, 0.04);
-      box-shadow: inset -8px 0 18px rgba(18, 21, 27, 0.45);
+      order: 2;
+      flex: 1 1 49%;
+      background: transparent;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+      overflow: visible;
+    }
+    body.theme-komersil .subsidi-visual-wrap {
+      display: none !important;
+    }
+    .komersil-showcase-wrap {
+      display: none;
+    }
+    body.theme-komersil .komersil-showcase-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      height: 100%;
+      min-height: 604px;
+      background: linear-gradient(155deg, #43b97f 0%, #37aa72 58%, #2a9160 100%);
+      border-radius: 22px;
+      padding: 36px 26px 22px;
+      color: #ffffff;
+      overflow: hidden;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+    }
+    .komersil-tr-notch {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 68px;
+      height: 54px;
+      background: #080c0a;
+      border-bottom-left-radius: 24px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .komersil-tr-notch::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -20px;
+      width: 20px;
+      height: 20px;
+      background: radial-gradient(circle at 0 100%, transparent 20px, #080c0a 20.5px);
+    }
+    .komersil-tr-notch::after {
+      content: "";
+      position: absolute;
+      bottom: -20px;
+      right: 0;
+      width: 20px;
+      height: 20px;
+      background: radial-gradient(circle at 0 100%, transparent 20px, #080c0a 20.5px);
+    }
+    .komersil-starburst-bg {
+      position: absolute;
+      right: -35px;
+      top: 235px;
+      width: 270px;
+      height: 270px;
+      opacity: 0.2;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .komersil-quote-section {
+      position: relative;
+      z-index: 3;
+      padding: 0 8px;
+    }
+    .komersil-showcase-heading {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      margin-bottom: 10px;
+      max-width: 340px;
+    }
+    .komersil-quote-mark {
+      font-family: Georgia, serif;
+      font-size: 46px;
+      line-height: 0.7;
+      font-weight: 900;
+      color: #ffffff;
+      margin: 8px 0 10px;
+      display: block;
+    }
+    .komersil-showcase-quote {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 360px;
+      margin-bottom: 18px;
+    }
+    .komersil-author-block {
+      margin-bottom: 20px;
+    }
+    .komersil-author-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 2px;
+    }
+    .komersil-author-role {
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .komersil-square-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .komersil-btn-sq {
+      width: 38px;
+      height: 36px;
+      border-radius: 9px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .komersil-btn-sq:hover {
+      transform: translateY(-1px);
+    }
+    .komersil-btn-sq-light {
+      background: #ecfdf5;
+      color: #0b110f;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+    .komersil-btn-sq-dark {
+      background: #0b110f;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+    }
+    .komersil-bottom-card-wrap {
+      position: relative;
+      z-index: 3;
+      margin-top: 20px;
+    }
+    .komersil-bottom-card {
+      position: relative;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 18px;
+      padding: 20px 22px 18px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
+    }
+    .komersil-bottom-cutout {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 66px;
+      height: 62px;
+      background: #33a36d;
+      border-bottom-left-radius: 26px;
+      pointer-events: none;
+    }
+    .komersil-bottom-cutout::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -18px;
+      width: 18px;
+      height: 18px;
+      background: radial-gradient(circle at 0 100%, transparent 18px, #33a36d 18.5px);
+    }
+    .komersil-bottom-cutout::after {
+      content: "";
+      position: absolute;
+      bottom: -18px;
+      right: 0;
+      width: 18px;
+      height: 18px;
+      background: radial-gradient(circle at 0 100%, transparent 18px, #33a36d 18.5px);
+    }
+    .komersil-star-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #090d0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      z-index: 5;
+    }
+    .komersil-bottom-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      line-height: 1.28;
+      color: #0f172a;
+      max-width: 245px;
+      margin-bottom: 10px;
+    }
+    .komersil-bottom-footer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .komersil-bottom-desc {
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: #475569;
+      max-width: 235px;
+    }
+    .komersil-avatar-stack {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .komersil-avatar-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      margin-left: -9px;
+      object-fit: cover;
+      background: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .komersil-avatar-dot:first-child {
+      margin-left: 0;
+    }
+    .komersil-avatar-more {
+      background: #0f172a;
+      color: #ffffff;
     }
 
     .visual-slider-container {
@@ -793,8 +1027,11 @@
     }
 
     body.theme-komersil .form-panel {
-      background: #222730;
-      color: #dce2ec;
+      order: 1;
+      flex: 1 1 51%;
+      background: transparent;
+      color: #f8fafc;
+      padding: 28px 34px 24px;
     }
 
     /* INTERACTIVE SEGMENTED PORTAL SWITCHER DI PALING ATAS FORM */
@@ -817,11 +1054,11 @@
     }
 
     body.theme-komersil .portal-switcher-segmented {
-      background: #222730;
-      border: 1px solid rgba(255, 255, 255, 0.03);
-      box-shadow: inset 6px 6px 12px #161920, inset -6px -6px 12px #2e3541;
-      padding: 6px;
-      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+      padding: 4px;
+      border-radius: 12px;
     }
 
     .seg-portal-btn {
@@ -872,11 +1109,11 @@
     }
 
     .seg-portal-btn.is-active[data-portal="komersil"] {
-      background: linear-gradient(145deg, #272d37, #1e232b);
-      color: #eef2f8;
+      background: #3fb980;
+      color: #ffffff;
       font-weight: 800;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      box-shadow: 5px 5px 11px #15181f, -5px -5px 11px #2f3642;
+      border: none;
+      box-shadow: 0 4px 14px rgba(63, 185, 128, 0.35);
     }
 
     .seg-badge-dot {
@@ -913,10 +1150,13 @@
     }
 
     body.theme-komersil .active-portal-banner {
-      background: #222730;
-      border: 1px solid rgba(255, 255, 255, 0.045);
-      border-radius: 16px;
-      box-shadow: 7px 7px 15px #161920, -7px -7px 15px #2e3541;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 3px solid #3fb980;
+      border-radius: 12px;
+      box-shadow: none;
+      padding: 9px 14px;
+      margin-bottom: 16px;
     }
 
     .banner-left {
@@ -943,10 +1183,10 @@
     }
 
     body.theme-komersil .banner-icon-box {
-      background: #222730;
-      color: #cfd6e3;
-      border: 1px solid rgba(255, 255, 255, 0.03);
-      box-shadow: inset 4px 4px 8px #161920, inset -4px -4px 8px #2e3541;
+      background: rgba(63, 185, 128, 0.16);
+      color: #5eead4;
+      border: 1px solid rgba(63, 185, 128, 0.25);
+      box-shadow: none;
     }
 
     .banner-label {
@@ -998,10 +1238,10 @@
     }
 
     body.theme-komersil .banner-pill-mode {
-      background: #222730;
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      box-shadow: inset 3px 3px 6px #161920, inset -3px -3px 6px #2e3541;
+      background: rgba(63, 185, 128, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(63, 185, 128, 0.28);
+      box-shadow: none;
     }
 
     .form-header {
@@ -1024,8 +1264,9 @@
     }
 
     body.theme-komersil .form-title {
-      color: #e6ebf4;
-      text-shadow: 2px 2px 4px rgba(16, 19, 25, 0.7);
+      color: #ffffff;
+      font-size: 20px;
+      text-shadow: none;
     }
 
     .form-subtitle {
@@ -1069,7 +1310,8 @@
     }
 
     body.theme-komersil .form-label-clean {
-      color: #aeb7c6;
+      color: #e2e8f0;
+      font-weight: 600;
     }
 
     .capslock-indicator {
@@ -1107,7 +1349,7 @@
     }
 
     body.theme-komersil .input-leading-icon {
-      color: #8d97a8;
+      color: #64748b;
     }
 
     .form-control-clean {
@@ -1147,35 +1389,29 @@
     }
 
     body.theme-komersil .form-control-clean {
-      color: #dce2ec;
-      background: #222730;
-      border: 1px solid rgba(255, 255, 255, 0.03);
-      border-radius: 14px;
-      box-shadow: inset 6px 6px 12px #161920, inset -6px -6px 12px #2e3541;
+      color: #0f172a;
+      background: #ffffff;
+      border: 1.5px solid #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
     }
 
     body.theme-komersil .form-control-clean::placeholder {
-      color: #6c7688;
+      color: #94a3b8;
     }
 
     body.theme-komersil .form-control-clean:focus {
-      border-color: rgba(255, 255, 255, 0.12);
-      background: #222730;
-      box-shadow:
-        inset 7px 7px 14px #14171d,
-        inset -7px -7px 14px #303743,
-        0 0 0 1px rgba(220, 226, 236, 0.08);
+      border-color: #3fb980;
+      background: #ffffff;
+      box-shadow: 0 0 0 3.5px rgba(63, 185, 128, 0.28);
     }
 
     body.theme-komersil .form-control-clean:-webkit-autofill,
     body.theme-komersil .form-control-clean:-webkit-autofill:hover,
     body.theme-komersil .form-control-clean:-webkit-autofill:focus {
-      -webkit-text-fill-color: #dce2ec !important;
-      caret-color: #dce2ec;
-      box-shadow:
-        inset 6px 6px 12px #161920,
-        inset -6px -6px 12px #2e3541,
-        0 0 0 100px #222730 inset !important;
+      -webkit-text-fill-color: #0f172a !important;
+      caret-color: #0f172a;
+      box-shadow: 0 0 0 100px #ffffff inset !important;
       transition: background-color 9999s ease-in-out 0s;
     }
 
@@ -1203,11 +1439,11 @@
     }
 
     body.theme-komersil .btn-toggle-pass {
-      color: #8d97a8;
+      color: #64748b;
     }
 
     body.theme-komersil .btn-toggle-pass:hover {
-      color: #eef2f8;
+      color: #0f172a;
     }
 
     .form-options-row {
@@ -1246,28 +1482,7 @@
     }
 
     body.theme-komersil .remember-wrap input[type="checkbox"] {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 6px;
-      background: #222730;
-      box-shadow: inset 3px 3px 6px #15181f, inset -3px -3px 6px #2f3642;
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      position: relative;
-      display: grid;
-      place-items: center;
-    }
-
-    body.theme-komersil .remember-wrap input[type="checkbox"]:checked {
-      box-shadow: 3px 3px 6px #15181f, -3px -3px 6px #2f3642;
-    }
-
-    body.theme-komersil .remember-wrap input[type="checkbox"]:checked::after {
-      content: "✓";
-      font-size: 11px;
-      font-weight: 800;
-      color: #dce2ec;
+      accent-color: #3fb980;
     }
 
     .link-muted {
@@ -1285,11 +1500,13 @@
     }
 
     body.theme-komersil .link-muted {
-      color: #aeb7c6;
+      color: #cbd5e1;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     body.theme-komersil .link-muted:hover {
-      color: #eef2f8;
+      color: #ffffff;
     }
 
     /* Submit Button */
@@ -1322,21 +1539,19 @@
     }
 
     body.theme-komersil .btn-submit-clean {
-      color: #eef2f8;
-      background: linear-gradient(145deg, #272d37, #1d222a);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 15px;
-      box-shadow: 8px 8px 18px #15181f, -8px -8px 18px #2f3642;
+      color: #ffffff;
+      background: linear-gradient(135deg, #42bd82 0%, #36a670 100%);
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 10px 26px rgba(54, 166, 112, 0.34);
     }
     body.theme-komersil .btn-submit-clean:hover {
-      background: linear-gradient(145deg, #2b323d, #20252e);
+      background: linear-gradient(135deg, #49c98b 0%, #3cb379 100%);
       color: #ffffff;
-      box-shadow: 10px 10px 22px #14171d, -10px -10px 22px #313946;
+      box-shadow: 0 14px 30px rgba(54, 166, 112, 0.44);
       transform: translateY(-1px);
     }
     body.theme-komersil .btn-submit-clean:active {
-      background: #222730;
-      box-shadow: inset 6px 6px 12px #15181f, inset -6px -6px 12px #2f3642;
       transform: translateY(1px);
     }
 
@@ -1425,16 +1640,16 @@
     }
 
     body.theme-komersil .btn-portal-item {
-      border: 1px solid rgba(255, 255, 255, 0.03);
-      background: #222730;
-      color: #848e9f;
-      border-radius: 14px;
-      box-shadow: inset 4px 4px 9px #161920, inset -4px -4px 9px #2e3541;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      color: #94a3b8;
+      border-radius: 12px;
+      box-shadow: none;
     }
 
     body.theme-komersil .btn-portal-item:hover {
-      color: #dce2ec;
-      box-shadow: 5px 5px 11px #161920, -5px -5px 11px #2e3541;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
     }
 
     .portal-btn-left {
@@ -1465,11 +1680,11 @@
     }
 
     .btn-portal-item.active-komersil {
-      background: linear-gradient(145deg, #272d37, #1e232b) !important;
-      border: 1px solid rgba(255, 255, 255, 0.065) !important;
-      color: #eef2f8 !important;
+      background: rgba(63, 185, 128, 0.14) !important;
+      border: 1px solid rgba(63, 185, 128, 0.48) !important;
+      color: #ffffff !important;
       font-weight: 800;
-      box-shadow: 6px 6px 14px #161920, -6px -6px 14px #2e3541 !important;
+      box-shadow: none !important;
     }
 
     .portal-active-pill {
@@ -1489,10 +1704,10 @@
     }
 
     .active-komersil .portal-active-pill {
-      background: #222730;
-      color: #dce2ec;
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      box-shadow: inset 2px 2px 5px #15181f, inset -2px -2px 5px #2f3642;
+      background: #3fb980;
+      color: #ffffff;
+      border: none;
+      box-shadow: none;
     }
 
     .footer-clean {
@@ -1531,6 +1746,13 @@
 
     /* Responsive */
     @media (max-width: 900px) {
+      body.theme-komersil .visual-panel {
+        order: 1 !important;
+      }
+      body.theme-komersil .form-panel {
+        order: 2 !important;
+        padding: 26px 20px !important;
+      }
       .login-container-card {
         flex-direction: column;
         max-width: 500px;
@@ -1568,42 +1790,93 @@
 
   <div class="login-container-card" id="loginCardContainer">
 
-    <!-- LEFT PANEL: Hero Image with Dynamic Dual-World Slideshow -->
+    <!-- LEFT / RIGHT VISUAL PANEL -->
     <section class="visual-panel" id="visualPanel">
-      <div class="visual-slider-container" id="visualSliderContainer"></div>
+      <!-- Mode Subsidi: Hero Photo Slider -->
+      <div class="subsidi-visual-wrap" style="display:flex;flex-direction:column;justify-content:space-between;height:100%;position:relative;">
+        <div class="visual-slider-container" id="visualSliderContainer"></div>
 
-      <div class="visual-content-top">
-        <div class="visual-brand-badge">
-          <div class="visual-brand-icon">
-            @if ($logo && $logo->nama_file)
-              <img src="{{ asset('config_media/' . $logo->nama_file) }}" alt="Logo" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\'fas fa-home\'></i>';">
-            @else
-              <i class="fas fa-home" id="brandIcon"></i>
-            @endif
+        <div class="visual-content-top">
+          <div class="visual-brand-badge">
+            <div class="visual-brand-icon">
+              @if ($logo && $logo->nama_file)
+                <img src="{{ asset('config_media/' . $logo->nama_file) }}" alt="Logo" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\'fas fa-home\'></i>';">
+              @else
+                <i class="fas fa-home" id="brandIcon"></i>
+              @endif
+            </div>
+            <span class="visual-brand-name">{{ $konfigurasi->nama_perusahaan ?? 'RK Group Property' }}</span>
           </div>
-          <span class="visual-brand-name">{{ $konfigurasi->nama_perusahaan ?? 'RK Group Property' }}</span>
+
+          <div class="portal-tag-pill" id="portalTagPill">
+            <i class="fas {{ $initialAppType === 'komersil' ? 'fa-crown' : 'fa-leaf' }}" id="portalTagIcon"></i>
+            <span id="portalTagText">{{ $initialAppType === 'komersil' ? 'Komersil Eksklusif' : 'Hunian Subsidi' }}</span>
+          </div>
         </div>
 
-        <div class="portal-tag-pill" id="portalTagPill">
-          <i class="fas {{ $initialAppType === 'komersil' ? 'fa-crown' : 'fa-leaf' }}" id="portalTagIcon"></i>
-          <span id="portalTagText">{{ $initialAppType === 'komersil' ? 'Komersil Eksklusif' : 'Hunian Subsidi' }}</span>
+        <div class="visual-content-bottom">
+          <div id="textSlideContainer"></div>
+
+          <div class="portal-projects-chips" id="portalProjectsChips"></div>
+
+          <div class="slider-controls-row">
+            <div class="visual-indicators" id="visualIndicators"></div>
+            <div class="slider-nav-arrows">
+              <button type="button" class="btn-slide-arrow" onclick="prevSlide()" title="Slide Sebelumnya">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <button type="button" class="btn-slide-arrow" onclick="nextSlideManual()" title="Slide Berikutnya">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="visual-content-bottom">
-        <div id="textSlideContainer"></div>
+      <!-- Mode Komersil: Emerald Notched Showcase Card (Gambar 2 Style) -->
+      <div class="komersil-showcase-wrap">
+        <div class="komersil-tr-notch"></div>
+        <svg class="komersil-starburst-bg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M100 100 L60 15 M100 100 L140 15 M100 100 L185 55 M100 100 L195 100 M100 100 L185 145 M100 100 L140 185 M100 100 L60 185 M100 100 L15 145 M100 100 L5 100 M100 100 L15 55" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+          <polygon points="100,12 114,78 175,38 124,90 190,108 122,116 164,172 108,128 84,188 90,122 25,154 78,108 15,76 82,88" stroke="#ffffff" stroke-width="1.3" fill="rgba(255,255,255,0.06)"/>
+        </svg>
 
-        <div class="portal-projects-chips" id="portalProjectsChips"></div>
+        <div class="komersil-quote-section">
+          <h2 class="komersil-showcase-heading" id="komersilSlideHeading">Arsitektur Modern & Luxury Living.</h2>
+          <span class="komersil-quote-mark">&ldquo;</span>
+          <p class="komersil-showcase-quote" id="komersilSlideQuote">"Hunian komersil berkelas premium di The Ammaia Hills & Avana Hills dengan desain kontemporer elegan dan nilai investasi tinggi."</p>
 
-        <div class="slider-controls-row">
-          <div class="visual-indicators" id="visualIndicators"></div>
-          <div class="slider-nav-arrows">
-            <button type="button" class="btn-slide-arrow" onclick="prevSlide()" title="Slide Sebelumnya">
-              <i class="fas fa-chevron-left"></i>
+          <div class="komersil-author-block">
+            <div class="komersil-author-name" id="komersilSlideBadge">KOMERSIL EKSKLUSIF</div>
+            <div class="komersil-author-role" id="komersilSlideSubRole">RK Group Property &bull; Prime Cluster</div>
+          </div>
+
+          <div class="komersil-square-nav">
+            <button type="button" class="komersil-btn-sq komersil-btn-sq-light" onclick="prevKomersilCard()" title="Sebelumnya">
+              <i class="fas fa-arrow-left"></i>
             </button>
-            <button type="button" class="btn-slide-arrow" onclick="nextSlideManual()" title="Slide Berikutnya">
-              <i class="fas fa-chevron-right"></i>
+            <button type="button" class="komersil-btn-sq komersil-btn-sq-dark" onclick="nextKomersilCard()" title="Berikutnya">
+              <i class="fas fa-arrow-right"></i>
             </button>
+          </div>
+        </div>
+
+        <div class="komersil-bottom-card-wrap">
+          <div class="komersil-star-badge">
+            <i class="fas fa-star-of-life" style="font-size:18px;"></i>
+          </div>
+          <div class="komersil-bottom-card">
+            <div class="komersil-bottom-cutout"></div>
+            <div class="komersil-bottom-title">Kelola unit &amp; penjualan komersil lebih mudah</div>
+            <div class="komersil-bottom-footer">
+              <div class="komersil-bottom-desc">Monitoring stok, booking, hingga progres legal The Ammaia Hills &amp; Avana Hills secara real-time.</div>
+              <div class="komersil-avatar-stack">
+                <img class="komersil-avatar-dot" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=120&auto=format&fit=crop" alt="Ammaia">
+                <img class="komersil-avatar-dot" src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=120&auto=format&fit=crop" alt="Avana">
+                <img class="komersil-avatar-dot" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=120&auto=format&fit=crop" alt="Cluster">
+                <span class="komersil-avatar-dot komersil-avatar-more">+2</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1967,6 +2240,35 @@
       });
 
       currentSlideIndex = 0;
+      if (type === 'komersil') updateKomersilShowcase(0);
+      resetSlideTimer();
+    }
+
+    function updateKomersilShowcase(idx) {
+      const kSlides = portalSlidesData.komersil || [];
+      if (!kSlides.length) return;
+      const item = kSlides[idx % kSlides.length];
+      const hEl = document.getElementById('komersilSlideHeading');
+      const qEl = document.getElementById('komersilSlideQuote');
+      const bEl = document.getElementById('komersilSlideBadge');
+      if (hEl) hEl.textContent = item.title;
+      if (qEl) qEl.textContent = '"' + item.subtitle + '"';
+      if (bEl) bEl.textContent = item.badge || 'KOMERSIL EKSKLUSIF';
+    }
+
+    function nextKomersilCard() {
+      const kSlides = portalSlidesData.komersil || [];
+      if (!kSlides.length) return;
+      currentSlideIndex = (currentSlideIndex + 1) % kSlides.length;
+      updateKomersilShowcase(currentSlideIndex);
+      resetSlideTimer();
+    }
+
+    function prevKomersilCard() {
+      const kSlides = portalSlidesData.komersil || [];
+      if (!kSlides.length) return;
+      currentSlideIndex = (currentSlideIndex - 1 + kSlides.length) % kSlides.length;
+      updateKomersilShowcase(currentSlideIndex);
       resetSlideTimer();
     }
 
@@ -1984,6 +2286,9 @@
       slides.forEach((s, i) => s.classList.toggle('active', i === index));
       textSlides.forEach((t, i) => t.classList.toggle('active', i === index));
       dots.forEach((d, i) => d.classList.toggle('active', i === index));
+      if (currentPortal === 'komersil') {
+        updateKomersilShowcase(index);
+      }
 
       currentSlideIndex = index;
     }
