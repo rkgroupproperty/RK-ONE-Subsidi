@@ -200,6 +200,22 @@ Route::get('/system/db-inspect/{secret}', function ($secret) {
 
     $komersilInfo = [];
     try {
+        $komersilInfo['marketing_cols'] = DB::connection('mysql_komersil')->select('DESCRIBE marketing_offline');
+        $komersilInfo['bank_cols'] = DB::connection('mysql_komersil')->select('DESCRIBE bank_kpr');
+        $ammaia = DB::connection('mysql_komersil')->table('lokasi_kavling')
+            ->where('nama_kavling', 'LIKE', '%Ammaia%')->first();
+        $komersilInfo['ammaia_lokasi'] = $ammaia;
+        if ($ammaia) {
+            $komersilInfo['ammaia_kavling'] = DB::connection('mysql_komersil')->table('kavling_peta')
+                ->where('id_lokasi', $ammaia->id)
+                ->select('id', 'kode_kavling', 'cluster', 'blok', 'no', 'tipe_bangunan', 'hrg_jual', 'status', 'id_customer')
+                ->orderBy('kode_kavling')
+                ->get();
+            $komersilInfo['ammaia_customers'] = DB::connection('mysql_komersil')->table('customer')
+                ->where('id_lokasi', $ammaia->id)
+                ->select('id', 'kode_customer', 'nama_lengkap', 'id_kavling', 'id_status_progres')
+                ->get();
+        }
         $avana = DB::connection('mysql_komersil')->table('lokasi_kavling')
             ->where('nama_kavling', 'LIKE', '%Avana%')->first();
         $komersilInfo['avana_lokasi'] = $avana;
