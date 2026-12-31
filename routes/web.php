@@ -198,11 +198,42 @@ Route::get('/system/db-inspect/{secret}', function ($secret) {
         }
     }
 
+    $komersilInfo = [];
+    try {
+        $avana = DB::connection('mysql_komersil')->table('lokasi_kavling')
+            ->where('nama_kavling', 'LIKE', '%Avana%')->first();
+        $komersilInfo['avana_lokasi'] = $avana;
+        $komersilInfo['progres_list'] = DB::connection('mysql_komersil')->table('progres_list_penjualan')->get(['id', 'status_progres', 'warna', 'stt_tampil']);
+        $komersilInfo['marketing'] = DB::connection('mysql_komersil')->table('marketing_offline')->get(['id', 'nama_marketing']);
+        $komersilInfo['bank_kpr'] = DB::connection('mysql_komersil')->table('bank_kpr')->get(['id', 'nama']);
+        $komersilInfo['notaris'] = DB::connection('mysql_komersil')->table('notaris')->get(['id', 'nama_notaris']);
+        if ($avana) {
+            $komersilInfo['avana_kavling'] = DB::connection('mysql_komersil')->table('kavling_peta')
+                ->where('id_lokasi', $avana->id)
+                ->select('id', 'kode_kavling', 'blok', 'no', 'tipe_bangunan', 'hrg_jual', 'status', 'id_customer')
+                ->orderBy('kode_kavling')
+                ->get();
+            $komersilInfo['avana_customers'] = DB::connection('mysql_komersil')->table('customer')
+                ->where('id_lokasi', $avana->id)
+                ->select('id', 'kode_customer', 'nama_lengkap', 'id_kavling', 'id_marketing', 'id_bank_kpr', 'id_status_progres', 'jenis_pembelian', 'jenis_perumahan', 'tanggal_verif', 'total_harga', 'stt_arsip')
+                ->get();
+            $komersilInfo['avana_akad_details'] = DB::connection('mysql_komersil')->table('akad_detail')
+                ->join('akad', 'akad.id', '=', 'akad_detail.id_akad')
+                ->join('customer', 'customer.id', '=', 'akad_detail.id_customer')
+                ->where('customer.id_lokasi', $avana->id)
+                ->select('akad_detail.*', 'akad.tgl_akad', 'akad.keterangan as akad_ket', 'customer.nama_lengkap', 'customer.id_kavling')
+                ->get();
+        }
+    } catch (\Throwable $e) {
+        $komersilInfo['error'] = $e->getMessage();
+    }
+
     return response()->json([
         'db_configs' => $dbConfigs,
         'env_info' => $envInfo,
         'lokasi_per_conn' => $lokasiPerConn,
         'kavling_stats' => $kavlingStats,
+        'komersil_info' => $komersilInfo,
     ]);
 });
 Route::get('/system/clear-cache/{secret}', function ($secret) {
