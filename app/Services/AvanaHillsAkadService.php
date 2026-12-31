@@ -78,6 +78,36 @@ class AvanaHillsAkadService
                 'jenis_akad'      => 'Cash Bertahap',
                 'keterangan'      => 'Cash Bertahap (DP Oktober)',
             ],
+            [
+                'kode_kavling'    => 'B1',
+                'tgl_akad'        => '2026-12-02',
+                'nama_lengkap'    => 'Prihatin Dino',
+                'marketing'       => 'ILHAM',
+                'jenis_pembelian' => 'Cash',
+                'bank'            => 'CASH',
+                'jenis_akad'      => 'Cash Keras',
+                'keterangan'      => 'Cash (Selesai)',
+            ],
+            [
+                'kode_kavling'    => 'B14',
+                'tgl_akad'        => '2026-12-24',
+                'nama_lengkap'    => 'Yenni Sofia',
+                'marketing'       => 'NICO',
+                'jenis_pembelian' => 'Cash',
+                'bank'            => 'CASH',
+                'jenis_akad'      => 'Cash Keras',
+                'keterangan'      => 'Cash (Selesai)',
+            ],
+            [
+                'kode_kavling'    => 'A1',
+                'tgl_akad'        => '2026-01-20',
+                'nama_lengkap'    => 'Hamba Allah',
+                'marketing'       => 'ADIT',
+                'jenis_pembelian' => 'Cash',
+                'bank'            => null,
+                'jenis_akad'      => 'Akad',
+                'keterangan'      => 'Sudah Akad',
+            ],
         ];
 
         $customerCols = array_flip(Schema::connection($conn)->getColumnListing('customer'));
@@ -121,8 +151,11 @@ class AvanaHillsAkadService
                 $mkt = $marketings->first(fn($m) => strcasecmp(trim($m->nama_marketing), $rec['marketing']) === 0)
                     ?? $marketings->first(fn($m) => stripos($m->nama_marketing, $rec['marketing']) !== false);
 
-                $bank = $banks->first(fn($b) => strcasecmp(trim($b->nama), $rec['bank']) === 0)
-                    ?? $banks->first(fn($b) => stripos($b->nama, $rec['bank']) !== false);
+                $bank = null;
+                if (! empty($rec['bank'])) {
+                    $bank = $banks->first(fn($b) => strcasecmp(trim($b->nama), $rec['bank']) === 0)
+                        ?? $banks->first(fn($b) => stripos($b->nama, $rec['bank']) !== false);
+                }
 
                 $existingCust = null;
                 if (! empty($kavling->id_customer)) {
