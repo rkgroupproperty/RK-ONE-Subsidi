@@ -75,7 +75,7 @@
           ],
       ];
   @endphp
-  <meta name="theme-color" id="metaThemeColor" content="{{ $initialAppType === 'komersil' ? '#222730' : '#059669' }}">
+  <meta name="theme-color" id="metaThemeColor" content="{{ $initialAppType === 'komersil' ? '#222730' : '#064e3b' }}">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1713,7 +1713,7 @@
         <div class="portal-buttons-grid">
           <button type="button" class="btn-portal-item {{ $initialAppType === 'subsidi' ? 'active-subsidi' : '' }}" id="btnSelectSubsidi" onclick="setPortal('subsidi')">
             <div class="portal-btn-left">
-              <i class="fas fa-home" style="color: #10b981; font-size: 15px;"></i>
+              <i class="fas fa-home" style="color: #064e3b; font-size: 15px;"></i>
               <div class="portal-btn-meta">
                 <span>Portal Subsidi</span>
                 <span class="portal-btn-sub">BIR 2, BIR 4, Alzafa 3</span>
@@ -1847,7 +1847,7 @@
 
       const metaTheme = document.getElementById('metaThemeColor');
       if (metaTheme) {
-        metaTheme.setAttribute('content', type === 'komersil' ? '#222730' : '#059669');
+        metaTheme.setAttribute('content', type === 'komersil' ? '#222730' : '#064e3b');
       }
 
       const tagIcon = document.getElementById('portalTagIcon');
