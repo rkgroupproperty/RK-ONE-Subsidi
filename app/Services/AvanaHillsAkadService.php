@@ -99,14 +99,48 @@ class AvanaHillsAkadService
                 'keterangan'      => 'Cash (Selesai)',
             ],
             [
-                'kode_kavling'    => 'A1',
-                'tgl_akad'        => '2026-01-20',
-                'nama_lengkap'    => 'Hamba Allah',
-                'marketing'       => 'ADIT',
-                'jenis_pembelian' => 'Cash',
-                'bank'            => null,
-                'jenis_akad'      => 'Akad',
-                'keterangan'      => 'Sudah Akad',
+                'kode_kavling'      => 'A1',
+                'tgl_akad'          => '2026-01-20',
+                'nama_lengkap'      => 'Hamba Allah',
+                'marketing'         => 'ADIT',
+                'jenis_pembelian'   => 'Cash',
+                'bank'              => null,
+                'id_status_progres' => 3,
+                'jenis_akad'        => 'Akad',
+                'keterangan'        => 'Sudah Akad',
+            ],
+            [
+                'kode_kavling'      => 'B18',
+                'tgl_akad'          => '2025-12-27',
+                'nama_lengkap'      => 'Sukri / Heni Hafiza',
+                'marketing'         => 'JODY',
+                'jenis_pembelian'   => 'KPR',
+                'bank'              => 'BNI',
+                'id_status_progres' => 3,
+                'jenis_akad'        => 'Akad KPR',
+                'keterangan'        => 'KPR BNI (Selesai)',
+            ],
+            [
+                'kode_kavling'      => 'A2',
+                'tgl_akad'          => '2026-02-07',
+                'nama_lengkap'      => 'Esi esanti',
+                'marketing'         => 'JODY',
+                'jenis_pembelian'   => 'Cash Bertahap',
+                'bank'              => 'CASH',
+                'id_status_progres' => 3,
+                'jenis_akad'        => 'Cash Bertahap',
+                'keterangan'        => 'Cash Bertahap (Selesai)',
+            ],
+            [
+                'kode_kavling'      => 'B20',
+                'tgl_akad'          => '2026-06-03',
+                'nama_lengkap'      => 'Achmad Fahriansya',
+                'marketing'         => 'ILHAM',
+                'jenis_pembelian'   => 'KPR',
+                'bank'              => 'BNI',
+                'id_status_progres' => 7, // PROSES BANK
+                'jenis_akad'        => null,
+                'keterangan'        => 'Proses bank BNI',
             ],
         ];
 
@@ -170,6 +204,7 @@ class AvanaHillsAkadService
                 }
 
                 $hrgJual = (int) ($kavling->hrg_jual ?: 985000000);
+                $statusProgres = (int) ($rec['id_status_progres'] ?? 3);
 
                 $basePayload = [
                     'nama_lengkap'      => $rec['nama_lengkap'],
@@ -177,7 +212,7 @@ class AvanaHillsAkadService
                     'id_kavling'        => $kavling->id,
                     'id_marketing'      => $mkt ? $mkt->id : null,
                     'id_bank_kpr'       => $bank ? $bank->id : null,
-                    'id_status_progres' => 3, // Akad
+                    'id_status_progres' => $statusProgres,
                     'jenis_pembelian'   => $rec['jenis_pembelian'],
                     'jenis_perumahan'   => 'Komersil',
                     'sumber_prospek'    => 'Iklan Kantor',
@@ -223,6 +258,40 @@ class AvanaHillsAkadService
                         'status'      => 2,
                         'id_customer' => $customerId,
                     ]);
+
+                if ($statusProgres === 7) {
+                    // PROSES BANK -> simpan di tabel wawancara (status = 1)
+                    $existingWaw = $db->table('wawancara')->where('id_customer', $customerId)->first();
+                    $wawPayload = [
+                        'id_customer'       => $customerId,
+                        'id_bank_kpr'       => $bank ? $bank->id : 1,
+                        'tgl_wawancara'     => $rec['tgl_akad'],
+                        'catatan_wawancara' => $rec['keterangan'],
+                        'status'            => 1,
+                    ];
+                    if ($existingWaw) {
+                        $db->table('wawancara')->where('id', $existingWaw->id)->update($wawPayload);
+                        $wawId = (int) $existingWaw->id;
+                    } else {
+                        $wawId = (int) $db->table('wawancara')->insertGetId($wawPayload);
+                    }
+                    $db->table('detail_akad')->where('id_customer', $customerId)->delete();
+
+                    $results[] = [
+                        'kode_kavling'      => $rec['kode_kavling'],
+                        'id_kavling'        => $kavling->id,
+                        'id_customer'       => $customerId,
+                        'id_wawancara'      => $wawId,
+                        'nama_lengkap'      => $rec['nama_lengkap'],
+                        'tgl_wawancara'     => $rec['tgl_akad'],
+                        'marketing'         => $mkt ? $mkt->nama_marketing : null,
+                        'bank'              => $bank ? $bank->nama : null,
+                        'jenis_pembelian'   => $rec['jenis_pembelian'],
+                        'id_status_progres' => 7,
+                        'status'            => 'synced_proses_bank',
+                    ];
+                    continue;
+                }
 
                 // Pastikan persyaratan_legal ada untuk relasi detail_akad
                 $persyaratan = $db->table('persyaratan_legal')->where('id_customer', $customerId)->first();
