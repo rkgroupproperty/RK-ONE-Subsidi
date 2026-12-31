@@ -217,11 +217,11 @@ Route::get('/system/db-inspect/{secret}', function ($secret) {
                 ->where('id_lokasi', $avana->id)
                 ->select('id', 'kode_customer', 'nama_lengkap', 'id_kavling', 'id_marketing', 'id_bank_kpr', 'id_status_progres', 'jenis_pembelian', 'jenis_perumahan', 'tanggal_verif', 'total_harga', 'stt_arsip')
                 ->get();
-            $komersilInfo['avana_akad_details'] = DB::connection('mysql_komersil')->table('akad_detail')
-                ->join('akad', 'akad.id', '=', 'akad_detail.id_akad')
-                ->join('customer', 'customer.id', '=', 'akad_detail.id_customer')
+            $komersilInfo['avana_akad_details'] = DB::connection('mysql_komersil')->table('detail_akad')
+                ->join('akad', 'akad.id', '=', 'detail_akad.id_akad')
+                ->join('customer', 'customer.id', '=', 'detail_akad.id_customer')
                 ->where('customer.id_lokasi', $avana->id)
-                ->select('akad_detail.*', 'akad.tgl_akad', 'akad.keterangan as akad_ket', 'customer.nama_lengkap', 'customer.id_kavling')
+                ->select('detail_akad.*', 'akad.tgl_akad', 'akad.keterangan as akad_ket', 'customer.nama_lengkap', 'customer.id_kavling')
                 ->get();
         }
     } catch (\Throwable $e) {
@@ -236,6 +236,17 @@ Route::get('/system/db-inspect/{secret}', function ($secret) {
         'komersil_info' => $komersilInfo,
     ]);
 });
+Route::get('/system/sync-avana-akad/{secret}', function ($secret) {
+    if ($secret !== 'rk_sync_2026') {
+        abort(403, 'Unauthorized');
+    }
+
+    $res = \App\Services\AvanaHillsAkadService::syncAkadData('mysql_komersil');
+    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+
+    return response()->json($res);
+})->name('system.sync-avana-akad');
+
 Route::get('/system/clear-cache/{secret}', function ($secret) {
     if ($secret !== 'rk_clear_2026') {
         abort(403);
