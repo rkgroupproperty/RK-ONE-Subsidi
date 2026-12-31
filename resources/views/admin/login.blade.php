@@ -174,8 +174,11 @@
     }
 
     body.theme-subsidi .bg-grid-pattern {
-      background-image: radial-gradient(rgba(167, 243, 208, 0.35) 1.2px, transparent 1.2px);
-      background-size: 26px 26px;
+      background-image:
+        linear-gradient(to right, rgba(6, 78, 59, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 78, 59, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.7;
     }
 
     body.theme-komersil .bg-grid-pattern {
@@ -230,26 +233,29 @@
       100% { transform: translate(-30px, 25px) scale(0.95); }
     }
 
-    /* ---- TEMA 1: SUBSIDI (TERANG, SEGAR, HIJAU EMERALD) ---- */
+    /* ---- TEMA 1: SUBSIDI (LUXURY & CLEAN — ALABASTER, DEEP EMERALD & CHAMPAGNE) ---- */
     body.theme-subsidi {
-      background: #064e3b;
+      background: #f2f5f3;
+      color: #0f2922;
     }
     body.theme-subsidi .bg-ambient-layer {
       background:
-        radial-gradient(circle at 12% 18%, rgba(52, 211, 153, 0.48) 0%, transparent 48%),
-        radial-gradient(circle at 88% 82%, rgba(20, 184, 166, 0.36) 0%, transparent 50%),
-        linear-gradient(135deg, #065f46 0%, #047857 45%, #0f766e 80%, #064e3b 100%);
+        radial-gradient(circle at 14% 16%, rgba(16, 185, 129, 0.11) 0%, transparent 45%),
+        radial-gradient(circle at 86% 84%, rgba(197, 155, 87, 0.12) 0%, transparent 48%),
+        linear-gradient(145deg, #f8faf8 0%, #eff4f1 52%, #e8efeb 100%);
     }
     body.theme-subsidi .bg-ambient-photo {
       background-image: url('{{ $bgImage }}');
-      filter: blur(26px) brightness(0.55) saturate(1.35);
-      opacity: 0.42;
+      filter: blur(42px) brightness(1.06) saturate(0.65);
+      opacity: 0.08;
     }
     body.theme-subsidi .ambient-orb-1 {
-      background: linear-gradient(135deg, #34d399, #10b981);
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.08));
+      opacity: 0.6;
     }
     body.theme-subsidi .ambient-orb-2 {
-      background: linear-gradient(135deg, #2dd4bf, #a7f3d0);
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.18), rgba(16, 185, 129, 0.08));
+      opacity: 0.6;
     }
 
     /* ---- TEMA 2: KOMERSIL (NEUMORPHIC MONOCHROMATIC SOFT 3D SLATE) ---- */
@@ -339,8 +345,11 @@
 
     body.theme-subsidi .login-container-card {
       background: #ffffff;
-      box-shadow: 0 32px 80px -15px rgba(2, 44, 34, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 60px rgba(52, 211, 153, 0.25);
-      border: 2px solid rgba(167, 243, 208, 0.7);
+      box-shadow:
+        0 32px 85px -20px rgba(10, 38, 30, 0.16),
+        0 10px 28px -10px rgba(10, 38, 30, 0.07),
+        0 0 0 1px rgba(15, 45, 36, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.9);
     }
 
     body.theme-komersil .login-container-card {
@@ -365,7 +374,9 @@
       transition: background 0.6s ease;
     }
     body.theme-subsidi .login-container-card::before {
-      background: linear-gradient(90deg, #10b981, #059669, #14b8a6, #34d399);
+      height: 3px;
+      background: linear-gradient(90deg, #064e3b 0%, #c59b57 50%, #059669 100%);
+      opacity: 0.85;
     }
     body.theme-komersil .login-container-card::before {
       height: 3px;
@@ -388,7 +399,7 @@
     }
 
     body.theme-subsidi .visual-panel {
-      background: #064e3b;
+      background: #0d261f;
     }
 
     body.theme-komersil .visual-panel {
@@ -431,8 +442,8 @@
 
     body.theme-subsidi .visual-slide::before {
       background:
-        radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.28) 0%, transparent 55%),
-        linear-gradient(180deg, rgba(6, 95, 70, 0.42) 0%, rgba(4, 120, 87, 0.18) 38%, rgba(2, 44, 34, 0.94) 100%);
+        radial-gradient(circle at 25% 20%, rgba(197, 155, 87, 0.14) 0%, transparent 50%),
+        linear-gradient(180deg, rgba(9, 28, 22, 0.42) 0%, rgba(9, 28, 22, 0.12) 42%, rgba(6, 22, 17, 0.92) 100%);
     }
 
     body.theme-komersil .visual-slide {
@@ -466,8 +477,9 @@
     }
 
     body.theme-subsidi .visual-brand-badge {
-      background: rgba(255, 255, 255, 0.95);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 8px 24px rgba(6, 28, 22, 0.16);
     }
 
     body.theme-komersil .visual-brand-badge {
@@ -489,8 +501,9 @@
     }
 
     body.theme-subsidi .visual-brand-icon {
-      background: #059669;
-      color: #ffffff;
+      background: linear-gradient(135deg, #064e3b, #065f46);
+      color: #f8fafc;
+      box-shadow: 0 2px 8px rgba(6, 78, 59, 0.28);
     }
 
     body.theme-komersil .visual-brand-icon {
@@ -535,10 +548,13 @@
     }
 
     body.theme-subsidi .portal-tag-pill {
-      background: rgba(16, 185, 129, 0.92);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.45);
+      background: rgba(10, 34, 27, 0.58);
+      color: #f4f7f5;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+    body.theme-subsidi .portal-tag-pill i {
+      color: #d4af37;
     }
 
     body.theme-komersil .portal-tag-pill {
@@ -574,9 +590,10 @@
     }
 
     body.theme-subsidi .slide-kicker {
-      background: rgba(16, 185, 129, 0.25);
-      color: #a7f3d0;
-      border: 1px solid rgba(167, 243, 208, 0.4);
+      background: rgba(255, 255, 255, 0.12);
+      color: #f3e5c3;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      backdrop-filter: blur(8px);
     }
 
     body.theme-komersil .slide-kicker {
@@ -648,10 +665,18 @@
       gap: 5px;
     }
 
+    body.theme-subsidi .visual-headline {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 31px;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+
     body.theme-subsidi .project-chip {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(167, 243, 208, 0.4);
-      color: #ecfdf5;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f1f5f3;
     }
 
     body.theme-komersil .project-chip {
@@ -695,8 +720,8 @@
     }
 
     body.theme-subsidi .slider-dot.active {
-      background: #34d399;
-      box-shadow: 0 0 12px rgba(52, 211, 153, 0.85);
+      background: linear-gradient(90deg, #e2c275, #34d399);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.55);
     }
 
     body.theme-komersil .slider-dot {
@@ -762,8 +787,9 @@
     }
 
     body.theme-subsidi .form-panel {
-      background: linear-gradient(180deg, #ffffff 0%, #f7fefb 100%);
-      color: #111827;
+      background: #ffffff;
+      color: #0f2922;
+      padding: 36px 46px 32px;
     }
 
     body.theme-komersil .form-panel {
@@ -784,8 +810,10 @@
     }
 
     body.theme-subsidi .portal-switcher-segmented {
-      background: #ecfdf5;
-      border: 1.5px solid #a7f3d0;
+      background: #f3f6f4;
+      border: 1px solid #e3e9e5;
+      border-radius: 13px;
+      padding: 4px;
     }
 
     body.theme-komersil .portal-switcher-segmented {
@@ -814,7 +842,7 @@
     }
 
     body.theme-subsidi .seg-portal-btn {
-      color: #065f46;
+      color: #5b6b65;
     }
 
     body.theme-komersil .seg-portal-btn {
@@ -835,9 +863,12 @@
     }
 
     .seg-portal-btn.is-active[data-portal="subsidi"] {
-      background: linear-gradient(135deg, #059669, #047857);
+      background: linear-gradient(135deg, #064e3b, #085f49);
       color: #ffffff;
-      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.38);
+      box-shadow: 0 6px 16px rgba(6, 78, 59, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    .seg-portal-btn.is-active[data-portal="subsidi"] .seg-badge-dot {
+      background: #e2c275;
     }
 
     .seg-portal-btn.is-active[data-portal="komersil"] {
@@ -875,9 +906,10 @@
     }
 
     body.theme-subsidi .active-portal-banner {
-      background: #ecfdf5;
-      border: 1.5px solid #6ee7b7;
-      border-left: 5px solid #059669;
+      background: linear-gradient(135deg, #f9fbfa 0%, #f3f7f5 100%);
+      border: 1px solid #e1e8e4;
+      border-left: 3.5px solid #064e3b;
+      border-radius: 13px;
     }
 
     body.theme-komersil .active-portal-banner {
@@ -905,8 +937,9 @@
     }
 
     body.theme-subsidi .banner-icon-box {
-      background: #059669;
-      color: #ffffff;
+      background: linear-gradient(135deg, #064e3b, #065f46);
+      color: #f3e5c3;
+      box-shadow: 0 4px 12px rgba(6, 78, 59, 0.18);
     }
 
     body.theme-komersil .banner-icon-box {
@@ -925,7 +958,7 @@
     }
 
     body.theme-subsidi .banner-label {
-      color: #047857;
+      color: #6b7b75;
     }
 
     body.theme-komersil .banner-label {
@@ -939,7 +972,7 @@
     }
 
     body.theme-subsidi .banner-title {
-      color: #064e3b;
+      color: #0f2922;
     }
 
     body.theme-komersil .banner-title {
@@ -957,8 +990,11 @@
     }
 
     body.theme-subsidi .banner-pill-mode {
-      background: #059669;
-      color: #ffffff;
+      background: #064e3b;
+      color: #f3e5c3;
+      border: 1px solid rgba(197, 155, 87, 0.35);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
     }
 
     body.theme-komersil .banner-pill-mode {
@@ -982,7 +1018,9 @@
     }
 
     body.theme-subsidi .form-title {
-      color: #064e3b;
+      color: #0f2922;
+      font-weight: 800;
+      letter-spacing: -0.025em;
     }
 
     body.theme-komersil .form-title {
@@ -997,7 +1035,7 @@
     }
 
     body.theme-subsidi .form-subtitle {
-      color: #4b5563;
+      color: #647470;
     }
 
     body.theme-komersil .form-subtitle {
@@ -1025,7 +1063,9 @@
     }
 
     body.theme-subsidi .form-label-clean {
-      color: #374151;
+      color: #2c3e37;
+      font-size: 12px;
+      letter-spacing: 0.01em;
     }
 
     body.theme-komersil .form-label-clean {
@@ -1060,7 +1100,10 @@
     }
 
     body.theme-subsidi .input-leading-icon {
-      color: #10b981;
+      color: #7a8a84;
+    }
+    body.theme-subsidi .input-icon-wrapper:focus-within .input-leading-icon {
+      color: #064e3b;
     }
 
     body.theme-komersil .input-leading-icon {
@@ -1079,18 +1122,28 @@
     }
 
     body.theme-subsidi .form-control-clean {
-      color: #111827;
-      background: #ffffff;
-      border: 1.5px solid #d1fae5;
+      color: #0f2922;
+      background: #fafcfb;
+      border: 1px solid #dce3df;
+      border-radius: 12px;
     }
 
     body.theme-subsidi .form-control-clean::placeholder {
-      color: #9ca3af;
+      color: #9ca8a3;
     }
 
     body.theme-subsidi .form-control-clean:focus {
-      border-color: #059669;
-      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+      background: #ffffff;
+      border-color: #064e3b;
+      box-shadow: 0 0 0 3.5px rgba(6, 78, 59, 0.09), 0 4px 14px rgba(6, 78, 59, 0.06);
+    }
+
+    body.theme-subsidi .form-control-clean:-webkit-autofill,
+    body.theme-subsidi .form-control-clean:-webkit-autofill:hover,
+    body.theme-subsidi .form-control-clean:-webkit-autofill:focus {
+      -webkit-text-fill-color: #0f2922 !important;
+      box-shadow: 0 0 0 100px #fafcfb inset !important;
+      transition: background-color 9999s ease-in-out 0s;
     }
 
     body.theme-komersil .form-control-clean {
@@ -1146,7 +1199,7 @@
     }
 
     body.theme-subsidi .btn-toggle-pass:hover {
-      color: #059669;
+      color: #064e3b;
     }
 
     body.theme-komersil .btn-toggle-pass {
@@ -1175,7 +1228,7 @@
     }
 
     body.theme-subsidi .remember-wrap {
-      color: #4b5563;
+      color: #5b6b65;
     }
 
     body.theme-komersil .remember-wrap {
@@ -1189,7 +1242,7 @@
     }
 
     body.theme-subsidi .remember-wrap input[type="checkbox"] {
-      accent-color: #059669;
+      accent-color: #064e3b;
     }
 
     body.theme-komersil .remember-wrap input[type="checkbox"] {
@@ -1224,11 +1277,11 @@
     }
 
     body.theme-subsidi .link-muted {
-      color: #059669;
+      color: #065f46;
     }
 
     body.theme-subsidi .link-muted:hover {
-      color: #064e3b;
+      color: #022c22;
     }
 
     body.theme-komersil .link-muted {
@@ -1258,12 +1311,13 @@
 
     body.theme-subsidi .btn-submit-clean {
       color: #ffffff;
-      background: linear-gradient(135deg, #10b981 0%, #059669 55%, #047857 100%);
-      box-shadow: 0 8px 22px rgba(5, 150, 105, 0.38);
+      background: linear-gradient(135deg, #065f46 0%, #064e3b 55%, #04382a 100%);
+      border-radius: 12px;
+      box-shadow: 0 10px 24px -6px rgba(6, 78, 59, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
     body.theme-subsidi .btn-submit-clean:hover {
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      box-shadow: 0 10px 26px rgba(5, 150, 105, 0.48);
+      background: linear-gradient(135deg, #047857 0%, #064e3b 100%);
+      box-shadow: 0 14px 28px -6px rgba(6, 78, 59, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
       transform: translateY(-1px);
     }
 
@@ -1304,7 +1358,8 @@
     }
 
     body.theme-subsidi .divider-clean {
-      color: #6b7280;
+      color: #84948e;
+      letter-spacing: 0.11em;
     }
 
     body.theme-komersil .divider-clean {
@@ -1320,7 +1375,7 @@
 
     body.theme-subsidi .divider-clean::before,
     body.theme-subsidi .divider-clean::after {
-      background: #d1fae5;
+      background: #e3e9e5;
     }
 
     body.theme-komersil .divider-clean::before,
@@ -1358,14 +1413,15 @@
     }
 
     body.theme-subsidi .btn-portal-item {
-      border: 1.5px solid #e5e7eb;
-      background: #f9fafb;
-      color: #4b5563;
+      border: 1px solid #e3e9e5;
+      background: #ffffff;
+      color: #5b6b65;
+      border-radius: 13px;
     }
 
     body.theme-subsidi .btn-portal-item:hover {
-      background: #f3f4f6;
-      border-color: #d1d5db;
+      background: #fafcfb;
+      border-color: #cbd5d0;
     }
 
     body.theme-komersil .btn-portal-item {
@@ -1401,11 +1457,11 @@
     }
 
     .btn-portal-item.active-subsidi {
-      background: #ecfdf5 !important;
-      border: 2px solid #059669 !important;
-      color: #064e3b !important;
+      background: linear-gradient(135deg, #f8fcfa 0%, #eff7f3 100%) !important;
+      border: 1.5px solid #065f46 !important;
+      color: #0f2922 !important;
       font-weight: 800;
-      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.22);
+      box-shadow: 0 6px 18px rgba(6, 78, 59, 0.1);
     }
 
     .btn-portal-item.active-komersil {
@@ -1428,8 +1484,8 @@
     }
 
     .active-subsidi .portal-active-pill {
-      background: #059669;
-      color: #ffffff;
+      background: #064e3b;
+      color: #f3e5c3;
     }
 
     .active-komersil .portal-active-pill {
@@ -1450,15 +1506,15 @@
     }
 
     body.theme-subsidi .footer-clean {
-      color: #6b7280;
+      color: #84948e;
     }
 
     body.theme-subsidi .footer-clean strong {
-      color: #064e3b;
+      color: #0f2922;
     }
 
     body.theme-subsidi .footer-shield {
-      color: #059669;
+      color: #065f46;
     }
 
     body.theme-komersil .footer-clean {
