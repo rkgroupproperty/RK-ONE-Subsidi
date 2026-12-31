@@ -75,7 +75,7 @@
           ],
       ];
   @endphp
-  <meta name="theme-color" id="metaThemeColor" content="{{ $initialAppType === 'komersil' ? '#222730' : '#064e3b' }}">
+  <meta name="theme-color" id="metaThemeColor" content="{{ $initialAppType === 'komersil' ? '#060a08' : '#064e3b' }}">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -348,7 +348,7 @@
     }
 
     body.theme-komersil .login-container-card {
-      background: radial-gradient(circle at 50% 45%, rgba(28, 72, 52, 0.28) 0%, rgba(9, 13, 11, 0.96) 65%), #080c0a;
+      background: #080b09;
       border-radius: 26px;
       padding: 18px;
       gap: 18px;
@@ -395,6 +395,10 @@
 
     body.theme-subsidi .visual-panel {
       background: #0d261f;
+      padding: 0;
+    }
+    .subsidi-visual-wrap {
+      padding: 36px 36px 34px;
     }
 
     body.theme-komersil .visual-panel {
@@ -432,7 +436,7 @@
       right: 0;
       width: 68px;
       height: 54px;
-      background: #080c0a;
+      background: #080b09;
       border-bottom-left-radius: 24px;
       z-index: 4;
       pointer-events: none;
@@ -444,7 +448,7 @@
       left: -20px;
       width: 20px;
       height: 20px;
-      background: radial-gradient(circle at 0 100%, transparent 20px, #080c0a 20.5px);
+      background: radial-gradient(circle at 0 100%, transparent 20px, #080b09 20.5px);
     }
     .komersil-tr-notch::after {
       content: "";
@@ -453,7 +457,7 @@
       right: 0;
       width: 20px;
       height: 20px;
-      background: radial-gradient(circle at 0 100%, transparent 20px, #080c0a 20.5px);
+      background: radial-gradient(circle at 0 100%, transparent 20px, #080b09 20.5px);
     }
     .komersil-starburst-bg {
       position: absolute;
@@ -677,7 +681,7 @@
     body.theme-subsidi .visual-slide::before {
       background:
         radial-gradient(circle at 25% 20%, rgba(197, 155, 87, 0.14) 0%, transparent 50%),
-        linear-gradient(180deg, rgba(9, 28, 22, 0.42) 0%, rgba(9, 28, 22, 0.12) 42%, rgba(6, 22, 17, 0.92) 100%);
+        linear-gradient(180deg, rgba(9, 28, 22, 0.48) 0%, rgba(9, 28, 22, 0.24) 38%, rgba(6, 22, 17, 0.74) 66%, rgba(4, 18, 14, 0.96) 100%);
     }
 
     body.theme-komersil .visual-slide {
@@ -844,6 +848,12 @@
 
     .text-slide-item.active {
       display: block;
+    }
+
+    .text-slide-item.active.no-anim {
+      animation: none;
+      opacity: 1;
+      transform: none;
     }
 
     @keyframes fadeInSlide {
@@ -1863,7 +1873,9 @@
 
         <div class="komersil-bottom-card-wrap">
           <div class="komersil-star-badge">
-            <i class="fas fa-star-of-life" style="font-size:18px;"></i>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="#090d0b" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C12.7 7.6 16.4 11.3 22 12C16.4 12.7 12.7 16.4 12 22C11.3 16.4 7.6 12.7 2 12C7.6 11.3 11.3 7.6 12 2Z"/>
+            </svg>
           </div>
           <div class="komersil-bottom-card">
             <div class="komersil-bottom-cutout"></div>
@@ -2120,7 +2132,7 @@
 
       const metaTheme = document.getElementById('metaThemeColor');
       if (metaTheme) {
-        metaTheme.setAttribute('content', type === 'komersil' ? '#222730' : '#064e3b');
+        metaTheme.setAttribute('content', type === 'komersil' ? '#060a08' : '#064e3b');
       }
 
       const tagIcon = document.getElementById('portalTagIcon');
@@ -2224,7 +2236,7 @@
         sliderContainer.appendChild(slideEl);
 
         const textEl = document.createElement('div');
-        textEl.className = 'text-slide-item' + (index === 0 ? ' active' : '');
+        textEl.className = 'text-slide-item' + (index === 0 ? ' active no-anim' : '');
         textEl.innerHTML = `
           <div class="slide-kicker"><i class="fas ${type === 'komersil' ? 'fa-crown' : 'fa-home'}"></i> ${slide.badge || ''}</div>
           <h1 class="visual-headline">${slide.title}</h1>
