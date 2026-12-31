@@ -208,12 +208,12 @@ Route::get('/system/db-inspect/{secret}', function ($secret) {
         if ($ammaia) {
             $komersilInfo['ammaia_kavling'] = DB::connection('mysql_komersil')->table('kavling_peta')
                 ->where('id_lokasi', $ammaia->id)
-                ->select('id', 'kode_kavling', 'cluster', 'blok', 'no', 'tipe_bangunan', 'hrg_jual', 'status', 'id_customer')
+                ->select('id', 'kode_kavling', 'blok', 'no', 'tipe_bangunan', 'hrg_jual', 'status', 'id_customer')
                 ->orderBy('kode_kavling')
                 ->get();
             $komersilInfo['ammaia_customers'] = DB::connection('mysql_komersil')->table('customer')
                 ->where('id_lokasi', $ammaia->id)
-                ->select('id', 'kode_customer', 'nama_lengkap', 'id_kavling', 'id_status_progres')
+                ->select('id', 'kode_customer', 'nama_lengkap', 'id_kavling', 'id_marketing', 'id_bank_kpr', 'id_status_progres', 'jenis_pembelian', 'tanggal_verif')
                 ->get();
         }
         $avana = DB::connection('mysql_komersil')->table('lokasi_kavling')
