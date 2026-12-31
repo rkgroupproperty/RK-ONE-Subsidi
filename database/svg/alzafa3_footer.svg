@@ -1,0 +1,58 @@
+
+  <!-- 7. Label Blok Arsitektural (Di atas garis pembatas lot, non-blocking) -->
+   <g transform="translate(9045 5007) rotate(-26.83)" style="pointer-events:none">
+    <rect x="-925" y="-170" width="1850" height="340" rx="170" fill="#ffffff" fill-opacity="0.92" stroke="#334155" stroke-width="24"/>
+    <text x="0" y="8" class="blok-title" font-size="255">BLOK E7</text>
+   </g>
+   <g transform="translate(11550 10663) rotate(-26.83)" style="pointer-events:none">
+    <rect x="-925" y="-170" width="1850" height="340" rx="170" fill="#ffffff" fill-opacity="0.92" stroke="#334155" stroke-width="24"/>
+    <text x="0" y="8" class="blok-title" font-size="255">BLOK E6</text>
+   </g>
+   <g transform="translate(10862 16596) rotate(-26.83)" style="pointer-events:none">
+    <rect x="-925" y="-170" width="1850" height="340" rx="170" fill="#ffffff" fill-opacity="0.92" stroke="#334155" stroke-width="24"/>
+    <text x="0" y="8" class="blok-title" font-size="255">BLOK E5</text>
+   </g>
+   <g transform="translate(11138 22386) rotate(-26.83)" style="pointer-events:none">
+    <rect x="-925" y="-170" width="1850" height="340" rx="170" fill="#ffffff" fill-opacity="0.92" stroke="#334155" stroke-width="24"/>
+    <text x="0" y="8" class="blok-title" font-size="255">BLOK EA</text>
+   </g>
+   <g transform="translate(25685 15011) rotate(-26.83)" style="pointer-events:none">
+    <rect x="-925" y="-170" width="1850" height="340" rx="170" fill="#ffffff" fill-opacity="0.92" stroke="#334155" stroke-width="24"/>
+    <text x="0" y="8" class="blok-title" font-size="255">BLOK E3</text>
+   </g>
+   <g transform="translate(13681 26862) rotate(-26.83)" style="pointer-events:none">
+    <rect x="-1005" y="-255" width="2010" height="510" rx="255" fill="#ffffff" fill-opacity="0.92" stroke="#334155" stroke-width="24"/>
+    <text x="0" y="-72" class="blok-title" font-size="245">BLOK EE</text>
+    <text x="0" y="135" class="blok-sub" font-size="165">RSH. TYPE 36/84.5 (6.5 x 13)</text>
+   </g>
+   <g transform="translate(26830 20219) rotate(-26.83)" style="pointer-events:none">
+    <rect x="-925" y="-170" width="1850" height="340" rx="170" fill="#ffffff" fill-opacity="0.92" stroke="#334155" stroke-width="24"/>
+    <text x="0" y="8" class="blok-title" font-size="255">BLOK E2</text>
+   </g>
+   <g transform="translate(17513 30868) rotate(-26.83)" style="pointer-events:none">
+    <rect x="-1005" y="-255" width="2010" height="510" rx="255" fill="#ffffff" fill-opacity="0.92" stroke="#334155" stroke-width="24"/>
+    <text x="0" y="-72" class="blok-title" font-size="245">BLOK E9</text>
+    <text x="0" y="135" class="blok-sub" font-size="165">RSH. TYPE 36/84.5 (6.5 x 13)</text>
+   </g>
+   <g transform="translate(26588 26299) rotate(-26.83)" style="pointer-events:none">
+    <rect x="-1095" y="-255" width="2190" height="510" rx="255" fill="#ffffff" fill-opacity="0.92" stroke="#334155" stroke-width="24"/>
+    <text x="0" y="-72" class="blok-title" font-size="245">BLOK E10</text>
+    <text x="0" y="135" class="blok-sub" font-size="165">RSH. TYPE 36/84.5 (6.5 x 13)</text>
+   </g>
+   <g transform="translate(10239 35276) rotate(72.17)" style="pointer-events:none">
+    <rect x="-1005" y="-255" width="2010" height="510" rx="255" fill="#ffffff" fill-opacity="0.92" stroke="#334155" stroke-width="24"/>
+    <text x="0" y="-72" class="blok-title" font-size="245">BLOK E8</text>
+    <text x="0" y="135" class="blok-sub" font-size="165">TYPE 36/84.5</text>
+   </g>
+   <g transform="translate(32969 24284) rotate(65.17)" style="pointer-events:none">
+    <rect x="-1095" y="-255" width="2190" height="510" rx="255" fill="#ffffff" fill-opacity="0.92" stroke="#334155" stroke-width="24"/>
+    <text x="0" y="-72" class="blok-title" font-size="245">BLOK E11</text>
+    <text x="0" y="135" class="blok-sub" font-size="165">TYPE 36/84.5</text>
+   </g>
+   <g transform="translate(26569 33830) rotate(-21.93)" style="pointer-events:none">
+    <rect x="-1095" y="-255" width="2190" height="510" rx="255" fill="#ffffff" fill-opacity="0.92" stroke="#334155" stroke-width="24"/>
+    <text x="0" y="-72" class="blok-title" font-size="245">BLOK E12</text>
+    <text x="0" y="135" class="blok-sub" font-size="165">RSH. TYPE 36/84.5 (6.5 x 13)</text>
+   </g>
+ </g>
+</svg>

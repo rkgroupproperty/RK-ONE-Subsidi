@@ -1,0 +1,108 @@
+<svg id="svg-image-3" xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="[[lebar]]" height="[[tinggi]]" version="1.1" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+viewBox="-768 -308 39262 40980"
+ xmlns:xlink="http://www.w3.org/1999/xlink">
+ <defs>
+  <style type="text/css">
+   <![CDATA[
+    .estate-backdrop {fill:#f8fafc;stroke:#334155;stroke-width:52;stroke-linejoin:round;stroke-linecap:round;}
+    .estate-west-blue {fill:none;stroke:#1d4ed8;stroke-width:85;stroke-linejoin:round;stroke-linecap:round;}
+    .estate-east-red {fill:none;stroke:#dc2626;stroke-width:105;stroke-linejoin:round;stroke-linecap:round;}
+    .road-centerline {fill:none;stroke:#cbd5e1;stroke-width:26;stroke-dasharray:180,140;stroke-linecap:round;}
+    .kolam-retensi {fill:#e0f2fe;stroke:#dc2626;stroke-width:75;stroke-linejoin:round;}
+    .kolam-wave {fill:none;stroke:#7dd3fc;stroke-width:34;stroke-dasharray:260,180;stroke-linecap:round;}
+    .musholla-area {fill:#dcfce7;stroke:#16a34a;stroke-width:58;stroke-linejoin:round;}
+    .dmj-label {font-family:'Bahnschrift','Segoe UI',Arial,sans-serif;font-weight:700;fill:#475569;text-anchor:middle;dominant-baseline:central;letter-spacing:0.6px;pointer-events:none;}
+    .facility-title {font-family:'Bahnschrift','Segoe UI',Arial,sans-serif;font-weight:800;fill:#0369a1;text-anchor:middle;dominant-baseline:central;pointer-events:none;}
+    .musholla-title {font-family:'Bahnschrift','Segoe UI',Arial,sans-serif;font-weight:800;fill:#166534;text-anchor:middle;dominant-baseline:central;pointer-events:none;}
+    .blok-title {font-family:'Bahnschrift','Segoe UI',Arial,sans-serif;font-weight:800;fill:#0f172a;text-anchor:middle;dominant-baseline:central;letter-spacing:0.5px;}
+    .blok-sub {font-family:'Bahnschrift','Segoe UI',Arial,sans-serif;font-weight:700;fill:#475569;text-anchor:middle;dominant-baseline:central;}
+    .fil4_3 {fill:#1e293b;font-family:'Bahnschrift','Segoe UI',Arial,sans-serif;font-weight:700;}
+    .fil3_3 {fill:#ffffff;fill-rule:nonzero;stroke:#334155;stroke-width:28;stroke-linejoin:round;}
+    .fnt0_3 {font-weight:700;font-size:415px;font-family:'Bahnschrift','Segoe UI',Arial,sans-serif;text-anchor:middle;dominant-baseline:central;}
+   ]]>
+  </style>
+ </defs>
+ <g id="Layer_x0020_1">
+  <metadata id="CorelCorpID_0Corel-Layer"/>
+  <!-- 0. Header Judul Denah & Kompas Mata Angin -->
+  <g transform="translate(-348 212)" style="pointer-events:none">
+   <rect x="0" y="0" width="9600" height="2250" rx="280" fill="#ffffff" stroke="#cbd5e1" stroke-width="40"/>
+   <rect x="0" y="0" width="260" height="2250" rx="120" fill="#059669"/>
+   <text x="650" y="760" font-family="Bahnschrift, Arial, sans-serif" font-size="600" font-weight="800" fill="#0f172a">ALZAFA RESIDENCE TAHAP 3</text>
+   <text x="650" y="1420" font-family="Bahnschrift, Arial, sans-serif" font-size="380" font-weight="600" fill="#475569">SITEPLAN MASTERPLAN &bull; BLOK E1 - E12 (244 UNIT)</text>
+   <text x="650" y="1900" font-family="Bahnschrift, Arial, sans-serif" font-size="310" font-weight="700" fill="#059669">Kolam Retensi 1850 m2 &bull; Musholla &amp; Open Space</text>
+  </g>
+  <g transform="translate(36694 1492)" style="pointer-events:none">
+   <circle cx="0" cy="0" r="1050" fill="#ffffff" stroke="#cbd5e1" stroke-width="40"/>
+   <polygon points="0,-780 260,260 0,60 -260,260" fill="#1e293b"/>
+   <polygon points="0,-780 260,260 0,60" fill="#059669"/>
+   <text x="0" y="-40" font-family="Bahnschrift, Arial, sans-serif" font-size="340" font-weight="800" fill="#0f172a" text-anchor="middle" dy="760">U</text>
+  </g>
+  <!-- 1. Latar Jaringan Jalan & Kawasan Perumahan (Bersih Tanpa Kotak Hitam) -->
+  <polygon class="estate-backdrop" points="82,9685 18160,542 20673,3915 21841,7593 26933,3131 30549,8952 32915,13665 34514,18639 37508,26415 37644,29316 15699,38174 16263,39289 15210,39822 13811,37055 8729,39626 5795,34334 7269,32426 5871,27359 2548,18496 1259,13734 1492,12473"/>
+  <!-- 2. Garis Marka Jalan Halus (DMJ Corridors) -->
+   <line x1="1944" y1="12817" x2="19568" y2="3903" class="road-centerline"/>
+   <line x1="3677" y1="17351" x2="21658" y2="8257" class="road-centerline"/>
+   <line x1="5176" y1="22420" x2="30341" y2="9693" class="road-centerline"/>
+   <line x1="6554" y1="27581" x2="32611" y2="14402" class="road-centerline"/>
+   <line x1="7995" y1="32646" x2="34230" y2="19377" class="road-centerline"/>
+   <line x1="13805" y1="35714" x2="31970" y2="27759" class="road-centerline"/>
+   <line x1="15679" y1="17108" x2="18038" y2="21772" class="road-centerline"/>
+   <line x1="17097" y1="12533" x2="21010" y2="20269" class="road-centerline"/>
+   <line x1="19404" y1="21082" x2="21737" y2="25695" class="road-centerline"/>
+   <line x1="21764" y1="25682" x2="24318" y2="30732" class="road-centerline"/>
+   <line x1="28876" y1="22085" x2="31701" y2="27671" class="road-centerline"/>
+  <!-- 3. Fasilitas Kolam Retensi 1850 m2 -->
+  <polygon class="kolam-retensi" points="17950,12269 26712,3803 29624,9419 19180,14702"/>
+   <line x1="20952" y1="9574" x2="27375" y2="5933" class="kolam-wave"/>
+   <line x1="19370" y1="11103" x2="27668" y2="6513" class="kolam-wave"/>
+   <line x1="18437" y1="12303" x2="27962" y2="7094" class="kolam-wave"/>
+   <line x1="18731" y1="12883" x2="28255" y2="7674" class="kolam-wave"/>
+   <line x1="19024" y1="13463" x2="28548" y2="8254" class="kolam-wave"/>
+  <g transform="translate(23368 9977) rotate(-16.83)" style="pointer-events:none">
+   <text x="0" y="-230" class="facility-title" font-size="520">Kolam Retensi</text>
+   <text x="0" y="290" class="facility-title" font-size="470">1850 m2</text>
+  </g>
+  <!-- 4. Fasilitas Musholla & Open Space + Pohon Hijau -->
+  <polygon class="musholla-area" points="16489,17491 18488,16480 20226,19915 18227,20926"/>
+  <g transform="translate(18357 18703) rotate(-26.83)" style="pointer-events:none">
+   <text x="0" y="-360" class="musholla-title" font-size="370">Musholla</text>
+   <text x="0" y="0" class="musholla-title" font-size="330">&amp;</text>
+   <text x="0" y="360" class="musholla-title" font-size="350">Open Space</text>
+  </g>
+   <polygon points="16946,17624 16817,17658 16884,17772 16770,17705 16736,17834 16702,17705 16588,17772 16655,17658 16526,17624 16655,17590 16588,17476 16702,17543 16736,17414 16770,17543 16884,17476 16817,17590" fill="#4ade80" stroke="#15803d" stroke-width="24" stroke-linejoin="round" style="pointer-events:none"/>
+   <polygon points="18659,16757 18530,16791 18597,16905 18483,16838 18449,16967 18415,16838 18301,16905 18368,16791 18239,16757 18368,16723 18301,16609 18415,16676 18449,16547 18483,16676 18597,16609 18530,16723" fill="#4ade80" stroke="#15803d" stroke-width="24" stroke-linejoin="round" style="pointer-events:none"/>
+   <polygon points="18476,20649 18347,20683 18414,20797 18300,20730 18266,20859 18232,20730 18118,20797 18185,20683 18056,20649 18185,20615 18118,20501 18232,20568 18266,20439 18300,20568 18414,20501 18347,20615" fill="#4ade80" stroke="#15803d" stroke-width="24" stroke-linejoin="round" style="pointer-events:none"/>
+   <polygon points="20189,19782 20060,19816 20127,19930 20013,19863 19979,19992 19945,19863 19831,19930 19898,19816 19769,19782 19898,19748 19831,19634 19945,19701 19979,19572 20013,19701 20127,19634 20060,19748" fill="#4ade80" stroke="#15803d" stroke-width="24" stroke-linejoin="round" style="pointer-events:none"/>
+   <polygon points="26428,30093 26291,30129 26362,30252 26239,30181 26203,30318 26167,30181 26044,30252 26115,30129 25978,30093 26115,30057 26044,29934 26167,30005 26203,29868 26239,30005 26362,29934 26291,30057" fill="#4ade80" stroke="#15803d" stroke-width="24" stroke-linejoin="round" style="pointer-events:none"/>
+   <polygon points="30124,28538 29987,28574 30058,28697 29935,28626 29899,28763 29863,28626 29740,28697 29811,28574 29674,28538 29811,28502 29740,28379 29863,28450 29899,28313 29935,28450 30058,28379 29987,28502" fill="#4ade80" stroke="#15803d" stroke-width="24" stroke-linejoin="round" style="pointer-events:none"/>
+   <polygon points="31324,28031 31187,28067 31258,28190 31135,28119 31099,28256 31063,28119 30940,28190 31011,28067 30874,28031 31011,27995 30940,27872 31063,27943 31099,27806 31135,27943 31258,27872 31187,27995" fill="#4ade80" stroke="#15803d" stroke-width="24" stroke-linejoin="round" style="pointer-events:none"/>
+  <!-- 5. Label Jalan Resmi (DMJ) -->
+   <text x="10555" y="8462" class="dmj-label" font-size="330" transform="rotate(-26.83 10555 8462)">DMJ 6</text>
+   <text x="11485" y="13402" class="dmj-label" font-size="330" transform="rotate(-26.83 11485 13402)">DMJ 6</text>
+   <text x="12047" y="18945" class="dmj-label" font-size="330" transform="rotate(-26.83 12047 18945)">DMJ 7</text>
+   <text x="24540" y="12626" class="dmj-label" font-size="330" transform="rotate(-26.83 24540 12626)">DMJ 7</text>
+   <text x="12577" y="24534" class="dmj-label" font-size="330" transform="rotate(-26.83 12577 24534)">DMJ 6</text>
+   <text x="25650" y="17922" class="dmj-label" font-size="330" transform="rotate(-26.83 25650 17922)">DMJ 6</text>
+   <text x="14911" y="29148" class="dmj-label" font-size="330" transform="rotate(-26.83 14911 29148)">DMJ 7</text>
+   <text x="27984" y="22536" class="dmj-label" font-size="330" transform="rotate(-26.83 27984 22536)">DMJ 7</text>
+   <text x="18874" y="33329" class="dmj-label" font-size="320" transform="rotate(-24.33 18874 33329)">DMJ 6 - DMJ 13</text>
+   <text x="28158" y="29306" class="dmj-label" font-size="320" transform="rotate(-24.33 28158 29306)">DMJ 6</text>
+   <text x="19366" y="2308" class="dmj-label" font-size="300" transform="rotate(63.17 19366 2308)">DMJ 6</text>
+   <text x="2611" y="15265" class="dmj-label" font-size="300" transform="rotate(63.17 2611 15265)">DMJ 6</text>
+   <text x="3975" y="20178" class="dmj-label" font-size="300" transform="rotate(63.17 3975 20178)">DMJ 6</text>
+   <text x="5394" y="25288" class="dmj-label" font-size="300" transform="rotate(63.17 5394 25288)">DMJ 6</text>
+   <text x="6759" y="30313" class="dmj-label" font-size="300" transform="rotate(63.17 6759 30313)">DMJ 6</text>
+   <text x="7486" y="36780" class="dmj-label" font-size="300" transform="rotate(63.17 7486 36780)">DMJ 7</text>
+   <text x="16878" y="19479" class="dmj-label" font-size="290" transform="rotate(63.17 16878 19479)">DMJ 6</text>
+   <text x="19850" y="17976" class="dmj-label" font-size="290" transform="rotate(63.17 19850 17976)">DMJ 6</text>
+   <text x="17842" y="13164" class="dmj-label" font-size="290" transform="rotate(63.17 17842 13164)">DMJ 6</text>
+   <text x="20568" y="23384" class="dmj-label" font-size="290" transform="rotate(63.17 20568 23384)">DMJ 5.5</text>
+   <text x="22964" y="28055" class="dmj-label" font-size="290" transform="rotate(63.17 22964 28055)">DMJ 6</text>
+   <text x="30077" y="24458" class="dmj-label" font-size="290" transform="rotate(63.17 30077 24458)">DMJ 6</text>
+   <text x="31558" y="12054" class="dmj-label" font-size="300" transform="rotate(63.17 31558 12054)">DMJ 6</text>
+   <text x="33141" y="17025" class="dmj-label" font-size="300" transform="rotate(63.17 33141 17025)">DMJ 6</text>
+   <text x="35213" y="22981" class="dmj-label" font-size="300" transform="rotate(63.17 35213 22981)">DMJ 6</text>
+  <!-- 6. Garis Pembatas Barat (Biru) & Timur (Merah) Sesuai Master Corel -->
+  <polyline class="estate-west-blue" points="1259,13734 2548,18496 5871,27359 7269,32426 5795,34334"/>
+  <polyline class="estate-east-red" points="21944,8423 26933,3131 30549,8952 32915,13665 34514,18639 37508,26415 39451,29858"/>

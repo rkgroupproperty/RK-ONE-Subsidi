@@ -516,4 +516,47 @@ class Alzafa3SyncService
             return null;
         }
     }
+
+    public static function syncArchitecturalSvg(string $conn = 'mysql_subsidi'): array
+    {
+        $headerPath = database_path('svg/alzafa3_header.svg');
+        $footerPath = database_path('svg/alzafa3_footer.svg');
+
+        if (!file_exists($headerPath) || !file_exists($footerPath)) {
+            return ['status' => 'skipped', 'reason' => 'template files missing'];
+        }
+
+        $header = file_get_contents($headerPath);
+        $footer = file_get_contents($footerPath);
+
+        $lokasi = DB::connection($conn)->table('lokasi_kavling')
+            ->where(function ($q) {
+                $q->where('id', 3)
+                  ->orWhere('nama_kavling', 'LIKE', '%Alzafa%3%')
+                  ->orWhere('nama_singkat', 'LIKE', '%ART3%');
+            })
+            ->orderByRaw('CASE WHEN id = 3 THEN 0 ELSE 1 END')
+            ->first();
+
+        if (!$lokasi) {
+            return ['status' => 'skipped', 'reason' => 'Alzafa 3 lokasi not found'];
+        }
+
+        $updated = DB::connection($conn)->table('master_svg')
+            ->where('id_lokasi', $lokasi->id)
+            ->update([
+                'header_svg' => $header,
+                'footer_svg' => $footer,
+                'lebar'      => 393,
+                'tinggi'     => 410,
+            ]);
+
+        return [
+            'status'      => 'ok',
+            'id_lokasi'   => $lokasi->id,
+            'updated'     => $updated,
+            'header_len'  => strlen($header),
+            'footer_len'  => strlen($footer),
+        ];
+    }
 }

@@ -218,11 +218,18 @@ Route::get('/system/clear-cache/{secret}', function ($secret) {
             \App\Models\PengajuanHold::ensurePromoColumn($conn);
             \App\Models\SPPR::ensureExtraColumns($conn);
         }
-    } catch (\Throwable $e) {}
+        $alzafaSvgRes = [
+            'mysql_subsidi' => \App\Services\Alzafa3SyncService::syncArchitecturalSvg('mysql_subsidi'),
+            'mysql' => \App\Services\Alzafa3SyncService::syncArchitecturalSvg('mysql'),
+        ];
+    } catch (\Throwable $e) {
+        $alzafaSvgRes = ['error' => $e->getMessage()];
+    }
 
     return response()->json([
         'status' => 'success',
         'message' => 'Cache Laravel berhasil dibersihkan!',
+        'alzafa3_svg' => $alzafaSvgRes ?? null,
         'output' => \Illuminate\Support\Facades\Artisan::output(),
     ]);
 })->name('system.clear-cache');
