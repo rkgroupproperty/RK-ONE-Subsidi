@@ -519,7 +519,7 @@ class KomersilDatabaseService
      * Compute 59 lot units for The Ammaia Hills (Luna 1-10, Ivy 1-20, Zora 1-29).
      * Calibrated precisely against official blueprint (723 x 1024).
      */
-    protected function getAmmaiaLotsData(): array
+    public function getAmmaiaLotsData(): array
     {
         return [
             [

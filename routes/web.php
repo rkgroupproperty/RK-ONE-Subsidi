@@ -263,6 +263,17 @@ Route::get('/system/sync-avana-akad/{secret}', function ($secret) {
     return response()->json($res);
 })->name('system.sync-avana-akad');
 
+Route::get('/system/sync-ammaia-akad/{secret}', function ($secret) {
+    if ($secret !== 'rk_sync_2026') {
+        abort(403, 'Unauthorized');
+    }
+
+    $res = \App\Services\AmmaiaHillsAkadService::syncAkadData('mysql_komersil');
+    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+
+    return response()->json($res);
+})->name('system.sync-ammaia-akad');
+
 Route::get('/system/clear-cache/{secret}', function ($secret) {
     if ($secret !== 'rk_clear_2026') {
         abort(403);
