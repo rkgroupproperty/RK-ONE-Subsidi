@@ -136,6 +136,7 @@ class AmmaiaHillsAkadService
             ['kode_kavling' => 'Zora 17',  'tgl_akad' => '2026-08-17', 'nama_lengkap' => 'M. Nur Bagus',                'marketing' => 'ILHAM', 'jenis_pembelian' => 'KPR',           'bank' => 'MANDIRI',     'jenis_akad' => 'Akad KPR',      'keterangan' => 'KPR Mandiri (Selesai)'],
             ['kode_kavling' => 'Ivy 12A',  'tgl_akad' => '2026-07-31', 'nama_lengkap' => 'Sang Gumilang',               'marketing' => 'NICO',  'jenis_pembelian' => 'KPR',           'bank' => 'CIMB',        'jenis_akad' => 'Akad KPR',      'keterangan' => 'KPR CIMB (Selesai)'],
             ['kode_kavling' => 'Zora 8',   'tgl_akad' => '2026-12-28', 'nama_lengkap' => 'Siti Zahara',                 'marketing' => '',      'jenis_pembelian' => 'KPR',           'bank' => 'BSI',         'jenis_akad' => 'Akad KPR',      'keterangan' => 'KPR BSI (Selesai)'],
+            ['kode_kavling' => 'Ivy 7',    'tgl_akad' => '2026-09-25', 'nama_lengkap' => 'Andhika Eka',                 'marketing' => '',      'jenis_pembelian' => 'KPR',           'bank' => 'BNI',         'jenis_akad' => 'Akad KPR',      'keterangan' => 'KPR BNI (Selesai)'],
         ];
 
         $bookingRecords = [
