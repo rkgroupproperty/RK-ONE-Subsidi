@@ -403,8 +403,8 @@ class KomersilDatabaseService
                         'path_svg' => '<path d="[[1]]" class="kavling-poly" data-kode="[[4]]" style="fill:[[2]];cursor:pointer;"><title>[[4]]</title></path>',
                         'footer_svg' => '</svg>',
                         'body_svg' => '',
-                        'lebar' => 723,
-                        'tinggi' => 1024,
+                        'lebar' => 1180,
+                        'tinggi' => 2000,
                         'ukuran_dashboard' => 100,
                     ]
                 );
@@ -517,11 +517,11 @@ class KomersilDatabaseService
      */
         /**
      * Compute 59 lot units for The Ammaia Hills (Luna 1-10, Ivy 1-20, Zora 1-29).
-     * Calibrated precisely against official blueprint (723 x 1024).
+     * Calibrated precisely against vector blueprint (1180 x 2000).
      */
     public function getAmmaiaLotsData(): array
     {
-        return [
+        $lots = [
             [
                 'id_lokasi' => 1,
                 'blok' => 'LUNA',
@@ -1760,7 +1760,25 @@ class KomersilDatabaseService
                 'keterangan' => 'Zora 75/98 (7X14)',
                 'status' => 0,
                 'stt_cicilan' => 0,
-            ],        ];
+            ],
+        ];
+
+        $mapPath = database_path('ammaia_lots_map.php');
+        if (! file_exists($mapPath)) {
+            $mapPath = base_path('database/ammaia_lots_map.php');
+        }
+        if (file_exists($mapPath)) {
+            $overrides = require $mapPath;
+            foreach ($lots as &$lot) {
+                $kode = $lot['kode_kavling'] ?? '';
+                if ($kode !== '' && isset($overrides[$kode])) {
+                    $lot['map'] = $overrides[$kode];
+                }
+            }
+            unset($lot);
+        }
+
+        return $lots;
     }
 
     protected function getAvanaLotsData(): array

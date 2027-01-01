@@ -54,8 +54,8 @@ class AmmaiaHillsAkadService
                     'path_svg'         => '<path d="[[1]]" class="kavling-poly" data-kode="[[4]]" style="fill:[[2]];cursor:pointer;"><title>[[4]]</title></path>',
                     'footer_svg'       => '</svg>',
                     'body_svg'         => '',
-                    'lebar'            => 723,
-                    'tinggi'           => 1024,
+                    'lebar'            => 1180,
+                    'tinggi'           => 2000,
                     'ukuran_dashboard' => 100,
                 ]
             );
@@ -63,6 +63,7 @@ class AmmaiaHillsAkadService
 
         $lotsSeed = (new KomersilDatabaseService())->getAmmaiaLotsData();
         $lotsInserted = 0;
+        $lotsMapUpdated = 0;
         foreach ($lotsSeed as $lot) {
             $lot['id_lokasi'] = $lokasi->id;
             $exists = $db->table('kavling_peta')
@@ -72,6 +73,16 @@ class AmmaiaHillsAkadService
             if (! $exists) {
                 $db->table('kavling_peta')->insert($lot);
                 $lotsInserted++;
+            } else {
+                // Perbarui hanya koordinat polygon/jenis_map tanpa menyentuh status atau id_customer
+                $db->table('kavling_peta')
+                    ->where('id_lokasi', $lokasi->id)
+                    ->where('kode_kavling', $lot['kode_kavling'])
+                    ->update([
+                        'jenis_map' => $lot['jenis_map'] ?? 'polygon',
+                        'map'       => $lot['map'],
+                    ]);
+                $lotsMapUpdated++;
             }
         }
 
@@ -289,10 +300,11 @@ class AmmaiaHillsAkadService
         return [
             'status'        => 'success',
             'connection'    => $conn,
-            'id_lokasi'     => $lokasi->id,
-            'nama_lokasi'   => $lokasi->nama_kavling,
-            'lots_inserted' => $lotsInserted,
-            'total_synced'  => count($results),
+            'id_lokasi'        => $lokasi->id,
+            'nama_lokasi'      => $lokasi->nama_kavling,
+            'lots_inserted'    => $lotsInserted,
+            'lots_map_updated' => $lotsMapUpdated,
+            'total_synced'     => count($results),
             'records'       => $results,
         ];
     }
