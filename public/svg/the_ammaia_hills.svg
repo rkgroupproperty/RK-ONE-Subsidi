@@ -75,15 +75,15 @@
     <polygon points="526,1462 580,1417 678,1562 622,1610" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
     <polygon points="580,1417 634,1374 734,1516 678,1562" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
     <polygon points="634,1374 690,1328 792,1468 734,1516" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-    <polygon points="610,1164 668,1116 762,1228 704,1276" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-    <polygon points="668,1116 724,1068 818,1180 762,1228" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-    <polygon points="724,1068 780,1022 874,1134 818,1180" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-    <polygon points="780,1022 836,974 930,1086 874,1134" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-    <polygon points="836,974 914,908 972,1050 930,1086" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-    <polygon points="762,1228 818,1180 914,1338 866,1378" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-    <polygon points="818,1180 874,1134 960,1298 914,1338" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-    <polygon points="874,1134 930,1086 1006,1260 960,1298" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-    <polygon points="930,1086 972,1050 1046,1226 1006,1260" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="610,1164 664,1118 771,1237 712,1286" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="664,1118 716,1074 831,1188 771,1237" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="716,1074 770,1030 890,1139 831,1188" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="770,1030 824,984 950,1090 890,1139" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="824,984 914,908 976,1068 950,1090" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="712,1286 760,1246 862,1373 816,1410" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="760,1246 815,1201 923,1324 862,1373" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="815,1201 874,1152 982,1275 923,1324" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="874,1152 976,1068 1048,1222 982,1275" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
   </g>
   <!-- Lot Numbers -->
   <g id="amba-lot-numbers" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="25" fill="#0f172a" text-anchor="middle" dominant-baseline="central">
@@ -137,15 +137,15 @@
     <text x="625" y="1548" transform="rotate(-39 625 1548)">4</text>
     <text x="680" y="1502" transform="rotate(-39 680 1502)">5</text>
     <text x="737" y="1455" transform="rotate(-39 737 1455)">6</text>
-    <text x="663" y="1168" transform="rotate(-39 663 1168)">6</text>
-    <text x="720" y="1120" transform="rotate(-39 720 1120)">7</text>
-    <text x="776" y="1073" transform="rotate(-39 776 1073)">8</text>
-    <text x="832" y="1026" transform="rotate(-39 832 1026)">9</text>
-    <text x="894" y="973" transform="rotate(-39 894 973)">10</text>
-    <text x="864" y="1318" transform="rotate(-39 864 1318)">7</text>
-    <text x="913" y="1276" transform="rotate(-39 913 1276)">8</text>
-    <text x="962" y="1235" transform="rotate(-39 962 1235)">9</text>
-    <text x="1007" y="1198" transform="rotate(-39 1007 1198)">10</text>
+    <text x="663" y="1171" transform="rotate(-39 663 1171)">6</text>
+    <text x="718" y="1125" transform="rotate(-39 718 1125)">7</text>
+    <text x="772" y="1080" transform="rotate(-39 772 1080)">8</text>
+    <text x="828" y="1034" transform="rotate(-39 828 1034)">9</text>
+    <text x="892" y="979" transform="rotate(-39 892 979)">10</text>
+    <text x="812" y="1359" transform="rotate(-39 812 1359)">7</text>
+    <text x="865" y="1316" transform="rotate(-39 865 1316)">8</text>
+    <text x="924" y="1268" transform="rotate(-39 924 1268)">9</text>
+    <text x="992" y="1213" transform="rotate(-39 992 1213)">10</text>
   </g>
   <!-- Cluster Spec Labels -->
   <g font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="22" fill="#0f172a" text-anchor="middle" dominant-baseline="central">
@@ -158,9 +158,9 @@
     <text x="330" y="1160" transform="rotate(-39 330 1160)" font-size="19">Ivy 65/91 (6,5X14)</text>
     <text x="512" y="1416" transform="rotate(-39 512 1416)" font-size="20">Ivy 65/91 (6,5X14)</text>
     <text x="552" y="1530" transform="rotate(-39 552 1530)" font-size="20">Luna 93/117 (6,5X16)</text>
-    <text x="832" y="1108" transform="rotate(-39 832 1108)" font-size="20">Ivy 65/91 (6,5X14)</text>
-    <text x="868" y="1184" transform="rotate(-39 868 1184)" font-size="20">Luna 93/117</text>
-    <text x="896" y="1218" transform="rotate(-39 896 1218)" font-size="20">(6,5X16)</text>
+    <text x="832" y="1112" transform="rotate(-39 832 1112)" font-size="20">Ivy 65/91 (6,5X14)</text>
+    <text x="856" y="1216" transform="rotate(-39 856 1216)" font-size="20">Luna 93/117</text>
+    <text x="884" y="1250" transform="rotate(-39 884 1250)" font-size="20">(6,5X16)</text>
   </g>
   <!-- FASUM Park -->
   <polygon points="390,368 636,416 678,508 350,812 328,802" fill="url(#fasumGrad)" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
