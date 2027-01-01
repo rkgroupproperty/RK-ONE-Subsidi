@@ -70,6 +70,11 @@ class DynamicDatabaseMiddleware
 
             Config::set('database.default', $targetConnection);
             DB::setDefaultConnection($targetConnection);
+
+            // Jika guard terlanjur resolve user sebelum koneksi berpindah, reset agar di-resolve ulang dari DB portal aktif
+            if (\Illuminate\Support\Facades\Auth::hasUser()) {
+                \Illuminate\Support\Facades\Auth::forgetGuards();
+            }
         }
 
         // 4. Bagikan variabel status portal ke seluruh Blade View
