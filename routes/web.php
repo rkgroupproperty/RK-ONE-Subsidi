@@ -227,6 +227,10 @@ Route::get('/system/db-inspect/{secret}', function ($secret) {
         $komersilInfo['marketing'] = DB::connection('mysql_komersil')->table('marketing_offline')->get(['id', 'nama_marketing']);
         $komersilInfo['bank_kpr'] = DB::connection('mysql_komersil')->table('bank_kpr')->get(['id', 'nama']);
         $komersilInfo['notaris'] = DB::connection('mysql_komersil')->table('notaris')->get(['id', 'nama_notaris']);
+        $komersilInfo['users_komersil'] = DB::connection('mysql_komersil')->table('users')->get(['id', 'username', 'surname', 'id_role', 'status']);
+        $komersilInfo['roles_komersil'] = DB::connection('mysql_komersil')->table('role')->get();
+        $komersilInfo['users_subsidi'] = DB::connection('mysql_subsidi')->table('users')->get(['id', 'username', 'surname', 'id_role', 'status']);
+        $komersilInfo['roles_subsidi'] = DB::connection('mysql_subsidi')->table('role')->get();
         if ($avana) {
             $komersilInfo['avana_kavling'] = DB::connection('mysql_komersil')->table('kavling_peta')
                 ->where('id_lokasi', $avana->id)

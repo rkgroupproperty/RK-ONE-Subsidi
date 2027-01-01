@@ -33,8 +33,8 @@ class DynamicDatabaseMiddleware
         $host = strtolower($request->getHost());
         if (str_contains($host, 'sistem.') || str_starts_with($host, 'komersil.')) {
             // Jika akses lewat domain sistem.rkgroupproperti.com, utamakan komersil jika session belum diset atau portal query komersil
-            if (!$request->has('portal') && !$request->has('type')) {
-                if ($request->is('booking*') || session('app_type') !== 'subsidi') {
+            if (!$request->has('portal') && !$request->has('type') && !$request->is('booking/subsidi*') && !$request->is('siteplan/subsidi*')) {
+                if ($request->is('booking/komersil*') || session('app_type') !== 'subsidi') {
                     session(['app_type' => 'komersil']);
                 }
             }
