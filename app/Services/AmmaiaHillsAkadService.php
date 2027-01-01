@@ -135,31 +135,63 @@ class AmmaiaHillsAkadService
             ['kode_kavling' => 'Ivy 14',   'tgl_akad' => '2026-07-25', 'nama_lengkap' => 'Noor Anisah / Eko Febrianto', 'marketing' => 'ILHAM', 'jenis_pembelian' => 'KPR',           'bank' => 'BRI',         'jenis_akad' => 'Akad KPR',      'keterangan' => 'KPR BRI (Selesai)'],
             ['kode_kavling' => 'Zora 17',  'tgl_akad' => '2026-08-17', 'nama_lengkap' => 'M. Nur Bagus',                'marketing' => 'ILHAM', 'jenis_pembelian' => 'KPR',           'bank' => 'MANDIRI',     'jenis_akad' => 'Akad KPR',      'keterangan' => 'KPR Mandiri (Selesai)'],
             ['kode_kavling' => 'Ivy 12A',  'tgl_akad' => '2026-07-31', 'nama_lengkap' => 'Sang Gumilang',               'marketing' => 'NICO',  'jenis_pembelian' => 'KPR',           'bank' => 'CIMB',        'jenis_akad' => 'Akad KPR',      'keterangan' => 'KPR CIMB (Selesai)'],
+            ['kode_kavling' => 'Zora 8',   'tgl_akad' => '2026-12-28', 'nama_lengkap' => 'Siti Zahara',                 'marketing' => '',      'jenis_pembelian' => 'KPR',           'bank' => 'BSI',         'jenis_akad' => 'Akad KPR',      'keterangan' => 'KPR BSI (Selesai)'],
+        ];
+
+        $bookingRecords = [
+            ['kode_kavling' => 'Ivy 8',   'tgl_booking' => '2026-12-08', 'nama_lengkap' => 'Rahmat Setiawan', 'marketing' => 'JODY', 'sumber_prospek' => 'Iklan Kantor'],
+            ['kode_kavling' => 'Zora 12', 'tgl_booking' => '2026-12-23', 'nama_lengkap' => 'Ferdian Ciputra', 'marketing' => 'ADIT', 'sumber_prospek' => 'Iklan Kantor'],
         ];
 
         $customerCols = array_flip(Schema::connection($conn)->getColumnListing('customer'));
         $legalCols    = array_flip(Schema::connection($conn)->getColumnListing('persyaratan_legal'));
+        $holdCols     = array_flip(Schema::connection($conn)->getColumnListing('pengajuan_hold'));
         $hasCreatedAt = isset($customerCols['created_at']);
         $hasUpdatedAt = isset($customerCols['updated_at']);
+
+        $mktNullable = true;
+        try {
+            $mktColInfo = $db->selectOne("SHOW COLUMNS FROM customer LIKE 'id_marketing'");
+            if ($mktColInfo && strtoupper((string) ($mktColInfo->Null ?? 'YES')) === 'NO') {
+                $mktNullable = false;
+            }
+        } catch (\Throwable $e) {}
 
         $marketings = $db->table('marketing_offline')->get();
         $banks      = $db->table('bank_kpr')->get();
 
         $results = [];
+        $bookingResults = [];
 
         $db->transaction(function () use (
             $db,
             $lokasi,
             $records,
+            $bookingRecords,
             $customerCols,
             $legalCols,
+            $holdCols,
             $hasCreatedAt,
             $hasUpdatedAt,
+            $mktNullable,
             $marketings,
             $banks,
-            &$results
+            &$results,
+            &$bookingResults
         ) {
             $nowStr = now('Asia/Jakarta')->toDateTimeString();
+
+            $resolveMarketing = function (string $name) use ($marketings) {
+                $clean = strtoupper(trim($name));
+                if ($clean === '') {
+                    return null;
+                }
+                if ($clean === 'JODI') {
+                    $clean = 'JODY';
+                }
+                return $marketings->first(fn($m) => strtoupper(trim($m->nama_marketing)) === $clean)
+                    ?? $marketings->first(fn($m) => stripos($m->nama_marketing, $clean) !== false);
+            };
 
             foreach ($records as $idx => $rec) {
                 $kavling = $db->table('kavling_peta')
@@ -175,8 +207,7 @@ class AmmaiaHillsAkadService
                     continue;
                 }
 
-                $mkt = $marketings->first(fn($m) => strcasecmp(trim($m->nama_marketing), $rec['marketing']) === 0)
-                    ?? $marketings->first(fn($m) => stripos($m->nama_marketing, $rec['marketing']) !== false);
+                $mkt = $resolveMarketing((string) ($rec['marketing'] ?? ''));
 
                 $bank = null;
                 if (! empty($rec['bank'])) {
@@ -202,7 +233,7 @@ class AmmaiaHillsAkadService
                     'nama_lengkap'      => $rec['nama_lengkap'],
                     'id_lokasi'         => $lokasi->id,
                     'id_kavling'        => $kavling->id,
-                    'id_marketing'      => $mkt ? $mkt->id : null,
+                    'id_marketing'      => $mkt ? $mkt->id : ($mktNullable ? null : 0),
                     'id_bank_kpr'       => $bank ? $bank->id : null,
                     'id_status_progres' => 3, // Akad
                     'jenis_pembelian'   => $rec['jenis_pembelian'],
@@ -295,17 +326,112 @@ class AmmaiaHillsAkadService
                     'status'          => 'synced_akad',
                 ];
             }
+
+            // 3. Sinkronkan blok berstatus Booking (Ivy 8 & Zora 12 -> pengajuan_hold stt_reg=1 & kavling_peta status=1)
+            foreach ($bookingRecords as $bRec) {
+                $kavling = $db->table('kavling_peta')
+                    ->where('id_lokasi', $lokasi->id)
+                    ->where('kode_kavling', $bRec['kode_kavling'])
+                    ->first();
+
+                if (! $kavling) {
+                    $bookingResults[] = [
+                        'kode_kavling' => $bRec['kode_kavling'],
+                        'status'       => 'skipped_missing_kavling',
+                    ];
+                    continue;
+                }
+
+                $mkt = $resolveMarketing((string) ($bRec['marketing'] ?? ''));
+                $hrgJual = (int) ($kavling->hrg_jual ?: 1250000000);
+
+                $existingHold = $db->table('pengajuan_hold')
+                    ->where('id_lokasi', $lokasi->id)
+                    ->where('id_kavling', $kavling->id)
+                    ->where('stt_reg', '!=', 2)
+                    ->orderByDesc('id')
+                    ->first();
+
+                if ($existingHold) {
+                    $noReg = $existingHold->no_registrasi;
+                } else {
+                    $latestHold = $db->table('pengajuan_hold')->orderByDesc('no_registrasi')->first();
+                    $nextNum = ($latestHold && preg_match('/^\d{3}$/', (string) $latestHold->no_registrasi))
+                        ? (int) $latestHold->no_registrasi + 1
+                        : 1;
+                    $noReg = str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT);
+                }
+
+                $holdPayload = [
+                    'no_registrasi'     => $noReg,
+                    'tgl_booking'       => $bRec['tgl_booking'],
+                    'nama_lengkap'      => $bRec['nama_lengkap'],
+                    'nik'               => '',
+                    'no_telp'           => '',
+                    'email'             => '',
+                    'alamat_ktp'        => '',
+                    'alamat_domisili'   => '',
+                    'jenis_kelamin'     => '',
+                    'tempat_lahir'      => '',
+                    'tgl_lahir'         => null,
+                    'npwp'              => '',
+                    'pekerjaan'         => '',
+                    'status_pernikahan' => '',
+                    'nama_p'            => '',
+                    'nik_p'             => '',
+                    'nama_saudara'      => '',
+                    'no_telp_saudara'   => '',
+                    'no_bpjs_kes'       => '',
+                    'id_lokasi'         => $lokasi->id,
+                    'id_kavling'        => $kavling->id,
+                    'total_harga'       => $hrgJual,
+                    'booking_fee'       => 0,
+                    'id_marketing'      => $mkt ? $mkt->id : 0,
+                    'jenis_perumahan'   => 'Komersil',
+                    'jenis_pembelian'   => 'KPR',
+                    'sumber_prospek'    => $bRec['sumber_prospek'] ?? 'Iklan Kantor',
+                    'stt_reg'           => 1,
+                ];
+                $filteredHold = array_intersect_key($holdPayload, $holdCols);
+
+                if ($existingHold) {
+                    $db->table('pengajuan_hold')->where('id', $existingHold->id)->update($filteredHold);
+                    $holdId = (int) $existingHold->id;
+                } else {
+                    $holdId = (int) $db->table('pengajuan_hold')->insertGetId($filteredHold);
+                }
+
+                $db->table('kavling_peta')
+                    ->where('id', $kavling->id)
+                    ->update([
+                        'status'      => 1,
+                        'id_customer' => null,
+                    ]);
+
+                $bookingResults[] = [
+                    'kode_kavling'  => $bRec['kode_kavling'],
+                    'id_kavling'    => $kavling->id,
+                    'id_hold'       => $holdId,
+                    'no_registrasi' => $noReg,
+                    'nama_lengkap'  => $bRec['nama_lengkap'],
+                    'tgl_booking'   => $bRec['tgl_booking'],
+                    'marketing'     => $mkt ? $mkt->nama_marketing : null,
+                    'status'        => 'synced_booking',
+                ];
+            }
         });
 
         return [
-            'status'        => 'success',
-            'connection'    => $conn,
+            'status'           => 'success',
+            'connection'       => $conn,
             'id_lokasi'        => $lokasi->id,
             'nama_lokasi'      => $lokasi->nama_kavling,
             'lots_inserted'    => $lotsInserted,
             'lots_map_updated' => $lotsMapUpdated,
             'total_synced'     => count($results),
-            'records'       => $results,
+            'total_bookings'   => count($bookingResults),
+            'records'          => $results,
+            'bookings'         => $bookingResults,
         ];
     }
 }

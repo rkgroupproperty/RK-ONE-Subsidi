@@ -215,6 +215,10 @@ Route::get('/system/db-inspect/{secret}', function ($secret) {
                 ->where('id_lokasi', $ammaia->id)
                 ->select('id', 'kode_customer', 'nama_lengkap', 'id_kavling', 'id_marketing', 'id_bank_kpr', 'id_status_progres', 'jenis_pembelian', 'tanggal_verif')
                 ->get();
+            $komersilInfo['ammaia_holds'] = DB::connection('mysql_komersil')->table('pengajuan_hold')
+                ->where('id_lokasi', $ammaia->id)
+                ->select('id', 'no_registrasi', 'tgl_booking', 'nama_lengkap', 'id_kavling', 'id_marketing', 'stt_reg')
+                ->get();
         }
         $avana = DB::connection('mysql_komersil')->table('lokasi_kavling')
             ->where('nama_kavling', 'LIKE', '%Avana%')->first();
